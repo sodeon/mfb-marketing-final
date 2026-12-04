@@ -1,7 +1,9 @@
 import gsap from 'gsap';
+import { Cpu, HeartHandshake } from 'lucide';
 import {
   THEME,
   createArrowPath,
+  createIcon,
   createPillTag,
   createStageSvg,
   createStickFigure,
@@ -12,6 +14,11 @@ import {
 export default {
   id: 'slide-01',
   title: '行銷 5.0 互動簡報引擎（Demo）',
+  notes: {
+    'step-0': '歡迎來到我們的清大金融行銷報告——這是一份用程式碼驅動的互動式向量簡報。左右兩側分別代表「科技（AI）」與「人性（顧客）」。',
+    'step-1': '行銷 5.0 的核心不是用科技取代人，而是用資料與 AI 放大以人為本的情感連結與顧客體驗。',
+    'step-2': '現場可以直接點擊下方切換按鈕，即時比較「傳統推播」與「行銷 5.0 個人化」的差異（按 N 可開講者備忘錄，按 PageDown 進下一頁互動圖表範例）。',
+  },
   mount(container) {
     const svg = createStageSvg('svg-slide-01');
     container.appendChild(svg);
@@ -45,7 +52,7 @@ export default {
     headerGroup.appendChild(title);
     svg.appendChild(headerGroup);
 
-    // 左右兩個極簡向量火柴人
+    // 左右兩個極簡向量火柴人 + Lucide 概念圖示徽章
     const techFigure = createStickFigure(svg, {
       id: 'figure-tech',
       x: 520,
@@ -53,12 +60,30 @@ export default {
       scale: 1.2,
       hasGlasses: true,
     });
+    const techIcon = createIcon(svg, Cpu, {
+      id: 'icon-tech',
+      x: 520,
+      y: 385,
+      size: 40,
+      stroke: THEME.ink,
+      badgeBg: THEME.white,
+      badgeRadius: 34,
+    });
     const humanFigure = createStickFigure(svg, {
       id: 'figure-human',
       x: 1400,
       y: 670,
       scale: 1.2,
       hasGlasses: false,
+    });
+    const humanIcon = createIcon(svg, HeartHandshake, {
+      id: 'icon-human',
+      x: 1400,
+      y: 385,
+      size: 40,
+      stroke: THEME.red,
+      badgeBg: THEME.white,
+      badgeRadius: 34,
     });
 
     // 底部腳色標籤（動態 getBBox 測寬）
@@ -244,6 +269,8 @@ export default {
     // 保留進場基準位置
     void techFigure;
     void humanFigure;
+    void techIcon;
+    void humanIcon;
 
     return {
       timeline: tl,

@@ -6,8 +6,8 @@
 - **知識來源**：連結 Gemini Notebook **`清大 - 金融行銷報告`**（`notebooks/51426656-297c-46ad-ac14-7e46d995efda`），詳見 `GEMINI.md`。
 - `script.md`：唯一內容來源（Single Source of Truth），由講者撰寫口說稿與停頓分鏡。
 - `index.html` & `src/styles.css`：鎖定 `1920x1080` 畫布容器、點狀底紋與全域字體規範。
-- `src/main.js`：畫布等比縮放引擎、投影片切換、簡報筆按鍵監聽與 `window.__DECK__` 控制介面。
-- `src/components.js`：共用 SVG 元件工廠函式（火柴人、自動測寬膠囊標籤、箭頭、方框、畫線初始化）。
+- `src/main.js` & `src/speakerNotes.js`：畫布等比縮放引擎、投影片切換、簡報筆按鍵監聽、同步講者備忘錄視窗（`N` 鍵）與 `window.__DECK__` 控制介面。
+- `src/components.js`：共用 SVG 元件工廠函式（火柴人、自動測寬膠囊標籤、`lucide` 向量圖示、`roughjs` 手繪框與標記、互動向量折線圖、箭頭、畫線初始化）。
 - `src/slides/index.js`：投影片註冊表。
 - `src/slides/slideXX.js`：各頁獨立動畫與互動模組。**禁止將多頁內容寫在單一檔案中**，避免上下文膨脹與改 A 壞 B。
 - `qa/snapshot.js`：Playwright 自動視覺 QA 腳本（輸出 `1280x720` JPEG 供多模態模型檢視）。
@@ -27,6 +27,10 @@
 - **線條與幾何**：
   - 所有 SVG 路徑統一 `stroke-width="3.5"`、`stroke-linecap="round"`、`stroke-linejoin="round"`。
   - 強調標籤使用圓角膠囊（CSS 用 `border-radius: 999px`；SVG `<rect>` 必須設 `rx = height / 2, ry = height / 2`，禁止設 `rx="999"` 否則會變成尖端橢圓），紅底白字（`#E53935`）或黑底白字（`#1A1A1A`）。
+- **向量圖示與手繪質感**：
+  - 複雜概念圖示優先從 `lucide` 按需匯入並透過 `createIcon()` 渲染（自動維持 `3.5px` 視覺線寬且支援 Tree-Shaking），減少 AI 手刻複雜 `<path>` 失真。
+  - 若需手繪草圖強調框或圈選線，透過 `createRoughBox()` / `createRoughHighlight()`（底層為 `roughjs`）並**務必固定 `seed`**，避免重新整理或 QA 截圖時抖動不一致。
+  - 互動數據圖表優先使用 `createInteractiveLineChart()`，搭配 `.interactive-layer` 的滑桿或切換鈕達成現場互動試算／時序探索。
 - **字體**：
   - 使用系統本地無襯線字體：**禁止引入 Google Fonts 等外部 CDN，且禁止將中文字體檔打包進單檔 HTML**（避免檔案暴增至 20MB+ 導致開啟卡頓）。
   - `font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;`
@@ -60,7 +64,7 @@
 - **按鍵綁定（相容實體簡報筆與鍵盤）**：
   - 下一步：`ArrowRight`、`Space`、`PageDown`
   - 上一步：`ArrowLeft`、`PageUp`
-  - 輔助鍵：`H` 切換右下角進度提示 HUD、`F` 切換全螢幕、`R` 重置目前頁互動狀態。
+  - 輔助鍵：`N` 開啟同步講者備忘錄視窗（含口說稿、下一步預覽、演講計時器與遠端翻頁）、`H` 切換右下角進度提示 HUD、`F` 切換全螢幕、`R` 重置目前頁互動狀態。
 - **互動元件層（Interactive Controls）**：
   - 若投影片包含滑桿、切換按鈕、即時參數試算表或點擊展開卡片，必須放在該頁專屬的 `.interactive-layer`（以絕對像素定位於 `1920x1080` 座標系內），並在互動控制元素加上 `data-interactive="true"`（或在點擊/輸入事件中阻止冒泡），避免操作互動元件時誤觸發 `Space`/點擊翻頁。
 
@@ -89,6 +93,11 @@
 export default {
   id: 'slide-01',
   title: '簡報標題',
+  /** 選用：各 step 對應的口說備忘錄（按下 N 鍵於講者視窗即時同步顯示） */
+  notes: {
+    'step-0': '開場口說稿...',
+    'step-1': '重點轉折口說稿...',
+  },
   /**
    * 掛載投影片 DOM（SVG 與選用互動層）並回傳單一 paused GSAP timeline。
    * 注意：呼叫 mount 時容器處於 visibility: hidden（非 display: none），

@@ -11,7 +11,9 @@
     "qa": "node qa/snapshot.js"
   },
   "dependencies": {
-    "gsap": "^3.12.7"
+    "gsap": "^3.12.7",
+    "lucide": "^1.87.0",
+    "roughjs": "^4.6.6"
   },
   "devDependencies": {
     "playwright": "^1.51.0",

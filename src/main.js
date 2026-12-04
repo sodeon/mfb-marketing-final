@@ -1,6 +1,7 @@
 import gsap from 'gsap';
 import './styles.css';
 import { slides } from './slides/index.js';
+import { createSpeakerNotesController } from './speakerNotes.js';
 
 const STAGE_WIDTH = 1920;
 const STAGE_HEIGHT = 1080;
@@ -31,6 +32,7 @@ const mountedSlides = slides.map((slideDef, index) => {
   return {
     id: container.dataset.slideId,
     title: slideDef.title || container.dataset.slideId,
+    notes: slideDef.notes || instance.notes || {},
     container,
     timeline: instance.timeline,
     labels,
@@ -41,6 +43,7 @@ const mountedSlides = slides.map((slideDef, index) => {
 let currentSlideIdx = 0;
 let currentStepIdx = 0;
 let hudHidden = false;
+let speakerNotes = null;
 
 function updateHud() {
   const slide = mountedSlides[currentSlideIdx];
@@ -49,6 +52,7 @@ function updateHud() {
   const sTotal = String(mountedSlides.length).padStart(2, '0');
   hudEl.textContent = `${sNum} / ${sTotal} · Step ${currentStepIdx}/${slide.labels.length - 1}`;
   hudEl.classList.toggle('is-hidden', hudHidden);
+  speakerNotes?.sync();
 }
 
 function showSlide(slideIdx, stepIdx = 0, { instant = false } = {}) {
@@ -111,9 +115,36 @@ function prev() {
 function isInteractiveTarget(target) {
   if (!(target instanceof Element)) return false;
   return Boolean(
-    target.closest('input, textarea, select, button, a, [contenteditable="true"], [data-interactive="true"]'),
+    target.closest(
+      'input, textarea, select, button, a, [contenteditable="true"], [data-interactive="true"]',
+    ),
   );
 }
+
+// 供 Playwright 視覺 QA 腳本與講者備忘錄精準控制
+const deckApi = {
+  getState: () => ({
+    slideIndex: currentSlideIdx,
+    stepIndex: currentStepIdx,
+    slideId: mountedSlides[currentSlideIdx]?.id,
+    label: mountedSlides[currentSlideIdx]?.labels[currentStepIdx],
+  }),
+  slidesMeta: () =>
+    mountedSlides.map((s, index) => ({
+      index,
+      id: s.id,
+      title: s.title,
+      labels: s.labels,
+      notes: s.notes,
+    })),
+  goTo: (slideIdx, stepIdx = 0, opts = {}) => showSlide(slideIdx, stepIdx, opts),
+  next,
+  prev,
+  openSpeakerNotes: () => speakerNotes?.openOrFocus(),
+};
+
+speakerNotes = createSpeakerNotesController(deckApi);
+window.__DECK__ = deckApi;
 
 window.addEventListener('keydown', (e) => {
   if (isInteractiveTarget(e.target)) return;
@@ -134,6 +165,9 @@ window.addEventListener('keydown', (e) => {
   } else if (e.key === 'h' || e.key === 'H') {
     hudHidden = !hudHidden;
     updateHud();
+  } else if (e.key === 'n' || e.key === 'N') {
+    e.preventDefault();
+    speakerNotes.openOrFocus();
   } else if (e.key === 'f' || e.key === 'F') {
     if (!document.fullscreenElement) {
       document.documentElement.requestFullscreen?.().catch(() => {});
@@ -144,26 +178,6 @@ window.addEventListener('keydown', (e) => {
     mountedSlides[currentSlideIdx]?.reset();
   }
 });
-
-// 供 Playwright 視覺 QA 腳本精準控制
-window.__DECK__ = {
-  getState: () => ({
-    slideIndex: currentSlideIdx,
-    stepIndex: currentStepIdx,
-    slideId: mountedSlides[currentSlideIdx]?.id,
-    label: mountedSlides[currentSlideIdx]?.labels[currentStepIdx],
-  }),
-  slidesMeta: () =>
-    mountedSlides.map((s, index) => ({
-      index,
-      id: s.id,
-      title: s.title,
-      labels: s.labels,
-    })),
-  goTo: (slideIdx, stepIdx = 0, opts = {}) => showSlide(slideIdx, stepIdx, opts),
-  next,
-  prev,
-};
 
 // 初始化第 1 頁
 if (mountedSlides.length > 0) {
