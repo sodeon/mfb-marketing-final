@@ -8,12 +8,38 @@ export const THEME = {
   ink: '#1A1A1A',
   red: '#E53935',
   gray: '#757575',
+  border: '#D6D3CB',
   white: '#FFFFFF',
   blue: '#1E64D8',
   green: '#1B8A5A',
+  yellow: '#F4B400',
+  blueSoft: '#EAF1FC',
+  greenSoft: '#E7F5EE',
+  redSoft: '#FDECEC',
+  yellowSoft: '#FEF7E0',
   strokeWidth: 3.5,
   fontFamily: '"Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif',
 };
+
+/**
+ * Google 四色語意識別點（保留原 PPTX 品牌識別，落在安全邊界內）
+ */
+export function createBrandDots(parent, { id = 'brand-dots', x = 130, y = 122, r = 9, gap = 28 } = {}) {
+  const g = createSvgEl('g', { id, 'data-component': 'brand-dots' });
+  const colors = [THEME.blue, THEME.red, THEME.yellow, THEME.green];
+  colors.forEach((fill, idx) => {
+    g.appendChild(
+      createSvgEl('circle', {
+        cx: x + idx * gap,
+        cy: y,
+        r,
+        fill,
+      }),
+    );
+  });
+  parent.appendChild(g);
+  return g;
+}
 
 export function createSvgEl(tag, attrs = {}) {
   const el = document.createElementNS(SVG_NS, tag);

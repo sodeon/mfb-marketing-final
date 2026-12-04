@@ -77,6 +77,20 @@ body {
   pointer-events: auto;
 }
 
+.slide-container.is-transitioning {
+  visibility: visible;
+  pointer-events: none;
+}
+
+.morph-overlay {
+  position: absolute;
+  inset: 0;
+  width: 1920px;
+  height: 1080px;
+  pointer-events: none;
+  z-index: 25;
+}
+
 .slide-svg {
   display: block;
   width: 1920px;
@@ -97,19 +111,60 @@ body {
 
 .hud {
   position: absolute;
-  right: 40px;
-  bottom: 24px;
-  padding: 8px 18px;
+  right: 36px;
+  bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
   border-radius: 999px;
   background: rgba(26, 26, 26, 0.08);
   color: var(--muted-gray);
-  font-size: 18px;
-  font-weight: 500;
-  letter-spacing: 0.04em;
-  pointer-events: none;
-  transition: opacity 0.2s ease;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  pointer-events: auto;
+  opacity: 0.72;
+  transition: opacity 0.2s ease, background 0.2s ease;
+  z-index: 40;
+}
+
+.hud:hover {
+  opacity: 1;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+}
+
+.hud-btn {
+  border: none;
+  background: transparent;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  padding: 4px 9px;
+  border-radius: 999px;
+  cursor: pointer;
+  line-height: 1.2;
+}
+
+.hud-btn:hover {
+  background: rgba(26, 26, 26, 0.1);
+}
+
+.hud-sep {
+  width: 1px;
+  height: 16px;
+  background: rgba(26, 26, 26, 0.18);
+}
+
+.hud-status {
+  padding: 0 6px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .hud.is-hidden {
   opacity: 0;
+  pointer-events: none;
 }
