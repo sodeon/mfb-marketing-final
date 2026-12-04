@@ -1,0 +1,21 @@
+{
+  "name": "marketing-final-interactive-deck",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "清大金融行銷報告 — AI 輔助互動式向量簡報 (Vite + Vanilla JS + SVG + GSAP 3)",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "qa": "node qa/snapshot.js"
+  },
+  "dependencies": {
+    "gsap": "^3.12.7"
+  },
+  "devDependencies": {
+    "playwright": "^1.51.0",
+    "vite": "^6.2.0",
+    "vite-plugin-singlefile": "^2.2.0"
+  }
+}

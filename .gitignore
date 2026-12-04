@@ -1,0 +1,8 @@
+.DS_Store
+.env
+.env.*
+.agents/mcp_config.json
+client_secret*.json
+node_modules/
+dist/
+qa/screenshots/
