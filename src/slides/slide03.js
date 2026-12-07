@@ -1,9 +1,12 @@
 import gsap from 'gsap';
-import { CircleDollarSign, CircleHelp, CirclePlay, Mic } from 'lucide';
+import { CircleDollarSign, CircleHelp, CirclePlay } from 'lucide';
+import lorettaPhoto from '../../img/loretta.jpeg';
 import {
   THEME,
   createArrowPath,
   createBrandDots,
+  createCasePhotoCard,
+  createCinemaVideoLayer,
   createIcon,
   createPillTag,
   createRoughHighlight,
@@ -15,19 +18,22 @@ import {
 export default {
   id: 'slide-03',
   title: '正例一：Loretta（2020）',
+  transition: 'diagonal-pan',
   notes: {
     'step-0':
-      '第一個正例是 Google 2020 年超級盃廣告《Loretta》，敘事極為成功，但當時技術其實尚未成熟卻強推。點擊右側「▶ 播放影片」可彈出離線劇情提示卡。',
+      '第一個正例是 Google 2020 年超級盃廣告《Loretta》，敘事極為成功，但當時技術其實尚未成熟卻強推。',
     'step-1':
       '這支廣告裡，AI 的功能角色是什麼？答案是「記憶助理」——由人類主導思念，AI 退居幕後負責檢索與喚起記憶。',
     'step-2':
-      '然而看到底部兩組數字的反差：首晚 YouTube 觀看高達 1,040 萬次，但帶來的直接產品現金流卻是 $0！這就是敘事成功、技術未成熟而強推的商業斷層。',
+      '然而看到底部兩組數字的反差：首晚 YouTube 觀看高達 1,040 萬次，但帶來的直接產品現金流卻是 $0！接著按下一步，我們直接看《Loretta》廣告影片。',
+    'step-video':
+      '【影片放映中】Google Super Bowl 2020 — Loretta。按空白鍵可暫停/繼續，按 →（右鍵/PageDown）立即離開影片並進入下一頁《New Home》。',
   },
   mount(container) {
     const svg = createStageSvg('svg-slide-03');
     container.appendChild(svg);
 
-    // 頁首區（承接 Slide 02 章節膠囊無縫轉色為藍色案例標籤）
+    // 頁首區
     const headerGroup = createSvgEl('g', { id: 'slide03-header' });
     svg.appendChild(headerGroup);
 
@@ -55,122 +61,24 @@ export default {
       'font-weight': 800,
     });
     title.textContent = 'Loretta（2020）：敘事成功，技術未成熟而強推';
-
     headerGroup.appendChild(title);
 
-    // === 右側滿版藍色英雄卡片（由 Slide 02 的 5.0 方塊無縫放大轉色銜接而來！）===
-    const heroCard = createSvgEl('g', {
+    // === 右側真實劇照英雄卡（無提示字樣、無右上圓形小圖示，按下一步直接放大放映影片）===
+    const heroCard = createCasePhotoCard(svg, {
       id: 'slide03-hero-card',
-      'data-morph-id': 'hero-bridge',
-      'data-morph-type': 'shape',
+      x: 1126,
+      y: 260,
+      width: 656,
+      height: 642,
+      photoHeight: 376,
+      accentColor: THEME.blue,
+      imageHref: lorettaPhoto,
+      year: '2020',
+      title: 'Loretta',
+      roleText: 'AI ＝ 記憶助理',
+      credit: 'Google Super Bowl 2020 — Loretta',
+      morphId: 'hero-bridge',
     });
-    svg.appendChild(heroCard);
-
-    heroCard.appendChild(
-      createSvgEl('rect', {
-        x: 1134,
-        y: 268,
-        width: 656,
-        height: 642,
-        rx: 28,
-        fill: THEME.ink,
-        opacity: 0.14,
-      }),
-    );
-
-    heroCard.appendChild(
-      createSvgEl('rect', {
-        x: 1126,
-        y: 260,
-        width: 656,
-        height: 642,
-        rx: 28,
-        fill: THEME.blue,
-        stroke: THEME.ink,
-        'stroke-width': THEME.strokeWidth,
-        'data-morph-rect': 'true',
-      }),
-    );
-
-    // 右上裝飾白圓＋語音 Mic 圖示
-    heroCard.appendChild(
-      createSvgEl('circle', {
-        cx: 1666,
-        cy: 374,
-        r: 72,
-        fill: THEME.white,
-        opacity: 0.16,
-      }),
-    );
-    createIcon(heroCard, Mic, {
-      id: 'slide03-mic-icon',
-      x: 1666,
-      y: 374,
-      size: 42,
-      stroke: THEME.blue,
-      badgeBg: THEME.white,
-      badgeRadius: 42,
-    });
-
-    const heroYear = createSvgEl('text', {
-      x: 1184,
-      y: 424,
-      fill: THEME.white,
-      'font-family': THEME.fontFamily,
-      'font-size': 104,
-      'font-weight': 800,
-    });
-    heroYear.textContent = '2020';
-
-    const heroName = createSvgEl('text', {
-      x: 1184,
-      y: 504,
-      fill: THEME.white,
-      'font-family': THEME.fontFamily,
-      'font-size': 48,
-      'font-weight': 800,
-    });
-    heroName.textContent = 'Loretta';
-
-    const heroRole = createSvgEl('text', {
-      x: 1184,
-      y: 564,
-      fill: THEME.white,
-      'font-family': THEME.fontFamily,
-      'font-size': 28,
-      'font-weight': 600,
-      opacity: 0.92,
-    });
-    heroRole.textContent = 'AI ＝ 記憶助理';
-
-    // 卡片內分隔線
-    heroCard.appendChild(
-      createSvgEl('line', {
-        x1: 1184,
-        y1: 616,
-        x2: 1720,
-        y2: 616,
-        stroke: THEME.white,
-        'stroke-width': 2.5,
-        opacity: 0.35,
-      }),
-    );
-
-    const heroCredit = createSvgEl('text', {
-      x: 1184,
-      y: 840,
-      fill: THEME.white,
-      'font-family': THEME.fontFamily,
-      'font-size': 22,
-      'font-weight': 500,
-      opacity: 0.88,
-    });
-    heroCredit.textContent = 'Google Super Bowl 2020 — Loretta';
-
-    heroCard.appendChild(heroYear);
-    heroCard.appendChild(heroName);
-    heroCard.appendChild(heroRole);
-    heroCard.appendChild(heroCredit);
 
     // === 左上提問與回答區（Step 1）===
     const qaGroup = createSvgEl('g', { id: 'slide03-qa' });
@@ -211,7 +119,6 @@ export default {
     questionText.textContent = 'AI 的功能角色是什麼？';
     qaGroup.appendChild(questionText);
 
-    // 回答膠囊＋核心句
     const answerPill = createPillTag(qaGroup, {
       id: 'slide03-answer-pill',
       x: 224,
@@ -293,7 +200,6 @@ export default {
     kpiLeft.appendChild(kpi1Num);
     kpiLeft.appendChild(kpi1Sub);
 
-    // 右側 KPI 卡（$0 直接產品現金流）
     const kpiRight = createSvgEl('g', { id: 'slide03-kpi-cash' });
     svg.appendChild(kpiRight);
 
@@ -352,7 +258,6 @@ export default {
     kpiRight.appendChild(kpi2Num);
     kpiRight.appendChild(kpi2Sub);
 
-    // 手繪紅圈圈選 $0
     const zeroCircle = createRoughHighlight(svg, kpiRight, {
       id: 'slide03-zero-circle',
       type: 'ellipse',
@@ -365,7 +270,6 @@ export default {
       seed: 93,
     });
 
-    // 兩張 KPI 卡之間的反差箭頭
     const gapArrow = createArrowPath(svg, {
       id: 'slide03-contrast-arrow',
       d: 'M 580 746 L 626 746',
@@ -375,117 +279,18 @@ export default {
     const gapShaft = prepareDrawPath(gapArrow.shaft);
     const gapHead = prepareDrawPath(gapArrow.head);
 
-    // 左下四色點（與 Slide 02 同座標釘穩，跨頁零跳動）
     const brandDots = createBrandDots(svg, { id: 'slide03-dots', x: 142, y: 946, r: 7, gap: 22 });
     brandDots.setAttribute('data-morph-id', 'brand-dots');
     brandDots.setAttribute('data-morph-type', 'group');
 
-    // === 互動控制層：右側「▶ 播放影片」按鈕與離線劇情提示彈窗 ===
-    const interactiveLayer = document.createElement('div');
-    interactiveLayer.className = 'interactive-layer';
-    interactiveLayer.innerHTML = `
-      <button
-        id="slide03-play-btn"
-        type="button"
-        data-interactive="true"
-        style="
-          position: absolute;
-          left: 1184px;
-          top: 672px;
-          padding: 18px 40px;
-          border-radius: 999px;
-          border: 3.5px solid #1A1A1A;
-          background: #FFFFFF;
-          color: #1E64D8;
-          font-family: inherit;
-          font-size: 26px;
-          font-weight: 800;
-          cursor: pointer;
-          box-shadow: 0 6px 0 rgba(26, 26, 26, 0.25);
-        "
-      >▶ 播放影片（劇情速覽）</button>
-
-      <div
-        id="slide03-modal"
-        data-interactive="true"
-        style="
-          position: absolute;
-          inset: 0;
-          background: rgba(26, 26, 26, 0.62);
-          display: none;
-          align-items: center;
-          justify-content: center;
-          z-index: 30;
-        "
-      >
-        <div
-          data-interactive="true"
-          style="
-            width: 980px;
-            background: #F8F7F4;
-            border: 4px solid #1A1A1A;
-            border-radius: 28px;
-            padding: 44px 52px;
-            box-shadow: 0 24px 64px rgba(0, 0, 0, 0.35);
-          "
-        >
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
-            <span style="padding: 6px 18px; border-radius: 999px; background: #1E64D8; color: #FFFFFF; font-size: 20px; font-weight: 700;">
-              Google Super Bowl 2020 — Loretta
-            </span>
-            <button
-              id="slide03-modal-close"
-              type="button"
-              data-interactive="true"
-              style="
-                border: 3px solid #1A1A1A;
-                background: #FFFFFF;
-                color: #1A1A1A;
-                border-radius: 999px;
-                padding: 8px 22px;
-                font-size: 20px;
-                font-weight: 700;
-                cursor: pointer;
-                font-family: inherit;
-              "
-            >✕ 關閉</button>
-          </div>
-          <h3 style="margin: 0 0 18px 0; font-size: 36px; color: #1A1A1A;">廣告關鍵情節提示（離線簡報模式）</h3>
-          <ol style="margin: 0 0 28px 0; padding-left: 30px; font-size: 25px; line-height: 1.7; color: #1A1A1A;">
-            <li><strong>記憶恐懼</strong>：85 歲鰥夫擔心遺忘亡妻 Loretta 的細節，向 Google 搜尋如何記得她。</li>
-            <li><strong>AI 退居幕後</strong>：透過「Remember that…」語音指令紀錄愛吃的甜點、蜜月地點與她的笑聲。</li>
-            <li><strong>情感高潮</strong>：人類自始至終主導思念，AI 只是安靜的記憶檢索助理，引發全美熱淚迴響。</li>
-          </ol>
-          <div style="font-size: 20px; color: #757575; background: #FFFFFF; border: 2px dashed #D4D0C8; border-radius: 14px; padding: 14px 20px;">
-            提示：若正式報告需要直接開啟外部 YouTube 影片，可於 <code>docs/slides-content.md</code> 補上連結，下次打包即可一鍵外連播放。
-          </div>
-        </div>
-      </div>
-    `;
-    container.appendChild(interactiveLayer);
-
-    const playBtn = interactiveLayer.querySelector('#slide03-play-btn');
-    const modal = interactiveLayer.querySelector('#slide03-modal');
-    const closeBtn = interactiveLayer.querySelector('#slide03-modal-close');
-
-    const closeModal = () => {
-      modal.style.display = 'none';
-    };
-    const openModal = () => {
-      modal.style.display = 'flex';
-    };
-
-    playBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      openModal();
-    });
-    closeBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      closeModal();
-    });
-    modal.addEventListener('click', (e) => {
-      e.stopPropagation();
-      if (e.target === modal) closeModal();
+    // === 劇院展開影片層（由右側劇照畫框無縫放大放映 ./videos/loretta.mp4）===
+    const cinema = createCinemaVideoLayer(container, {
+      id: 'slide03-video',
+      src: './videos/loretta.mp4',
+      poster: lorettaPhoto,
+      accentColor: THEME.blue,
+      badgeText: '2020 · Google Super Bowl — Loretta',
+      originBox: heroCard.photoBox,
     });
 
     // 初始 step-0 狀態
@@ -506,12 +311,41 @@ export default {
       .to(zeroCircle, { autoAlpha: 1, scale: 1, duration: 0.35, ease: 'back.out(1.5)' }, '-=0.12')
       .addLabel('step-2');
 
+    // Step Video：淡出底層 SVG 直接露出全螢幕點狀背景，同時右側劇照框平滑放大至中央 16:9 放映
+    tl.to(svg, { autoAlpha: 0, duration: 0.35, ease: 'power2.out' })
+      .to(cinema.frame, { autoAlpha: 1, pointerEvents: 'auto', duration: 0.08 }, '<')
+      .to(
+        cinema.frame,
+        {
+          left: cinema.targetBox.x,
+          top: cinema.targetBox.y,
+          width: cinema.targetBox.width,
+          height: cinema.targetBox.height,
+          borderRadius: 20,
+          duration: 0.58,
+          ease: 'power3.inOut',
+        },
+        '<',
+      )
+      .to(cinema.chrome, { autoAlpha: 1, duration: 0.24, ease: 'power2.out' }, '-=0.18')
+      .addLabel('step-video');
+
     void answerPill;
 
     return {
       timeline: tl,
-      labels: ['step-0', 'step-1', 'step-2'],
-      reset: () => closeModal(),
+      labels: ['step-0', 'step-1', 'step-2', 'step-video'],
+      videoStepLabel: 'step-video',
+      onStepEnter: (label, { instant }) => {
+        if (label === 'step-video' && !instant) {
+          cinema.playFromStart();
+        } else {
+          cinema.pauseAndReset();
+        }
+      },
+      onSlideLeave: () => cinema.pauseAndReset(),
+      toggleVideoPlay: () => cinema.togglePlayPause(),
+      reset: () => cinema.pauseAndReset(),
     };
   },
 };

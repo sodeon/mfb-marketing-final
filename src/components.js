@@ -567,3 +567,347 @@ export function createInteractiveLineChart(
     getSelectedIndex: () => selectedIndex,
   };
 }
+
+
+/**
+ * 案例實景圖片英雄卡片（專為 Slide 03 / 04 / 05 設計，支援 16:9 劇照無裁切人臉＋Vite 單檔 Base64 內嵌）
+ * x, y, width, height 預設對應右側主視覺區 (1126, 260, 656x642)
+ */
+export function createCasePhotoCard(
+  svgRoot,
+  {
+    id = 'case-photo-card',
+    x = 1126,
+    y = 260,
+    width = 656,
+    height = 642,
+    photoHeight = 376,
+    accentColor = THEME.blue,
+    imageHref = '',
+    year = '2020',
+    title = '',
+    roleText = '',
+    credit = '',
+    morphId = 'hero-bridge',
+  } = {},
+) {
+  const g = createSvgEl('g', {
+    id,
+    'data-component': 'case-photo-card',
+    ...(morphId ? { 'data-morph-id': morphId, 'data-morph-type': 'shape' } : {}),
+  });
+  svgRoot.appendChild(g);
+
+  // 建立頂部 16:9 實景劇照圓角遮罩
+  const clipId = `${id}-photo-clip`;
+  const defs = createSvgEl('defs');
+  const clipPath = createSvgEl('clipPath', { id: clipId });
+  const r = 26;
+  const clipD = [
+    `M ${x + r} ${y}`,
+    `H ${x + width - r}`,
+    `Q ${x + width} ${y} ${x + width} ${y + r}`,
+    `V ${y + photoHeight}`,
+    `H ${x}`,
+    `V ${y + r}`,
+    `Q ${x} ${y} ${x + r} ${y}`,
+    'Z',
+  ].join(' ');
+  clipPath.appendChild(createSvgEl('path', { d: clipD }));
+  defs.appendChild(clipPath);
+  svgRoot.appendChild(defs);
+
+  // 偏移向量陰影
+  g.appendChild(
+    createSvgEl('rect', {
+      x: x + 8,
+      y: y + 8,
+      width,
+      height,
+      rx: 28,
+      fill: THEME.ink,
+      opacity: 0.14,
+      'data-morph-shadow': 'true',
+    }),
+  );
+
+  // 外框主色底板（作為跨頁 Magic Move 變形主體）
+  g.appendChild(
+    createSvgEl('rect', {
+      x,
+      y,
+      width,
+      height,
+      rx: 28,
+      fill: accentColor,
+      stroke: THEME.ink,
+      'stroke-width': THEME.strokeWidth,
+      'data-morph-rect': 'true',
+    }),
+  );
+
+  // 上半部真實廣告劇照（xMidYMid slice 填滿 656x356，1.84:1 幾乎完美貼合 16:9 劇照）
+  const photoEl = createSvgEl('image', {
+    x,
+    y,
+    width,
+    height: photoHeight,
+    href: imageHref,
+    preserveAspectRatio: 'xMidYMid slice',
+    'clip-path': `url(#${clipId})`,
+  });
+  g.appendChild(photoEl);
+
+  // 圖片與下方色塊的乾淨分隔線
+  g.appendChild(
+    createSvgEl('line', {
+      x1: x,
+      y1: y + photoHeight,
+      x2: x + width,
+      y2: y + photoHeight,
+      stroke: THEME.ink,
+      'stroke-width': THEME.strokeWidth,
+    }),
+  );
+
+  // 頂部外框描邊重繪（確保圓角框線壓在圖片邊緣之上、邊角銳利）
+  g.appendChild(
+    createSvgEl('rect', {
+      x,
+      y,
+      width,
+      height,
+      rx: 28,
+      fill: 'none',
+      stroke: THEME.ink,
+      'stroke-width': THEME.strokeWidth,
+      'data-morph-shadow': 'true',
+    }),
+  );
+
+  // 照片左上年份標籤膠囊（右上保持畫面純淨，不疊圓形小圖示）
+  const yearPill = createPillTag(g, {
+    id: `${id}-year-pill`,
+    x: x + 78,
+    y: y + 46,
+    text: year,
+    variant: 'black',
+    fontSize: 26,
+    height: 48,
+    paddingX: 38,
+  });
+  yearPill.rect.setAttribute('fill', accentColor);
+  yearPill.rect.setAttribute('stroke', THEME.white);
+  yearPill.rect.setAttribute('stroke-width', '3');
+
+  // 下半部高對比語意色塊（y: y + photoHeight .. y + height）
+  const bodyTop = y + photoHeight;
+  const titleEl = createSvgEl('text', {
+    x: x + 36,
+    y: bodyTop + 82,
+    fill: THEME.white,
+    'font-family': THEME.fontFamily,
+    'font-size': 48,
+    'font-weight': 800,
+  });
+  titleEl.textContent = title;
+  g.appendChild(titleEl);
+
+  // 角色定位膠囊（右對齊 x + width - 36）
+  if (roleText) {
+    const rolePill = createPillTag(g, {
+      id: `${id}-role-pill`,
+      x: x + width - 140,
+      y: bodyTop + 68,
+      text: roleText,
+      variant: 'outline',
+      fontSize: 21,
+      height: 44,
+      paddingX: 32,
+    });
+    rolePill.rect.setAttribute('fill', 'rgba(255,255,255,0.18)');
+    rolePill.rect.setAttribute('stroke', 'rgba(255,255,255,0.65)');
+    rolePill.rect.setAttribute('stroke-width', '2');
+    rolePill.textEl.setAttribute('fill', THEME.white);
+    rolePill.group.setAttribute(
+      'transform',
+      `translate(${x + width - 36 - rolePill.width / 2}, ${bodyTop + 68})`,
+    );
+  }
+
+  // 分隔細線
+  g.appendChild(
+    createSvgEl('line', {
+      x1: x + 36,
+      y1: bodyTop + 132,
+      x2: x + width - 36,
+      y2: bodyTop + 132,
+      stroke: THEME.white,
+      'stroke-width': 2,
+      opacity: 0.3,
+    }),
+  );
+
+  // 底部出處小字
+  const creditEl = createSvgEl('text', {
+    x: x + 36,
+    y: y + height - 44,
+    fill: THEME.white,
+    'font-family': THEME.fontFamily,
+    'font-size': 22,
+    'font-weight': 500,
+    opacity: 0.92,
+  });
+  creditEl.textContent = credit;
+  g.appendChild(creditEl);
+
+  return {
+    group: g,
+    photoEl,
+    bodyTop,
+    photoBox: { x, y, width, height: photoHeight },
+  };
+}
+
+/**
+ * 電影院展開式影片播放層（由右側實景劇照座標平滑放大至中央 16:9 劇院框，與無縫運鏡視覺完全一致）
+ * - 支援倒退縮回原劇照框、按右鍵（→ / PageDown）俐落平推離場並進下一頁
+ * - 影片採外部相對路徑 ./videos/...（不塞進 Base64，確保開啟飛快且 Windows 離線相容）
+ */
+export function createCinemaVideoLayer(
+  container,
+  {
+    id = 'cinema-video',
+    src = '',
+    poster = '',
+    accentColor = THEME.blue,
+    badgeText = '',
+    hintText = '空白鍵 暫停/播放 · 按 → 離開影片並進下一頁',
+    originBox = { x: 1126, y: 260, width: 656, height: 356 },
+    targetBox = { x: 120, y: 68, width: 1680, height: 945 },
+  } = {},
+) {
+  const layer = document.createElement('div');
+  layer.className = 'interactive-layer cinema-video-layer';
+  layer.dataset.videoLayer = 'true';
+  layer.innerHTML = `
+    <div
+      id="${id}-frame"
+      data-interactive="true"
+      style="
+        position: absolute;
+        left: ${originBox.x}px;
+        top: ${originBox.y}px;
+        width: ${originBox.width}px;
+        height: ${originBox.height}px;
+        border-radius: 26px;
+        border: 4px solid #1A1A1A;
+        background: #000000;
+        overflow: hidden;
+        box-shadow: 0 22px 60px rgba(26, 26, 26, 0.18);
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        z-index: 22;
+      "
+    >
+      <video
+        id="${id}-el"
+        src="${src}"
+        poster="${poster}"
+        playsinline
+        preload="metadata"
+        controls
+        data-interactive="true"
+        style="width: 100%; height: 100%; object-fit: cover; display: block; background: #000;"
+      ></video>
+    </div>
+    <div
+      id="${id}-chrome"
+      style="
+        position: absolute;
+        left: ${targetBox.x}px;
+        top: 16px;
+        width: ${targetBox.width}px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        z-index: 24;
+      "
+    >
+      <span
+        style="
+          padding: 6px 18px;
+          border-radius: 999px;
+          background: ${accentColor};
+          color: #FFFFFF;
+          font-size: 20px;
+          font-weight: 700;
+          letter-spacing: 0.04em;
+        "
+      >${badgeText}</span>
+      <span
+        style="
+          padding: 6px 16px;
+          border-radius: 999px;
+          background: rgba(26, 26, 26, 0.08);
+          color: #555555;
+          font-size: 18px;
+          font-weight: 600;
+        "
+      >${hintText}</span>
+    </div>
+  `;
+  container.appendChild(layer);
+
+  const frame = layer.querySelector(`#${id}-frame`);
+  const videoEl = layer.querySelector(`#${id}-el`);
+  const chrome = layer.querySelector(`#${id}-chrome`);
+
+  const playFromStart = () => {
+    if (!videoEl) return;
+    try {
+      videoEl.currentTime = 0;
+    } catch {
+      // ignore if metadata not loaded yet
+    }
+    videoEl.muted = false;
+    const p = videoEl.play();
+    if (p && typeof p.catch === 'function') {
+      p.catch(() => {
+        // 若瀏覽器阻擋有聲自動播放，自動靜音起播，讓講者點一下即可開聲
+        videoEl.muted = true;
+        videoEl.play?.().catch(() => {});
+      });
+    }
+  };
+
+  const pauseAndReset = () => {
+    if (!videoEl) return;
+    videoEl.pause();
+    videoEl.blur();
+  };
+
+  const togglePlayPause = () => {
+    if (!videoEl) return;
+    if (videoEl.paused) {
+      videoEl.play?.().catch(() => {});
+    } else {
+      videoEl.pause();
+    }
+  };
+
+  return {
+    layer,
+    frame,
+    videoEl,
+    chrome,
+    targetBox,
+    playFromStart,
+    pauseAndReset,
+    togglePlayPause,
+  };
+}

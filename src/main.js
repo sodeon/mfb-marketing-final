@@ -8,19 +8,131 @@ const STAGE_WIDTH = 1920;
 const STAGE_HEIGHT = 1080;
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const GRID_STEP = 28; // 與 styles.css 點狀網格間距 28px 對齊
-const PAN_BG_DISTANCE = GRID_STEP * 68; // 1904px ≈ 1920px，讓點狀底紋與整個畫面 1:1 物理同步平移！
+const PAN_X_DIST = GRID_STEP * 68; // 1904px ≈ 1920px，水平全幅同步平移
+const PAN_Y_DIST = GRID_STEP * 38; // 1064px ≈ 1080px，垂直全幅同步平移
+const DIAG_X_DIST = GRID_STEP * 42; // 1176px，斜向平移 X
+const DIAG_Y_DIST = GRID_STEP * 22; // 616px，斜向平移 Y
 
+const TRANSITION_CYCLE = ['pan-right', 'zoom-dive', 'pan-down', 'diagonal-pan'];
+const DECK_TITLE = '成功的行銷 5.0 有多困難';
+const POS_STORAGE_KEY = 'nthu_marketing5_deck_pos';
+
+const viewportEl = document.getElementById('viewport');
 const stageEl = document.getElementById('stage');
 const slidesRoot = document.getElementById('slides-root');
 const morphOverlay = document.getElementById('morph-overlay');
-const hudEl = document.getElementById('hud');
+
+let currentScale = 1;
+let currentZoomFactor = 1;
+const bgPanState = { x: 0, y: 0 };
+
+// 用 .stage-sizer 包裹 #stage，保留瀏覽器原生 Cmd+/Cmd-/Cmd+0 縮放並於放大 >100% 時支援拖曳捲動
+let stageSizerEl = document.getElementById('stage-sizer');
+if (!stageSizerEl && viewportEl && stageEl && stageEl.parentNode === viewportEl) {
+  stageSizerEl = document.createElement('div');
+  stageSizerEl.id = 'stage-sizer';
+  stageSizerEl.className = 'stage-sizer';
+  viewportEl.insertBefore(stageSizerEl, stageEl);
+  stageSizerEl.appendChild(stageEl);
+}
+
+function inferBaseDpr() {
+  const dpr = window.devicePixelRatio || 1;
+  if (window.outerWidth > 0 && window.innerWidth > 0) {
+    const approxZoom = window.outerWidth / window.innerWidth;
+    if (approxZoom >= 0.45 && approxZoom <= 3.5) {
+      const rawBase = dpr / approxZoom;
+      for (const cand of [1, 1.25, 1.5, 1.75, 2, 2.5, 3]) {
+        if (Math.abs(rawBase - cand) < 0.14) return cand;
+      }
+    }
+  }
+  const nearestInt = Math.max(1, Math.round(dpr));
+  if (Math.abs(dpr - nearestInt) < 0.02) return nearestInt;
+  return dpr;
+}
+
+let baseDpr = inferBaseDpr();
+let lastScreenKey = `${window.screen?.width || 0}x${window.screen?.height || 0}`;
+let lastAnnouncedZoomPct = Math.round(((window.devicePixelRatio || 1) / baseDpr) * 100);
+
+let toastEl = null;
+let toastTimer = null;
+
+function showToast(message, durationMs = 2200) {
+  if (!toastEl) {
+    toastEl = document.createElement('div');
+    toastEl.className = 'deck-toast';
+    toastEl.setAttribute('aria-live', 'polite');
+    document.body.appendChild(toastEl);
+  }
+  toastEl.textContent = message;
+  toastEl.classList.add('is-visible');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    toastEl?.classList.remove('is-visible');
+  }, durationMs);
+}
+
+function applyViewportGrid() {
+  if (!viewportEl) return;
+  const dotSize = GRID_STEP * currentScale;
+  const dotRadius = Math.max(1, 1.5 * currentScale);
+  viewportEl.style.setProperty('--dot-size', `${dotSize}px`);
+  viewportEl.style.setProperty('--dot-r', `${dotRadius}px`);
+  viewportEl.style.setProperty('--dot-pan-x', `${bgPanState.x * currentScale}px`);
+  viewportEl.style.setProperty('--dot-pan-y', `${bgPanState.y * currentScale}px`);
+}
 
 function scaleStage() {
-  const scale = Math.min(window.innerWidth / STAGE_WIDTH, window.innerHeight / STAGE_HEIGHT);
-  stageEl.style.transform = `scale(${scale})`;
+  const screenKey = `${window.screen?.width || 0}x${window.screen?.height || 0}`;
+  if (screenKey !== lastScreenKey) {
+    lastScreenKey = screenKey;
+    baseDpr = inferBaseDpr();
+  }
+
+  const dpr = window.devicePixelRatio || 1;
+  const zoomFactor = Math.max(0.25, Math.min(5, dpr / baseDpr));
+  currentZoomFactor = zoomFactor;
+
+  const vw = window.visualViewport?.width || window.innerWidth;
+  const vh = window.visualViewport?.height || window.innerHeight;
+  const unzoomedVw = vw * zoomFactor;
+  const unzoomedVh = vh * zoomFactor;
+  currentScale = Math.min(unzoomedVw / STAGE_WIDTH, unzoomedVh / STAGE_HEIGHT);
+
+  if (stageSizerEl) {
+    stageSizerEl.style.width = `${Math.round(STAGE_WIDTH * currentScale)}px`;
+    stageSizerEl.style.height = `${Math.round(STAGE_HEIGHT * currentScale)}px`;
+  }
+  stageEl.style.transform = `scale(${currentScale})`;
+
+  const isZoomedIn = zoomFactor > 1.03;
+  if (viewportEl) {
+    const wasZoomed = viewportEl.classList.contains('is-zoomed');
+    viewportEl.classList.toggle('is-zoomed', isZoomedIn);
+    if (wasZoomed && !isZoomedIn) {
+      viewportEl.scrollTo(0, 0);
+    }
+  }
+
+  const zoomPct = Math.round(zoomFactor * 100);
+  if (Math.abs(zoomPct - lastAnnouncedZoomPct) >= 4) {
+    lastAnnouncedZoomPct = zoomPct;
+    showToast(
+      zoomPct === 100
+        ? '縮放已還原（100%）'
+        : `頁面縮放：${zoomPct}%（Cmd+0 還原${isZoomedIn ? '・可拖曳捲動' : ''}）`,
+      1600,
+    );
+  }
+
+  applyViewportGrid();
 }
 
 window.addEventListener('resize', scaleStage);
+window.addEventListener('orientationchange', () => setTimeout(scaleStage, 80));
+window.visualViewport?.addEventListener('resize', scaleStage);
 scaleStage();
 
 // 掛載所有投影片（初始為 visibility: hidden，非 display: none），並套用 src/pacing.js 節奏設定
@@ -33,7 +145,7 @@ const mountedSlides = slides.map((slideDef, index) => {
 
   const instance = slideDef.mount(container);
   const rawLabels = instance.labels && instance.labels.length ? instance.labels : ['step-0'];
-  const pacing = SLIDE_PACING[slideId] || {};
+  const pacing = SLIDE_PACING[slideId] || slideDef.pacing || {};
   const validStops = (pacing.stops || rawLabels).filter((lbl) => rawLabels.includes(lbl));
   const labels = validStops.length ? validStops : [rawLabels[rawLabels.length - 1]];
   const autoPlayFrom =
@@ -47,6 +159,7 @@ const mountedSlides = slides.map((slideDef, index) => {
   return {
     id: slideId,
     title: slideDef.title || slideId,
+    transition: slideDef.transition || null,
     notes: slideDef.notes || instance.notes || {},
     container,
     timeline: instance.timeline,
@@ -54,62 +167,271 @@ const mountedSlides = slides.map((slideDef, index) => {
     labels,
     autoPlayFrom,
     autoPlayDuration,
+    videoStepLabel: instance.videoStepLabel || null,
+    onStepEnter: instance.onStepEnter || (() => {}),
+    onSlideLeave: instance.onSlideLeave || (() => {}),
+    toggleVideoPlay: instance.toggleVideoPlay || null,
     reset: instance.reset || (() => {}),
   };
 });
 
 let currentSlideIdx = 0;
 let currentStepIdx = 0;
-let hudHidden = false;
 let speakerNotes = null;
-
-// 跨頁無縫轉場狀態追蹤（供連點防呆即時清理）
+let overviewOpen = false;
+let overviewSelectedIdx = 0;
+let overviewEl = null;
+let cursorIdleTimer = null;
 let activeTransition = null;
-let bgPanX = 0;
 
-// 建立滑鼠可點擊的精簡控台（Windows / Mac 雙擊 HTML 免鍵盤、免終端機也能操作；按 H 可隱藏）
-hudEl.setAttribute('data-interactive', 'true');
-hudEl.innerHTML = `
-  <button type="button" class="hud-btn" data-action="prev" title="上一步 (← / PageUp)">‹</button>
-  <span class="hud-status" id="hud-status"></span>
-  <button type="button" class="hud-btn" data-action="next" title="下一步 (→ / Space / PageDown)">›</button>
-  <span class="hud-sep"></span>
-  <button type="button" class="hud-btn" data-action="notes" title="講者備忘錄 (N)">備忘錄</button>
-  <button type="button" class="hud-btn" data-action="fullscreen" title="全螢幕切換 (F)">全螢幕</button>
-`;
-const hudStatusEl = hudEl.querySelector('#hud-status');
+function getLastContentStepIdx(slide) {
+  let idx = slide.labels.length - 1;
+  if (slide.videoStepLabel && slide.labels[idx] === slide.videoStepLabel && idx > 0) {
+    idx -= 1;
+  }
+  return idx;
+}
+
+// === 重整不丟頁：URL Hash (#s=頁&p=步) ＋ sessionStorage 位置記憶 ===
+function savePosition(slideIdx, stepIdx) {
+  try {
+    sessionStorage.setItem(POS_STORAGE_KEY, JSON.stringify({ slideIdx, stepIdx }));
+  } catch {}
+  try {
+    const nextHash = `#s=${slideIdx + 1}&p=${stepIdx}`;
+    if (window.location.hash !== nextHash) {
+      history.replaceState(null, '', nextHash);
+    }
+  } catch {}
+}
+
+function loadSavedPosition() {
+  const clampSafe = (slideIdx, stepIdx) => {
+    const s = Math.max(0, Math.min(mountedSlides.length - 1, slideIdx));
+    const slide = mountedSlides[s];
+    let p = Math.max(0, Math.min(slide.labels.length - 1, stepIdx));
+    // 若重整前正好停在影片步，回到該頁內容步，避免一重新整理就突兀自動播影片
+    if (slide.videoStepLabel && slide.labels[p] === slide.videoStepLabel && p > 0) {
+      p -= 1;
+    }
+    return { slideIdx: s, stepIdx: p };
+  };
+
+  const hash = window.location.hash || '';
+  const m = hash.match(/s=(\d+)(?:&p=(\d+))?/);
+  if (m) {
+    return clampSafe(Number(m[1]) - 1, m[2] !== undefined ? Number(m[2]) : 0);
+  }
+  try {
+    const raw = sessionStorage.getItem(POS_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Number.isInteger(parsed?.slideIdx)) {
+        return clampSafe(parsed.slideIdx, Number(parsed.stepIdx) || 0);
+      }
+    }
+  } catch {}
+  return { slideIdx: 0, stepIdx: 0 };
+}
+
+// === 跨瀏覽器全螢幕強化（Shift+F / Option+Shift+F / F ＋ 全螢幕 2.4 秒游標自動隱藏）===
+function isFullscreenActive() {
+  return Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+}
 
 function toggleFullscreen() {
-  if (!document.fullscreenElement) {
-    document.documentElement.requestFullscreen?.().catch(() => {});
+  if (!isFullscreenActive()) {
+    const root = document.documentElement;
+    const req = root.requestFullscreen
+      ? root.requestFullscreen({ navigationUI: 'hide' })
+      : root.webkitRequestFullscreen?.();
+    Promise.resolve(req)
+      .then(() => showToast('已進入全螢幕模式（Shift+F / Esc 退出 · Tab 總覽 · N 講稿）'))
+      .catch(() => showToast('請使用瀏覽器全螢幕（Mac: Cmd+Ctrl+F / Windows: F11）'));
   } else {
-    document.exitFullscreen?.().catch(() => {});
+    const exit = document.exitFullscreen
+      ? document.exitFullscreen()
+      : document.webkitExitFullscreen?.();
+    Promise.resolve(exit).catch(() => {});
   }
 }
 
-hudEl.addEventListener('click', (e) => {
-  const btn = e.target.closest('button[data-action]');
-  if (!btn) return;
-  e.stopPropagation();
-  const action = btn.dataset.action;
-  if (action === 'prev') prev();
-  else if (action === 'next') next();
-  else if (action === 'notes') speakerNotes?.openOrFocus();
-  else if (action === 'fullscreen') toggleFullscreen();
-  btn.blur();
+function handleFullscreenChange() {
+  const active = isFullscreenActive();
+  document.body.classList.toggle('is-fullscreen', active);
+  if (!active) {
+    document.body.classList.remove('cursor-idle');
+    clearTimeout(cursorIdleTimer);
+  }
+  scaleStage();
+}
+
+document.addEventListener('fullscreenchange', handleFullscreenChange);
+document.addEventListener('webkitfullscreenchange', handleFullscreenChange);
+window.addEventListener('mousemove', () => {
+  if (!isFullscreenActive()) return;
+  document.body.classList.remove('cursor-idle');
+  clearTimeout(cursorIdleTimer);
+  cursorIdleTimer = setTimeout(() => {
+    if (isFullscreenActive() && !overviewOpen && !isCurrentStepVideo()) {
+      document.body.classList.add('cursor-idle');
+    }
+  }, 2400);
 });
 
-function updateHud() {
+// === Tab 鍵全頁即時縮圖總覽與快速跳頁面板 ===
+function ensureOverviewModal() {
+  if (overviewEl) return overviewEl;
+  const overlay = document.createElement('div');
+  overlay.id = 'slide-overview-modal';
+  overlay.className = 'slide-overview-overlay';
+  overlay.setAttribute('role', 'dialog');
+  overlay.setAttribute('aria-label', '所有投影片預覽');
+  overlay.dataset.interactive = 'true';
+
+  overlay.innerHTML = `
+    <div class="slide-overview-header">
+      <div class="slide-overview-title">
+        <span class="slide-overview-dots" aria-hidden="true">
+          <i style="background:#1E64D8;"></i>
+          <i style="background:#E53935;"></i>
+          <i style="background:#F4B400;"></i>
+          <i style="background:#1B8A5A;"></i>
+        </span>
+        <span>${DECK_TITLE}｜投影片總覽（共 ${mountedSlides.length} 頁）</span>
+      </div>
+      <div class="slide-overview-hints">
+        <span><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> 選擇</span>
+        <span><kbd>Enter</kbd> 或點選跳頁</span>
+        <span><kbd>Tab</kbd> / <kbd>Esc</kbd> 關閉</span>
+      </div>
+    </div>
+    <div class="slide-overview-grid" id="slide-overview-grid"></div>
+  `;
+
+  overlay.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (e.target === overlay) closeOverview();
+  });
+
+  document.body.appendChild(overlay);
+  overviewEl = overlay;
+  return overlay;
+}
+
+function renderOverviewThumbnails() {
+  const overlay = ensureOverviewModal();
+  const grid = overlay.querySelector('#slide-overview-grid');
+  grid.innerHTML = '';
+
+  mountedSlides.forEach((slide, idx) => {
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = 'slide-thumb-card';
+    card.dataset.slideIndex = String(idx);
+    card.dataset.interactive = 'true';
+    if (idx === currentSlideIdx) card.classList.add('is-current');
+    if (idx === overviewSelectedIdx) card.classList.add('is-selected');
+
+    const preview = document.createElement('div');
+    preview.className = 'slide-thumb-preview';
+
+    // 暫時切換至該頁最後一個「非影片」內容步，確保含影片頁的縮圖永遠顯示完整實景卡片與數據！
+    const origTime = slide.timeline.time();
+    const contentIdx = getLastContentStepIdx(slide);
+    const contentLabel = slide.labels[contentIdx];
+    if (contentLabel) {
+      slide.timeline.seek(contentLabel, false);
+    }
+
+    const stageSnapshot = document.createElement('div');
+    stageSnapshot.className = 'slide-thumb-stage';
+
+    const svgEl = slide.container.querySelector('svg.slide-svg');
+    if (svgEl) {
+      const clone = svgEl.cloneNode(true);
+      clone.removeAttribute('id');
+      clone.style.opacity = '1';
+      clone.style.visibility = 'visible';
+      clone.querySelectorAll('[id]').forEach((node) => {
+        const oldId = node.getAttribute('id');
+        const newId = `thumb-${idx}-${oldId}`;
+        node.setAttribute('id', newId);
+        clone.querySelectorAll(`[clip-path="url(#${oldId})"]`).forEach((ref) => {
+          ref.setAttribute('clip-path', `url(#${newId})`);
+        });
+      });
+      stageSnapshot.appendChild(clone);
+    }
+
+    preview.appendChild(stageSnapshot);
+    slide.timeline.seek(origTime, false);
+
+    const meta = document.createElement('div');
+    meta.className = 'slide-thumb-meta';
+    meta.innerHTML = `
+      <span class="slide-thumb-num">${String(idx + 1).padStart(2, '0')}</span>
+      <span class="slide-thumb-label">${slide.title}</span>
+    `;
+
+    card.appendChild(preview);
+    card.appendChild(meta);
+    card.addEventListener('click', (e) => {
+      e.stopPropagation();
+      closeOverview();
+      showSlide(idx, 0, { instant: true });
+    });
+    grid.appendChild(card);
+  });
+
+  requestAnimationFrame(() => {
+    grid.querySelectorAll('.slide-thumb-preview').forEach((pv) => {
+      const w = pv.clientWidth || 300;
+      const st = pv.querySelector('.slide-thumb-stage');
+      if (st) st.style.transform = `scale(${w / STAGE_WIDTH})`;
+    });
+  });
+}
+
+function updateOverviewSelection(newIdx) {
+  overviewSelectedIdx = Math.max(0, Math.min(mountedSlides.length - 1, newIdx));
+  if (!overviewEl) return;
+  const cards = overviewEl.querySelectorAll('.slide-thumb-card');
+  cards.forEach((c, i) => {
+    c.classList.toggle('is-selected', i === overviewSelectedIdx);
+    if (i === overviewSelectedIdx) {
+      c.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }
+  });
+}
+
+function openOverview() {
+  overviewSelectedIdx = currentSlideIdx;
+  renderOverviewThumbnails();
+  overviewOpen = true;
+  overviewEl.classList.add('is-open');
+  document.body.classList.remove('cursor-idle');
+  updateOverviewSelection(currentSlideIdx);
+}
+
+function closeOverview() {
+  overviewOpen = false;
+  overviewEl?.classList.remove('is-open');
+}
+
+function toggleOverview() {
+  if (overviewOpen) closeOverview();
+  else openOverview();
+}
+
+function isCurrentStepVideo() {
   const slide = mountedSlides[currentSlideIdx];
-  if (!slide) return;
-  const sNum = String(currentSlideIdx + 1).padStart(2, '0');
-  const sTotal = String(mountedSlides.length).padStart(2, '0');
-  if (hudStatusEl) {
-    const stepSuffix =
-      slide.labels.length > 1 ? ` · Step ${currentStepIdx + 1}/${slide.labels.length}` : '';
-    hudStatusEl.textContent = `${sNum} / ${sTotal}${stepSuffix}`;
-  }
-  hudEl.classList.toggle('is-hidden', hudHidden);
+  if (!slide || !slide.videoStepLabel) return false;
+  return slide.labels[currentStepIdx] === slide.videoStepLabel;
+}
+
+function updateHud() {
+  savePosition(currentSlideIdx, currentStepIdx);
   speakerNotes?.sync();
 }
 
@@ -162,7 +484,7 @@ function clearActiveTransition() {
   for (const s of [prevSlide, targetSlide]) {
     if (!s) continue;
     s.container.classList.remove('is-transitioning');
-    gsap.set(s.container, { clearProps: 'x,opacity' });
+    gsap.set(s.container, { clearProps: 'x,y,scale,rotation,opacity' });
     const il = s.container.querySelector('.interactive-layer');
     if (il) gsap.set(il, { clearProps: 'opacity' });
   }
@@ -174,51 +496,71 @@ function clearActiveTransition() {
   activeTransition = null;
 }
 
+function pickTransitionMode(fromIdx, toIdx, targetSlide, prevSlide) {
+  // 前進看目標頁的語意運鏡；倒退時採用剛剛離開頁的反向運鏡，保持空間方位 100% 物理對稱！
+  const owner = toIdx > fromIdx ? targetSlide : prevSlide;
+  if (owner?.transition) return owner.transition;
+  const edgeIdx = Math.min(fromIdx, toIdx);
+  return TRANSITION_CYCLE[edgeIdx % TRANSITION_CYCLE.length];
+}
+
 /**
- * 真無縫無限畫布運鏡（Full-Stage Continuous Camera Pan + Shared-Element Magic Move）
- * - 舊畫面整張平推「完全移出螢幕外（0 → -1920）」，新畫面緊貼邊緣從螢幕外滑入（+1920 → 0），
- *   點狀白板底紋以 1:1 物理距離（1904px）同步捲動，徹底消除「一頁一頁淡入淡出」的割裂感！
- * - 共享物件（data-morph-id）浮在鏡頭層持續變形銜接，落定位後自動連播該頁動畫（autoPlayFrom → targetLabel）。
+ * 2D 多元無限白板運鏡 ＋ 雙向共享物件 Magic Move
+ * - 支援 pan-right（水平全幅）、pan-down（垂直全幅）、zoom-dive（景深推進）、diagonal-pan（斜向平移），
+ *   點狀網格同步 2D (x, y) 捲動，無縫呈現單一巨幅無限白板！
+ * - 完整保留 shape + group 共享卡片變形與劇院影片無閃回離場。
  */
-function runSeamlessSlideTransition(prevSlide, targetSlide, targetLabel, direction, shouldAutoPlay) {
+function runSeamlessSlideTransition(
+  prevSlide,
+  targetSlide,
+  targetLabel,
+  direction,
+  shouldAutoPlay,
+  leavingVideo,
+  fromIdx,
+  toIdx,
+) {
   clearActiveTransition();
 
+  prevSlide.onSlideLeave();
   gsap.killTweensOf(prevSlide.timeline);
   gsap.killTweensOf(targetSlide.timeline);
 
-  // 若前進且有設定 autoPlayFrom，進場前先停在起始骨架，等鏡頭推入後再一氣呵成自動演完！
   const entryLabel = shouldAutoPlay && targetSlide.autoPlayFrom ? targetSlide.autoPlayFrom : targetLabel;
   targetSlide.timeline.seek(entryLabel, false);
 
   prevSlide.container.classList.remove('is-active');
   prevSlide.container.classList.add('is-transitioning');
   targetSlide.container.classList.add('is-transitioning');
-  gsap.set(prevSlide.container, { x: 0, opacity: 1 });
-  gsap.set(targetSlide.container, { x: 0, opacity: 1 });
+  gsap.set(prevSlide.container, { x: 0, y: 0, scale: 1, rotation: 0, opacity: 1 });
+  gsap.set(targetSlide.container, { x: 0, y: 0, scale: 1, rotation: 0, opacity: 1 });
 
-  // 在兩頁都位於 x=0 時精準量測共享元素座標
-  const prevNodes = new Map();
-  prevSlide.container.querySelectorAll('[data-morph-id]').forEach((el) => {
-    if (isVisiblyShown(el)) prevNodes.set(el.dataset.morphId, el);
-  });
-
+  // 收集兩頁共享的 data-morph-id 物件（若正從影片離場，不抓底層被淡出的卡片做 morph）
   const matchedPairs = [];
-  targetSlide.container.querySelectorAll('[data-morph-id]').forEach((toEl) => {
-    const id = toEl.dataset.morphId;
-    const fromEl = prevNodes.get(id);
-    if (fromEl && isVisiblyShown(toEl)) {
-      matchedPairs.push({
-        id,
-        type: toEl.dataset.morphType || fromEl.dataset.morphType || 'shape',
-        fromEl,
-        toEl,
-        fromBox: getStageBox(fromEl),
-        toBox: getStageBox(toEl),
-      });
-    }
-  });
+  if (!leavingVideo) {
+    const prevNodes = new Map();
+    prevSlide.container.querySelectorAll('[data-morph-id]').forEach((el) => {
+      if (isVisiblyShown(el)) prevNodes.set(el.dataset.morphId, el);
+    });
 
-  const panDuration = 0.82;
+    targetSlide.container.querySelectorAll('[data-morph-id]').forEach((toEl) => {
+      const id = toEl.dataset.morphId;
+      const fromEl = prevNodes.get(id);
+      if (fromEl && isVisiblyShown(toEl)) {
+        matchedPairs.push({
+          id,
+          type: toEl.dataset.morphType || fromEl.dataset.morphType || 'shape',
+          fromEl,
+          toEl,
+          fromBox: getStageBox(fromEl),
+          toBox: getStageBox(toEl),
+        });
+      }
+    });
+  }
+
+  const mode = pickTransitionMode(fromIdx, toIdx, targetSlide, prevSlide);
+  const panDuration = mode === 'zoom-dive' ? 0.76 : 0.82;
   const panEase = 'power3.inOut';
   const hiddenEls = [];
 
@@ -231,37 +573,28 @@ function runSeamlessSlideTransition(prevSlide, targetSlide, targetLabel, directi
       prevSlide.container.classList.remove('is-transitioning');
       targetSlide.container.classList.remove('is-transitioning');
       targetSlide.container.classList.add('is-active');
-      gsap.set([prevSlide.container, targetSlide.container], { clearProps: 'x,opacity' });
+      gsap.set([prevSlide.container, targetSlide.container], {
+        clearProps: 'x,y,scale,rotation,opacity',
+      });
       const prevIlDone = prevSlide.container.querySelector('.interactive-layer');
       if (prevIlDone) gsap.set(prevIlDone, { clearProps: 'opacity' });
       const targetIlDone = targetSlide.container.querySelector('.interactive-layer');
       if (targetIlDone) gsap.set(targetIlDone, { clearProps: 'opacity' });
       activeTransition = null;
 
-      // 鏡頭平滑落定後，若本頁設定自動連播，立刻順暢演完動畫（免手動狂按！）
       if (entryLabel !== targetLabel) {
         targetSlide.timeline.tweenTo(targetLabel, {
           duration: targetSlide.autoPlayDuration,
           ease: 'power2.inOut',
+          onComplete: () => targetSlide.onStepEnter(targetLabel, { instant: false }),
         });
+      } else {
+        targetSlide.onStepEnter(targetLabel, { instant: false });
       }
     },
   });
 
-  // 1. 點狀白板背景與整張畫面 1:1 物理同步捲動（像攝影機在單一巨幅白板上橫移）
-  const bgDelta = direction > 0 ? -PAN_BG_DISTANCE : PAN_BG_DISTANCE;
-  bgPanX += bgDelta;
-  transTl.to(
-    stageEl,
-    {
-      backgroundPositionX: `${bgPanX}px`,
-      duration: panDuration,
-      ease: panEase,
-    },
-    0,
-  );
-
-  // 2. 共享元件於鏡頭層跨場景無縫變形（舊頁內容整張滑走時，主角留在場上直接接棒！）
+  // 1. 共享元件於鏡頭層跨場景無縫變形（shape 支援色塊與尺寸變形＋文字交叉淡化；group 支援四色點滑移）
   matchedPairs.forEach(({ type, fromEl, toEl, fromBox, toBox }) => {
     hiddenEls.push({ el: fromEl, prevVis: fromEl.style.visibility });
     hiddenEls.push({ el: toEl, prevVis: toEl.style.visibility });
@@ -316,22 +649,34 @@ function runSeamlessSlideTransition(prevSlide, targetSlide, targetLabel, directi
     proxy.setAttribute('stroke-width', String(fromStyle.strokeWidth));
     morphOverlay.appendChild(proxy);
 
+    const stripOuterRects = (cloneRoot) => {
+      const marked = cloneRoot.querySelectorAll(
+        'rect[data-morph-rect="true"], rect[data-morph-shadow="true"]',
+      );
+      if (marked.length > 0) {
+        marked.forEach((r) => {
+          r.setAttribute('fill', 'none');
+          r.setAttribute('stroke', 'none');
+        });
+      } else {
+        const firstRect = cloneRoot.querySelector('rect');
+        if (firstRect) {
+          firstRect.setAttribute('fill', 'none');
+          firstRect.setAttribute('stroke', 'none');
+        }
+      }
+    };
+
     const fromClone = fromEl.cloneNode(true);
     fromClone.style.visibility = 'visible';
     fromClone.removeAttribute('id');
-    fromClone.querySelectorAll('rect').forEach((r) => {
-      r.setAttribute('fill', 'none');
-      r.setAttribute('stroke', 'none');
-    });
+    stripOuterRects(fromClone);
     morphOverlay.appendChild(fromClone);
 
     const toClone = toEl.cloneNode(true);
     toClone.style.visibility = 'visible';
     toClone.removeAttribute('id');
-    toClone.querySelectorAll('rect').forEach((r) => {
-      r.setAttribute('fill', 'none');
-      r.setAttribute('stroke', 'none');
-    });
+    stripOuterRects(toClone);
     gsap.set(toClone, { opacity: 0 });
     morphOverlay.appendChild(toClone);
 
@@ -358,51 +703,127 @@ function runSeamlessSlideTransition(prevSlide, targetSlide, targetLabel, directi
     transTl.to(toClone, { opacity: 1, duration: 0.24, ease: 'power2.out' }, panDuration - 0.24);
   });
 
-  // 3. 整張畫面物理移出／移入螢幕（±1920px 全幅平推，僅在離場尾段微幅柔和淡出，絕不原地淡切）
-  const fullShift = direction > 0 ? STAGE_WIDTH : -STAGE_WIDTH;
+  // 2. 互動層柔順收放（影片離場時維持實心框一起移出，絕不閃回底層舊圖）
   const prevIl = prevSlide.container.querySelector('.interactive-layer');
-  if (prevIl) {
+  if (prevIl && !leavingVideo) {
     transTl.to(prevIl, { opacity: 0, duration: 0.16, ease: 'power1.out' }, 0);
   }
-
-  transTl.to(
-    prevSlide.container,
-    {
-      x: -fullShift,
-      duration: panDuration,
-      ease: panEase,
-    },
-    0,
-  );
-  // 僅在接近離開螢幕邊緣時微微柔化，保留強烈空間推移實體感
-  transTl.to(
-    prevSlide.container,
-    {
-      opacity: 0.35,
-      duration: 0.35,
-      ease: 'power1.in',
-    },
-    panDuration - 0.35,
-  );
-
   const targetIl = targetSlide.container.querySelector('.interactive-layer');
-  if (targetIl) {
+  if (targetIl && !targetIl.dataset.videoLayer) {
     gsap.set(targetIl, { opacity: 0 });
   }
 
-  transTl.fromTo(
-    targetSlide.container,
-    { x: fullShift, opacity: 0.72 },
-    {
-      x: 0,
-      opacity: 1,
-      duration: panDuration,
-      ease: panEase,
-    },
-    0,
-  );
+  // 3. 2D 多元無限白板運鏡 ＋ 視窗點狀網格同步平移
+  if (mode === 'pan-down') {
+    const shiftY = direction > 0 ? STAGE_HEIGHT : -STAGE_HEIGHT;
+    const bgDeltaY = direction > 0 ? -PAN_Y_DIST : PAN_Y_DIST;
+    transTl.to(
+      bgPanState,
+      { y: bgPanState.y + bgDeltaY, duration: panDuration, ease: panEase, onUpdate: applyViewportGrid },
+      0,
+    );
+    transTl.to(prevSlide.container, { y: -shiftY, duration: panDuration, ease: panEase }, 0);
+    transTl.to(
+      prevSlide.container,
+      { opacity: leavingVideo ? 0.6 : 0.3, duration: 0.34, ease: 'power1.in' },
+      panDuration - 0.34,
+    );
+    transTl.fromTo(
+      targetSlide.container,
+      { y: shiftY, opacity: 0.78 },
+      { y: 0, opacity: 1, duration: panDuration, ease: panEase },
+      0,
+    );
+  } else if (mode === 'zoom-dive') {
+    const bgDriftX = direction > 0 ? -GRID_STEP * 18 : GRID_STEP * 18;
+    const bgDriftY = direction > 0 ? -GRID_STEP * 10 : GRID_STEP * 10;
+    transTl.to(
+      bgPanState,
+      {
+        x: bgPanState.x + bgDriftX,
+        y: bgPanState.y + bgDriftY,
+        duration: panDuration,
+        ease: panEase,
+        onUpdate: applyViewportGrid,
+      },
+      0,
+    );
+    if (direction > 0) {
+      transTl.to(
+        prevSlide.container,
+        { scale: 1.12, opacity: 0, duration: panDuration * 0.42, ease: 'power2.in' },
+        0,
+      );
+      transTl.fromTo(
+        targetSlide.container,
+        { scale: 0.9, opacity: 0 },
+        { scale: 1, opacity: 1, duration: panDuration * 0.54, ease: 'power3.out' },
+        panDuration * 0.46,
+      );
+    } else {
+      transTl.to(
+        prevSlide.container,
+        { scale: 0.9, opacity: 0, duration: panDuration * 0.42, ease: 'power2.in' },
+        0,
+      );
+      transTl.fromTo(
+        targetSlide.container,
+        { scale: 1.12, opacity: 0 },
+        { scale: 1, opacity: 1, duration: panDuration * 0.54, ease: 'power3.out' },
+        panDuration * 0.46,
+      );
+    }
+  } else if (mode === 'diagonal-pan') {
+    const shiftX = direction > 0 ? 1280 : -1280;
+    const shiftY = direction > 0 ? 640 : -640;
+    const bgDeltaX = direction > 0 ? -DIAG_X_DIST : DIAG_X_DIST;
+    const bgDeltaY = direction > 0 ? -DIAG_Y_DIST : DIAG_Y_DIST;
+    transTl.to(
+      bgPanState,
+      {
+        x: bgPanState.x + bgDeltaX,
+        y: bgPanState.y + bgDeltaY,
+        duration: panDuration,
+        ease: panEase,
+        onUpdate: applyViewportGrid,
+      },
+      0,
+    );
+    transTl.to(
+      prevSlide.container,
+      { x: -shiftX, y: -shiftY, scale: 0.94, opacity: 0, duration: panDuration, ease: panEase },
+      0,
+    );
+    transTl.fromTo(
+      targetSlide.container,
+      { x: shiftX, y: shiftY, scale: 0.94, opacity: 0.35 },
+      { x: 0, y: 0, scale: 1, opacity: 1, duration: panDuration, ease: panEase },
+      0,
+    );
+  } else {
+    // pan-right：經典全幅水平 1:1 物理推軌
+    const fullShift = direction > 0 ? STAGE_WIDTH : -STAGE_WIDTH;
+    const bgDeltaX = direction > 0 ? -PAN_X_DIST : PAN_X_DIST;
+    transTl.to(
+      bgPanState,
+      { x: bgPanState.x + bgDeltaX, duration: panDuration, ease: panEase, onUpdate: applyViewportGrid },
+      0,
+    );
+    transTl.to(prevSlide.container, { x: -fullShift, duration: panDuration, ease: panEase }, 0);
+    transTl.to(
+      prevSlide.container,
+      { opacity: leavingVideo ? 0.6 : 0.35, duration: 0.35, ease: 'power1.in' },
+      panDuration - 0.35,
+    );
+    transTl.fromTo(
+      targetSlide.container,
+      { x: fullShift, opacity: 0.78 },
+      { x: 0, opacity: 1, duration: panDuration, ease: panEase },
+      0,
+    );
+  }
 
-  if (targetIl) {
+  if (targetIl && !targetIl.dataset.videoLayer) {
     transTl.to(targetIl, { opacity: 1, duration: 0.22, ease: 'power2.out' }, panDuration - 0.2);
   }
 
@@ -416,49 +837,75 @@ function showSlide(slideIdx, stepIdx = 0, { instant = false, autoPlay = false } 
   const targetLabel = target.labels[clampedStep];
 
   const prevSlideIdx = currentSlideIdx;
+  const prevStepIdx = currentStepIdx;
   const switchingSlide = slideIdx !== prevSlideIdx;
 
-  // 若正處於跨頁轉場中，先完整結算清理，確保連點簡報筆絕不殘留狀態
   clearActiveTransition();
 
   if (switchingSlide) {
     const prev = mountedSlides[prevSlideIdx];
+    const prevLabel = prev?.labels[prevStepIdx];
+    const leavingVideo = Boolean(prev && prev.videoStepLabel && prevLabel === prev.videoStepLabel);
+
     currentSlideIdx = slideIdx;
     currentStepIdx = clampedStep;
 
     if (instant || !prev) {
       if (prev) {
+        prev.onSlideLeave();
         gsap.killTweensOf(prev.timeline);
         prev.container.classList.remove('is-active');
       }
       gsap.killTweensOf(target.timeline);
       target.container.classList.add('is-active');
       target.timeline.seek(targetLabel, false);
+      target.onStepEnter(targetLabel, { instant: true });
     } else {
       const direction = slideIdx > prevSlideIdx ? 1 : -1;
       const shouldAutoPlay = direction > 0 && clampedStep === 0 && Boolean(target.autoPlayFrom);
-      runSeamlessSlideTransition(prev, target, targetLabel, direction, shouldAutoPlay);
+      runSeamlessSlideTransition(
+        prev,
+        target,
+        targetLabel,
+        direction,
+        shouldAutoPlay,
+        leavingVideo,
+        prevSlideIdx,
+        slideIdx,
+      );
     }
 
     updateHud();
     return true;
   }
 
-  // 同頁內 step 切換（或首頁初次開播自動動畫）
+  // 同頁內 step 切換（含進入 / 退出影片步）
   target.container.classList.add('is-active');
+  const prevLabel = target.labels[prevStepIdx];
+  if (target.videoStepLabel && prevLabel === target.videoStepLabel && targetLabel !== target.videoStepLabel) {
+    target.onSlideLeave();
+  }
+
   currentStepIdx = clampedStep;
   gsap.killTweensOf(target.timeline);
 
   if (instant) {
     target.timeline.seek(targetLabel, false);
+    target.onStepEnter(targetLabel, { instant: true });
   } else if (autoPlay && target.autoPlayFrom) {
     target.timeline.seek(target.autoPlayFrom, false);
     target.timeline.tweenTo(targetLabel, {
       duration: target.autoPlayDuration,
       ease: 'power2.inOut',
+      onComplete: () => target.onStepEnter(targetLabel, { instant: false }),
     });
   } else {
-    target.timeline.tweenTo(targetLabel, { duration: 0.65, ease: 'power2.inOut' });
+    const isEnteringVideo = Boolean(target.videoStepLabel && targetLabel === target.videoStepLabel);
+    target.timeline.tweenTo(targetLabel, {
+      duration: isEnteringVideo ? 0.65 : 0.6,
+      ease: 'power2.inOut',
+      onComplete: () => target.onStepEnter(targetLabel, { instant: false }),
+    });
   }
 
   updateHud();
@@ -485,7 +932,7 @@ function prev() {
   }
   if (currentSlideIdx > 0) {
     const prevSlide = mountedSlides[currentSlideIdx - 1];
-    return showSlide(currentSlideIdx - 1, prevSlide.labels.length - 1);
+    return showSlide(currentSlideIdx - 1, getLastContentStepIdx(prevSlide));
   }
   return false;
 }
@@ -518,42 +965,212 @@ const deckApi = {
   goTo: (slideIdx, stepIdx = 0, opts = {}) => showSlide(slideIdx, stepIdx, opts),
   next,
   prev,
+  toggleFullscreen,
+  toggleOverview,
   openSpeakerNotes: () => speakerNotes?.openOrFocus(),
 };
 
 speakerNotes = createSpeakerNotesController(deckApi);
 window.__DECK__ = deckApi;
 
-window.addEventListener('keydown', (e) => {
-  if (isInteractiveTarget(e.target)) return;
+// Capture-phase keydown：確保 macOS Vivaldi (Alt+Shift+F / Shift+F) 與 Tab 總覽穩定攔截，同時放行 Cmd/Ctrl 系統快捷鍵
+window.addEventListener(
+  'keydown',
+  (e) => {
+    if (e.code === 'Tab') {
+      e.preventDefault();
+      toggleOverview();
+      return;
+    }
 
-  if (e.code === 'ArrowRight' || e.code === 'Space' || e.code === 'PageDown') {
-    e.preventDefault();
-    next();
-  } else if (e.code === 'ArrowLeft' || e.code === 'PageUp') {
-    e.preventDefault();
-    prev();
-  } else if (e.code === 'Home') {
-    e.preventDefault();
-    showSlide(0, 0, { instant: true });
-  } else if (e.code === 'End') {
-    e.preventDefault();
-    const last = mountedSlides.length - 1;
-    showSlide(last, mountedSlides[last].labels.length - 1, { instant: true });
-  } else if (e.key === 'h' || e.key === 'H') {
-    hudHidden = !hudHidden;
-    updateHud();
-  } else if (e.key === 'n' || e.key === 'N') {
-    e.preventDefault();
-    speakerNotes.openOrFocus();
-  } else if (e.key === 'f' || e.key === 'F') {
-    toggleFullscreen();
-  } else if (e.key === 'r' || e.key === 'R') {
-    mountedSlides[currentSlideIdx]?.reset();
+    if (overviewOpen) {
+      const grid = overviewEl?.querySelector('#slide-overview-grid');
+      const cols = grid ? Math.max(1, Math.floor((grid.clientWidth - 64) / 322)) : 4;
+      if (e.code === 'Escape') {
+        e.preventDefault();
+        closeOverview();
+      } else if (e.code === 'ArrowRight') {
+        e.preventDefault();
+        updateOverviewSelection(overviewSelectedIdx + 1);
+      } else if (e.code === 'ArrowLeft') {
+        e.preventDefault();
+        updateOverviewSelection(overviewSelectedIdx - 1);
+      } else if (e.code === 'ArrowDown') {
+        e.preventDefault();
+        updateOverviewSelection(overviewSelectedIdx + cols);
+      } else if (e.code === 'ArrowUp') {
+        e.preventDefault();
+        updateOverviewSelection(overviewSelectedIdx - cols);
+      } else if (e.code === 'Enter' || e.code === 'Space') {
+        e.preventDefault();
+        const targetIdx = overviewSelectedIdx;
+        closeOverview();
+        showSlide(targetIdx, 0, { instant: true });
+      }
+      return;
+    }
+
+    // 放行所有瀏覽器原生 Cmd / Ctrl 快捷鍵（Cmd+/Cmd-/Cmd+0 縮放、Cmd+R 重整、Cmd+W 等）
+    if (e.metaKey || e.ctrlKey) return;
+
+    const onVideo = isCurrentStepVideo();
+
+    // 在影片放映步時：方向鍵／翻頁鍵永遠生效（按右直接離開影片進下一頁、按左縮回該頁），空白鍵切換播放/暫停！
+    if (onVideo) {
+      if (e.code === 'ArrowRight' || e.code === 'PageDown') {
+        e.preventDefault();
+        next();
+        return;
+      }
+      if (e.code === 'ArrowLeft' || e.code === 'PageUp') {
+        e.preventDefault();
+        prev();
+        return;
+      }
+      if (e.code === 'Space') {
+        e.preventDefault();
+        mountedSlides[currentSlideIdx]?.toggleVideoPlay?.();
+        return;
+      }
+    }
+
+    if (isInteractiveTarget(e.target)) return;
+
+    // 跨瀏覽器全螢幕快捷鍵：支援 Shift+F、Option+Shift+F（含 Vivaldi Ï / ƒ）、以及單鍵 F
+    const isAltShiftF =
+      e.altKey &&
+      e.shiftKey &&
+      (e.code === 'KeyF' || e.key === 'Ï' || e.key === 'ƒ' || e.key.toLowerCase() === 'f');
+    const isShiftOrPlainF = !e.altKey && e.code === 'KeyF';
+
+    if (isAltShiftF || isShiftOrPlainF) {
+      e.preventDefault();
+      e.stopPropagation();
+      toggleFullscreen();
+      return;
+    }
+
+    if (e.code === 'ArrowRight' || e.code === 'Space' || e.code === 'PageDown') {
+      e.preventDefault();
+      next();
+    } else if (e.code === 'ArrowLeft' || e.code === 'PageUp') {
+      e.preventDefault();
+      prev();
+    } else if (e.code === 'Home') {
+      e.preventDefault();
+      showSlide(0, 0, { instant: true });
+    } else if (e.code === 'End') {
+      e.preventDefault();
+      const last = mountedSlides.length - 1;
+      showSlide(last, getLastContentStepIdx(mountedSlides[last]), { instant: true });
+    } else if (e.key === 'n' || e.key === 'N') {
+      e.preventDefault();
+      speakerNotes.openOrFocus();
+    } else if (e.key === 'r' || e.key === 'R') {
+      mountedSlides[currentSlideIdx]?.reset();
+      showToast('已重置本頁互動狀態', 1400);
+    }
+  },
+  { capture: true },
+);
+
+// === 觸控、滑鼠左右點翻頁 ＋ 放大超過 100% 時滑鼠按住拖曳捲動（Drag-to-Pan）===
+let touchStartX = 0;
+let touchStartY = 0;
+let suppressClickUntil = 0;
+
+let isPanning = false;
+let panStartX = 0;
+let panStartY = 0;
+let panScrollLeft = 0;
+let panScrollTop = 0;
+let panMoved = false;
+
+viewportEl?.addEventListener(
+  'scroll',
+  () => {
+    if (currentZoomFactor > 1.03) {
+      suppressClickUntil = Date.now() + 260;
+    }
+  },
+  { passive: true },
+);
+
+viewportEl?.addEventListener('mousedown', (e) => {
+  if (currentZoomFactor <= 1.03 || e.button !== 0) return;
+  if (isInteractiveTarget(e.target)) return;
+  isPanning = true;
+  panMoved = false;
+  panStartX = e.clientX;
+  panStartY = e.clientY;
+  panScrollLeft = viewportEl.scrollLeft;
+  panScrollTop = viewportEl.scrollTop;
+  viewportEl.classList.add('is-panning');
+});
+
+window.addEventListener('mousemove', (e) => {
+  if (!isPanning || !viewportEl) return;
+  const dx = e.clientX - panStartX;
+  const dy = e.clientY - panStartY;
+  if (Math.abs(dx) > 6 || Math.abs(dy) > 6) panMoved = true;
+  if (panMoved) {
+    viewportEl.scrollLeft = panScrollLeft - dx;
+    viewportEl.scrollTop = panScrollTop - dy;
   }
 });
 
-// 初始化第 1 頁（自動流暢展開封面進場動畫，0 額外點擊）
+window.addEventListener('mouseup', () => {
+  if (!isPanning) return;
+  isPanning = false;
+  viewportEl?.classList.remove('is-panning');
+  if (panMoved) {
+    suppressClickUntil = Date.now() + 300;
+  }
+});
+
+viewportEl?.addEventListener(
+  'touchstart',
+  (e) => {
+    if (e.touches.length !== 1 || currentZoomFactor > 1.03) return;
+    if (e.target instanceof Element && e.target.closest('input[type="range"]')) return;
+    touchStartX = e.touches[0].clientX;
+    touchStartY = e.touches[0].clientY;
+  },
+  { passive: true },
+);
+
+viewportEl?.addEventListener(
+  'touchend',
+  (e) => {
+    if (e.changedTouches.length !== 1 || currentZoomFactor > 1.03) return;
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    const dy = e.changedTouches[0].clientY - touchStartY;
+    if (Math.abs(dx) >= 48 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+      suppressClickUntil = Date.now() + 400;
+      if (dx < 0) next();
+      else prev();
+    }
+  },
+  { passive: true },
+);
+
+viewportEl?.addEventListener('click', (e) => {
+  if (Date.now() < suppressClickUntil) return;
+  if (isInteractiveTarget(e.target)) return;
+  const vw = window.innerWidth || document.documentElement.clientWidth;
+  if (e.clientX >= vw / 2) {
+    next();
+  } else {
+    prev();
+  }
+});
+
+// 初始化（優先還原上次瀏覽位置；首次開啟則由第 1 頁開場）
 if (mountedSlides.length > 0) {
-  showSlide(0, 0, { autoPlay: true });
+  const saved = loadSavedPosition();
+  if (saved.slideIdx === 0 && saved.stepIdx === 0) {
+    showSlide(0, 0, { autoPlay: true });
+  } else {
+    showSlide(saved.slideIdx, saved.stepIdx, { instant: true });
+  }
 }
