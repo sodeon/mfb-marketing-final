@@ -71,4 +71,11 @@ export const SLIDE_PACING = {
     stops: ['step-2'],
     autoPlayDuration: 1.45,
   },
+  'slide-11': {
+    // 第 10 頁按一下直接無縫衝入特攝戰隊（無感謝聆聽假收尾），1:1 線性連播變身徽章 → 五人登場 → 五分割 → 火山爆破定格
+    autoPlayFrom: 'step-0',
+    stops: ['step-1'],
+    autoPlayDuration: 13.8,
+    autoPlayEase: 'none',
+  },
 };

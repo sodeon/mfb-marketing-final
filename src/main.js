@@ -153,6 +153,7 @@ const mountedSlides = slides.map((slideDef, index) => {
       ? pacing.autoPlayFrom
       : null;
   const autoPlayDuration = pacing.autoPlayDuration ?? 0.9;
+  const autoPlayEase = pacing.autoPlayEase || 'power2.inOut';
 
   instance.timeline.seek(autoPlayFrom || labels[0], false);
 
@@ -160,6 +161,7 @@ const mountedSlides = slides.map((slideDef, index) => {
     id: slideId,
     title: slideDef.title || slideId,
     transition: slideDef.transition || null,
+    transitionDuration: slideDef.transitionDuration || null,
     notes: slideDef.notes || instance.notes || {},
     container,
     timeline: instance.timeline,
@@ -167,6 +169,7 @@ const mountedSlides = slides.map((slideDef, index) => {
     labels,
     autoPlayFrom,
     autoPlayDuration,
+    autoPlayEase,
     videoStepLabel: instance.videoStepLabel || null,
     onStepEnter: instance.onStepEnter || (() => {}),
     onSlideLeave: instance.onSlideLeave || (() => {}),
@@ -560,7 +563,8 @@ function runSeamlessSlideTransition(
   }
 
   const mode = pickTransitionMode(fromIdx, toIdx, targetSlide, prevSlide);
-  const panDuration = mode === 'zoom-dive' ? 0.76 : 0.82;
+  const ownerSlide = toIdx > fromIdx ? targetSlide : prevSlide;
+  const panDuration = ownerSlide?.transitionDuration || (mode === 'zoom-dive' ? 0.76 : 0.82);
   const panEase = 'power3.inOut';
   const hiddenEls = [];
 
@@ -585,7 +589,7 @@ function runSeamlessSlideTransition(
       if (entryLabel !== targetLabel) {
         targetSlide.timeline.tweenTo(targetLabel, {
           duration: targetSlide.autoPlayDuration,
-          ease: 'power2.inOut',
+          ease: targetSlide.autoPlayEase || 'power2.inOut',
           onComplete: () => targetSlide.onStepEnter(targetLabel, { instant: false }),
         });
       } else {
@@ -896,7 +900,7 @@ function showSlide(slideIdx, stepIdx = 0, { instant = false, autoPlay = false } 
     target.timeline.seek(target.autoPlayFrom, false);
     target.timeline.tweenTo(targetLabel, {
       duration: target.autoPlayDuration,
-      ease: 'power2.inOut',
+      ease: target.autoPlayEase || 'power2.inOut',
       onComplete: () => target.onStepEnter(targetLabel, { instant: false }),
     });
   } else {

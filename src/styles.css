@@ -347,3 +347,84 @@ body.is-fullscreen.cursor-idle * {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+/* === Slide 11：特攝戰隊白板壓軸登場專屬樣式 === */
+.slide-container.sakuga-impact {
+  filter: contrast(250%) saturate(0%) invert(100%);
+}
+
+.sentai-canvas {
+  position: absolute;
+  inset: 0;
+  width: 1920px;
+  height: 1080px;
+  pointer-events: none;
+}
+
+.sentai-svg {
+  position: relative;
+  z-index: 2;
+}
+
+.sentai-svg .hero-actor {
+  cursor: pointer;
+}
+
+.sentai-quote-bubble {
+  position: absolute;
+  z-index: 30;
+  padding: 12px 24px;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #1a1a1a;
+  font-size: 23px;
+  font-weight: 900;
+  border: 3.5px solid #1a1a1a;
+  box-shadow: 0 10px 28px rgba(26, 26, 26, 0.2);
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(-50%, -100%);
+  white-space: nowrap;
+}
+
+.sentai-mini-controls {
+  position: absolute;
+  right: 132px;
+  bottom: 112px;
+  z-index: 28;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 999px;
+  background: rgba(26, 26, 26, 0.84);
+  backdrop-filter: blur(8px);
+  border: 1.5px solid rgba(255, 255, 255, 0.16);
+  opacity: 0;
+  visibility: hidden;
+}
+
+.sentai-ctrl-btn {
+  appearance: none;
+  border: none;
+  border-radius: 999px;
+  padding: 8px 16px;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 800;
+  color: #f8f7f4;
+  background: rgba(255, 255, 255, 0.14);
+  cursor: pointer;
+  transition: background 0.18s ease, transform 0.14s ease;
+}
+
+.sentai-ctrl-btn:hover {
+  background: rgba(255, 255, 255, 0.26);
+  transform: translateY(-1px);
+}
+
+.sentai-ctrl-btn.primary {
+  background: #e53935;
+  color: #ffffff;
+}

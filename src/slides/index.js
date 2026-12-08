@@ -8,6 +8,7 @@ import slide07 from './slide07.js';
 import slide08 from './slide08.js';
 import slide09 from './slide09.js';
 import slide10 from './slide10.js';
+import slide11 from './slide11.js';
 
 export const slides = [
   slide01,
@@ -20,4 +21,5 @@ export const slides = [
   slide08,
   slide09,
   slide10,
+  slide11,
 ];
