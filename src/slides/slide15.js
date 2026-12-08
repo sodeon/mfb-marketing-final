@@ -3,8 +3,9 @@ import { mountReadingSlide } from './readingSlideFrame.js';
 export default {
   id: 'slide-15',
   title: '延伸 Part I-3：2026 超級盃 AI 廣告疲勞全場數據剖析',
+  isAppendix: true,
   notes: {
-    'step-1':
+    'step-0':
       '本頁補充主簡報第 8 頁「2.1★ AI 同類均值」背後的 2026 超級盃全場數據，比較前五名傳統 2.0/3.0 人文敘事與逾 23% AI 廣告低迷表現的結構性原因。',
   },
   mount(container) {

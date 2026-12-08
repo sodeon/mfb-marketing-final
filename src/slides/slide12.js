@@ -3,8 +3,9 @@ import { mountReadingSlide } from './readingSlideFrame.js';
 export default {
   id: 'slide-12',
   title: '延伸參考資料總覽',
+  isAppendix: true,
   notes: {
-    'step-1':
+    'step-0':
       '延伸參考資料專供課後深度閱讀與問答備詢使用，共分為三大專題：Part I 為 2026 超級盃競品 Anthropic《Workout》對照與全場 AI 疲勞數據；Part II 為 Google Assistant 至 Gemini 記憶架構與隱私演進；Part III 為企業三層計量歸因（MMM）與 Kotler 原典理論界定。',
   },
   mount(container) {
@@ -114,7 +115,7 @@ export default {
           btn.addEventListener('click', (e) => {
             e.stopPropagation();
             const targetIdx = Number(btn.dataset.goto);
-            window.__DECK__?.goTo(targetIdx, 0);
+            window.__DECK__?.goTo(targetIdx, 0, { instant: true });
           });
         });
       },

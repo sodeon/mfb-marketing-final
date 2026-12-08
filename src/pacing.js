@@ -79,13 +79,13 @@ export const SLIDE_PACING = {
     autoPlayEase: 'none',
   },
 
-  // ==================== 延伸參考資料（課後深度閱讀與問答備詢版：Slide 12 – 19，進頁完整呈現 0 額外點擊） ====================
-  'slide-12': { autoPlayFrom: 'step-0', stops: ['step-1'], autoPlayDuration: 0.42 },
-  'slide-13': { autoPlayFrom: 'step-0', stops: ['step-1'], autoPlayDuration: 0.42 },
-  'slide-14': { autoPlayFrom: 'step-0', stops: ['step-1'], autoPlayDuration: 0.42 },
-  'slide-15': { autoPlayFrom: 'step-0', stops: ['step-1'], autoPlayDuration: 0.42 },
-  'slide-16': { autoPlayFrom: 'step-0', stops: ['step-1'], autoPlayDuration: 0.42 },
-  'slide-17': { autoPlayFrom: 'step-0', stops: ['step-1'], autoPlayDuration: 0.42 },
-  'slide-18': { autoPlayFrom: 'step-0', stops: ['step-1'], autoPlayDuration: 0.42 },
-  'slide-19': { autoPlayFrom: 'step-0', stops: ['step-1'], autoPlayDuration: 0.42 },
+  // ==================== 附錄 · 延伸參考資料（Slide 12 – 19：由 Tab 總覽進入，基本靜態一頁一頁翻閱，無無縫運鏡） ====================
+  'slide-12': { autoPlayFrom: null, stops: ['step-0'] },
+  'slide-13': { autoPlayFrom: null, stops: ['step-0'] },
+  'slide-14': { autoPlayFrom: null, stops: ['step-0'] },
+  'slide-15': { autoPlayFrom: null, stops: ['step-0'] },
+  'slide-16': { autoPlayFrom: null, stops: ['step-0'] },
+  'slide-17': { autoPlayFrom: null, stops: ['step-0'] },
+  'slide-18': { autoPlayFrom: null, stops: ['step-0'] },
+  'slide-19': { autoPlayFrom: null, stops: ['step-0'] },
 };

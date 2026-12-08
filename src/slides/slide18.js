@@ -3,8 +3,9 @@ import { mountReadingSlide } from './readingSlideFrame.js';
 export default {
   id: 'slide-18',
   title: '延伸 Part III-1：超越單一評分盲點的企業三層實證歸因架構',
+  isAppendix: true,
   notes: {
-    'step-1':
+    'step-0':
       '本頁回應主簡報第 7–8 頁 Kellogg ADPLAN 與 System1 的系統盲點，完整說明科技巨頭在實務上如何串聯播映前常模前測、地理保留因果增量實驗（Geo-Holdout）與貝氏行銷組合模型（Meridian MMM）計算真實財務報酬率。',
   },
   mount(container) {

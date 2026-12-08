@@ -3,8 +3,9 @@ import { mountReadingSlide } from './readingSlideFrame.js';
 export default {
   id: 'slide-19',
   title: '延伸 Part III-2：Kotler 行銷 2.0／3.0／5.0 原典分野與波蘭尼悖論',
+  isAppendix: true,
   notes: {
-    'step-1':
+    'step-0':
       '本頁收束整份報告的學術根基，依據 Kotler《Marketing 3.0》與《Marketing 5.0》原典嚴謹區辨 2.0 個人消費情感、3.0 人類精神價值與 5.0 仿生科技擴增，並納入波蘭尼悖論（Polanyi’s Paradox）確立人機分工準則。',
   },
   mount(container) {

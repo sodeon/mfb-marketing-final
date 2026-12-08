@@ -3,8 +3,9 @@ import { mountReadingSlide } from './readingSlideFrame.js';
 export default {
   id: 'slide-14',
   title: '延伸 Part I-2：2026 超級盃雙雄策略矩陣（Google vs. Anthropic）',
+  isAppendix: true,
   notes: {
-    'step-1':
+    'step-0':
       '本頁將 Google Gemini《New Home》與 Anthropic Claude《Workout》進行五維度完整閱讀對照，說明為何溫馨生活賦能與辛辣反諷業配能在同一屆 Kellogg ADPLAN 評比雙雙拿下最高 A 級。',
   },
   mount(container) {

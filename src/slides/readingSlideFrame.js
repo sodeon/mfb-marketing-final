@@ -46,9 +46,6 @@ export function mountReadingSlide(
     paddingX: 32,
   });
   sectionPill.group.setAttribute('transform', `translate(${132 + sectionPill.width / 2}, 124)`);
-  sectionPill.group.setAttribute('data-morph-id', 'section-pill');
-  sectionPill.group.setAttribute('data-morph-type', 'shape');
-  sectionPill.rect.setAttribute('data-morph-rect', 'true');
 
   if (showBackToToc) {
     const backPill = createPillTag(headerGroup, {
@@ -66,7 +63,7 @@ export function mountReadingSlide(
     backPill.group.style.cursor = 'pointer';
     backPill.group.addEventListener('click', (e) => {
       e.stopPropagation();
-      window.__DECK__?.goTo(tocSlideIndex, 0);
+      window.__DECK__?.goTo(tocSlideIndex, 0, { instant: true });
     });
   }
 
@@ -116,15 +113,13 @@ export function mountReadingSlide(
   }
 
   // === 3. 頁尾群組 (y: 938..958) ===
-  const brandDots = createBrandDots(svg, {
+  createBrandDots(svg, {
     id: `${slideId}-dots`,
     x: 142,
     y: 948,
     r: 7,
     gap: 22,
   });
-  brandDots.setAttribute('data-morph-id', 'brand-dots');
-  brandDots.setAttribute('data-morph-type', 'group');
 
   if (sourceText) {
     const footerGroup = createSvgEl('g', { id: `${slideId}-source` });
@@ -142,14 +137,13 @@ export function mountReadingSlide(
     svg.appendChild(footerGroup);
   }
 
-  // 進頁一次柔和呈現全頁閱讀內容（0 額外點擊）
-  gsap.set(bodyGroup, { autoAlpha: 0, y: 14 });
+  // 附錄採基本靜態翻頁（無無縫運鏡、無進場補間動畫）
   const tl = gsap.timeline({ paused: true });
   tl.addLabel('step-0', 0);
-  tl.to(bodyGroup, { autoAlpha: 1, y: 0, duration: 0.42, ease: 'power2.out' }).addLabel('step-1');
 
   return {
     timeline: tl,
-    labels: ['step-0', 'step-1'],
+    labels: ['step-0'],
+    isAppendix: true,
   };
 }

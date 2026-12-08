@@ -3,8 +3,9 @@ import { mountReadingSlide } from './readingSlideFrame.js';
 export default {
   id: 'slide-13',
   title: '延伸 Part I-1：Anthropic《Workout》影片拆解與雙重信任紅線',
+  isAppendix: true,
   notes: {
-    'step-1':
+    'step-0':
       '延伸第一篇還原 Anthropic 於 2026 超級盃首秀之《Workout（Can I Get a Six Pack Quickly?）》廣告劇情，並與本研究主軸對照：無論是《Dear Sydney》以 AI 代筆取代人類情感，或是競品在私密對話硬插業配廣告，本質上皆觸犯行銷 3.0 的人本信任紅線，進而印證訂閱生態閉環的必要性。',
   },
   mount(container) {

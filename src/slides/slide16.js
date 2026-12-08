@@ -3,8 +3,9 @@ import { mountReadingSlide } from './readingSlideFrame.js';
 export default {
   id: 'slide-16',
   title: '延伸 Part II-1：2020《Loretta》產品線終局深度複盤',
+  isAppendix: true,
   notes: {
-    'step-1':
+    'step-0':
       '本頁完整追蹤傳統 Google Assistant 從 2020 超級盃爆紅獲獎，到 2024 移除 17 項低頻功能，再到 2026 年 9 月正式停用並轉移至 Gemini 的技術與財務雙重死胡同。',
   },
   mount(container) {

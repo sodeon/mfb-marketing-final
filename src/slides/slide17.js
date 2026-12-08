@@ -3,8 +3,9 @@ import { mountReadingSlide } from './readingSlideFrame.js';
 export default {
   id: 'slide-17',
   title: '延伸 Part II-2：從主動指令記憶到 Gemini 被動語意萃取與隱私治理',
+  isAppendix: true,
   notes: {
-    'step-1':
+    'step-0':
       '本頁對照 2020 指令式記憶與 2026 Gemini 被動語意記憶架構，並探討零摩擦個人化在 2026 年底引發的「自動化個人剖析（Automated Profiling）」隱私揭露與治理新課題。',
   },
   mount(container) {

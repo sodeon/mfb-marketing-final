@@ -160,6 +160,7 @@ const mountedSlides = slides.map((slideDef, index) => {
   return {
     id: slideId,
     title: slideDef.title || slideId,
+    isAppendix: Boolean(slideDef.isAppendix || instance.isAppendix),
     transition: slideDef.transition || null,
     transitionDuration: slideDef.transitionDuration || null,
     notes: slideDef.notes || instance.notes || {},
@@ -340,6 +341,10 @@ function ensureOverviewModal() {
   overlay.setAttribute('aria-label', '所有投影片預覽');
   overlay.dataset.interactive = 'true';
 
+  const mainCount = mountedSlides.filter((s) => !s.isAppendix).length;
+  const appxCount = mountedSlides.length - mainCount;
+  const firstAppxIdx = mountedSlides.findIndex((s) => s.isAppendix);
+
   overlay.innerHTML = `
     <div class="slide-overview-header">
       <div class="slide-overview-title">
@@ -349,12 +354,17 @@ function ensureOverviewModal() {
           <i style="background:#F4B400;"></i>
           <i style="background:#1B8A5A;"></i>
         </span>
-        <span>${DECK_TITLE}｜投影片總覽（共 ${mountedSlides.length} 頁）</span>
+        <span>${DECK_TITLE}｜主簡報 ${mainCount} 頁${appxCount > 0 ? ` ＋ 附錄 ${appxCount} 頁` : ''}</span>
       </div>
       <div class="slide-overview-hints">
         <span><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> 選擇</span>
-        <span><kbd>Enter</kbd> 或點選跳頁</span>
+        <span><kbd>Enter</kbd> 跳頁</span>
         <span><kbd>Tab</kbd> / <kbd>Esc</kbd> 關閉</span>
+        ${
+          firstAppxIdx >= 0
+            ? `<button type="button" id="slide-overview-appendix-btn" class="slide-overview-jump-btn" data-interactive="true">附錄 (12–19) ↓</button>`
+            : ''
+        }
         <a
           id="slide-overview-planning-link"
           class="slide-overview-plan-link"
@@ -368,6 +378,16 @@ function ensureOverviewModal() {
     </div>
     <div class="slide-overview-grid" id="slide-overview-grid"></div>
   `;
+
+  const appxBtn = overlay.querySelector('#slide-overview-appendix-btn');
+  if (appxBtn && firstAppxIdx >= 0) {
+    appxBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      updateOverviewSelection(firstAppxIdx);
+      const secHeader = overlay.querySelector('#overview-section-appendix');
+      secHeader?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    });
+  }
 
   overlay.addEventListener('click', (e) => {
     e.stopPropagation();
@@ -386,10 +406,36 @@ function renderOverviewThumbnails() {
   const grid = overlay.querySelector('#slide-overview-grid');
   grid.innerHTML = '';
 
+  let renderedMainHeader = false;
+  let renderedAppxHeader = false;
+
   mountedSlides.forEach((slide, idx) => {
+    if (!slide.isAppendix && !renderedMainHeader) {
+      renderedMainHeader = true;
+      const divider = document.createElement('div');
+      divider.className = 'slide-overview-section';
+      divider.innerHTML = `
+        <span class="slide-overview-section-badge main">正式演講</span>
+        <strong>主簡報（Slide 01 – 11）</strong>
+        <span class="slide-overview-section-sub">無縫運鏡 · 第 11 頁為演講終點</span>
+      `;
+      grid.appendChild(divider);
+    } else if (slide.isAppendix && !renderedAppxHeader) {
+      renderedAppxHeader = true;
+      const divider = document.createElement('div');
+      divider.id = 'overview-section-appendix';
+      divider.className = 'slide-overview-section is-appendix';
+      divider.innerHTML = `
+        <span class="slide-overview-section-badge appx">附錄備詢</span>
+        <strong>延伸參考資料（Slide 12 – 19）</strong>
+        <span class="slide-overview-section-sub">基本單頁翻閱（無無縫運鏡）· 點選任一頁直接開啟</span>
+      `;
+      grid.appendChild(divider);
+    }
+
     const card = document.createElement('button');
     card.type = 'button';
-    card.className = 'slide-thumb-card';
+    card.className = `slide-thumb-card${slide.isAppendix ? ' is-appendix-card' : ''}`;
     card.dataset.slideIndex = String(idx);
     card.dataset.interactive = 'true';
     if (idx === currentSlideIdx) card.classList.add('is-current');
@@ -434,6 +480,7 @@ function renderOverviewThumbnails() {
     meta.innerHTML = `
       <span class="slide-thumb-num">${String(idx + 1).padStart(2, '0')}</span>
       <span class="slide-thumb-label">${slide.title}</span>
+      ${slide.isAppendix ? '<span class="slide-thumb-tag">附錄</span>' : ''}
     `;
 
     card.appendChild(preview);
@@ -469,6 +516,25 @@ function updateOverviewSelection(newIdx) {
   });
 }
 
+function moveOverviewVertical(dir) {
+  if (!overviewEl) return;
+  const cards = Array.from(overviewEl.querySelectorAll('.slide-thumb-card'));
+  const curCard = cards[overviewSelectedIdx];
+  if (!curCard) return;
+  const curRect = curCard.getBoundingClientRect();
+  const candidates = cards
+    .map((c, idx) => ({ idx, rect: c.getBoundingClientRect() }))
+    .filter(({ rect }) => (dir > 0 ? rect.top > curRect.top + 40 : rect.top < curRect.top - 40));
+  if (!candidates.length) return;
+  const targetRowTop =
+    dir > 0
+      ? Math.min(...candidates.map((c) => c.rect.top))
+      : Math.max(...candidates.map((c) => c.rect.top));
+  const sameRow = candidates.filter((c) => Math.abs(c.rect.top - targetRowTop) < 36);
+  sameRow.sort((a, b) => Math.abs(a.rect.left - curRect.left) - Math.abs(b.rect.left - curRect.left));
+  if (sameRow[0]) updateOverviewSelection(sameRow[0].idx);
+}
+
 function openOverview() {
   overviewSelectedIdx = currentSlideIdx;
   renderOverviewThumbnails();
@@ -480,6 +546,13 @@ function openOverview() {
 
 function closeOverview() {
   overviewOpen = false;
+  if (
+    overviewEl &&
+    document.activeElement instanceof HTMLElement &&
+    overviewEl.contains(document.activeElement)
+  ) {
+    document.activeElement.blur();
+  }
   overviewEl?.classList.remove('is-open');
 }
 
@@ -909,13 +982,23 @@ function showSlide(slideIdx, stepIdx = 0, { instant = false, autoPlay = false } 
 
   if (switchingSlide) {
     const prev = mountedSlides[prevSlideIdx];
+    if (
+      prev &&
+      document.activeElement instanceof HTMLElement &&
+      prev.container.contains(document.activeElement)
+    ) {
+      document.activeElement.blur();
+    }
     const prevLabel = prev?.labels[prevStepIdx];
     const leavingVideo = Boolean(prev && prev.videoStepLabel && prevLabel === prev.videoStepLabel);
 
     currentSlideIdx = slideIdx;
     currentStepIdx = clampedStep;
 
-    if (instant || !prev) {
+    // 附錄頁（12–19）一律採用乾淨基本換頁，不套用無縫白板運鏡
+    const useBasicPageSwitch = instant || !prev || prev.isAppendix || target.isAppendix;
+
+    if (useBasicPageSwitch) {
       if (prev) {
         prev.onSlideLeave();
         gsap.killTweensOf(prev.timeline);
@@ -994,6 +1077,11 @@ function next() {
     return showSlide(currentSlideIdx, currentStepIdx + 1);
   }
   if (currentSlideIdx + 1 < mountedSlides.length) {
+    const nextSlide = mountedSlides[currentSlideIdx + 1];
+    // 主簡報於第 11 頁（特攝戰隊）正式收尾；附錄（12–19）需按 Tab 選取進入，避免演講結束誤按跑進附錄
+    if (!slide.isAppendix && nextSlide.isAppendix) {
+      return false;
+    }
     return showSlide(currentSlideIdx + 1, 0);
   }
   return false;
@@ -1007,6 +1095,10 @@ function prev() {
   }
   if (currentSlideIdx > 0) {
     const prevSlide = mountedSlides[currentSlideIdx - 1];
+    // 在附錄首頁（第 12 頁）按上一頁時停在附錄首頁，避免誤退回第 11 頁特攝結尾；回主簡報請按 Tab 或 Home
+    if (slide.isAppendix && !prevSlide.isAppendix) {
+      return false;
+    }
     return showSlide(currentSlideIdx - 1, getLastContentStepIdx(prevSlide));
   }
   return false;
@@ -1029,11 +1121,12 @@ const deckApi = {
     slideId: mountedSlides[currentSlideIdx]?.id,
     label: mountedSlides[currentSlideIdx]?.labels[currentStepIdx],
   }),
-  slidesMeta: () =>
+      slidesMeta: () =>
     mountedSlides.map((s, index) => ({
       index,
       id: s.id,
       title: s.title,
+      isAppendix: s.isAppendix,
       labels: s.labels,
       notes: s.notes,
     })),
@@ -1059,8 +1152,6 @@ window.addEventListener(
     }
 
     if (overviewOpen) {
-      const grid = overviewEl?.querySelector('#slide-overview-grid');
-      const cols = grid ? Math.max(1, Math.floor((grid.clientWidth - 64) / 322)) : 4;
       if (e.code === 'Escape') {
         e.preventDefault();
         closeOverview();
@@ -1072,10 +1163,10 @@ window.addEventListener(
         updateOverviewSelection(overviewSelectedIdx - 1);
       } else if (e.code === 'ArrowDown') {
         e.preventDefault();
-        updateOverviewSelection(overviewSelectedIdx + cols);
+        moveOverviewVertical(1);
       } else if (e.code === 'ArrowUp') {
         e.preventDefault();
-        updateOverviewSelection(overviewSelectedIdx - cols);
+        moveOverviewVertical(-1);
       } else if (e.code === 'Enter' || e.code === 'Space') {
         e.preventDefault();
         const targetIdx = overviewSelectedIdx;
@@ -1136,7 +1227,12 @@ window.addEventListener(
       showSlide(0, 0, { instant: true });
     } else if (e.code === 'End') {
       e.preventDefault();
-      const last = mountedSlides.length - 1;
+      const onAppx = Boolean(mountedSlides[currentSlideIdx]?.isAppendix);
+      let last = mountedSlides.length - 1;
+      if (!onAppx) {
+        const lastMain = mountedSlides.findLastIndex((s) => !s.isAppendix);
+        if (lastMain >= 0) last = lastMain;
+      }
       showSlide(last, getLastContentStepIdx(mountedSlides[last]), { instant: true });
     } else if (e.key === 'n' || e.key === 'N') {
       e.preventDefault();
