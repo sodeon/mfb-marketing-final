@@ -829,6 +829,7 @@ export function createCinemaVideoLayer(
         left: ${targetBox.x}px;
         top: 16px;
         width: ${targetBox.width}px;
+        padding-right: 196px;
         display: flex;
         align-items: center;
         justify-content: space-between;
@@ -849,16 +850,51 @@ export function createCinemaVideoLayer(
           letter-spacing: 0.04em;
         "
       >${badgeText}</span>
-      <span
-        style="
-          padding: 6px 16px;
-          border-radius: 999px;
-          background: rgba(26, 26, 26, 0.08);
-          color: #555555;
-          font-size: 18px;
-          font-weight: 600;
-        "
-      >${hintText}</span>
+      <div style="display: flex; align-items: center; gap: 10px;">
+        <span
+          class="cinema-kbd-hint"
+          style="
+            padding: 6px 16px;
+            border-radius: 999px;
+            background: rgba(26, 26, 26, 0.08);
+            color: #555555;
+            font-size: 17px;
+            font-weight: 600;
+          "
+        >${hintText}</span>
+        <button
+          type="button"
+          class="cinema-nav-prev"
+          data-interactive="true"
+          style="
+            padding: 7px 18px;
+            border-radius: 999px;
+            border: 2px solid #1A1A1A;
+            background: #FFFFFF;
+            color: #1A1A1A;
+            font-family: inherit;
+            font-size: 18px;
+            font-weight: 800;
+            cursor: pointer;
+          "
+        >← 返回本頁</button>
+        <button
+          type="button"
+          class="cinema-nav-next"
+          data-interactive="true"
+          style="
+            padding: 7px 18px;
+            border-radius: 999px;
+            border: 2px solid #1A1A1A;
+            background: #1A1A1A;
+            color: #FFFFFF;
+            font-family: inherit;
+            font-size: 18px;
+            font-weight: 800;
+            cursor: pointer;
+          "
+        >下一頁 →</button>
+      </div>
     </div>
   `;
   container.appendChild(layer);
@@ -866,6 +902,19 @@ export function createCinemaVideoLayer(
   const frame = layer.querySelector(`#${id}-frame`);
   const videoEl = layer.querySelector(`#${id}-el`);
   const chrome = layer.querySelector(`#${id}-chrome`);
+  const prevBtn = layer.querySelector('.cinema-nav-prev');
+  const nextBtn = layer.querySelector('.cinema-nav-next');
+
+  prevBtn?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    prevBtn.blur();
+    window.__DECK__?.prev();
+  });
+  nextBtn?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    nextBtn.blur();
+    window.__DECK__?.next();
+  });
 
   const playFromStart = () => {
     if (!videoEl) return;

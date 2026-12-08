@@ -36,8 +36,35 @@ if (!stageSizerEl && viewportEl && stageEl && stageEl.parentNode === viewportEl)
   stageSizerEl.appendChild(stageEl);
 }
 
+function detectTouchDevice() {
+  return Boolean(
+    window.matchMedia?.('(pointer: coarse)').matches ||
+      navigator.maxTouchPoints > 0 ||
+      'ontouchstart' in window,
+  );
+}
+
+function detectFullscreenSupport() {
+  const root = document.documentElement;
+  return Boolean(
+    document.fullscreenEnabled ||
+      document.webkitFullscreenEnabled ||
+      root?.requestFullscreen ||
+      root?.webkitRequestFullscreen,
+  );
+}
+
+let isTouchDevice = detectTouchDevice();
+document.body.classList.toggle('is-touch', isTouchDevice);
+document.body.classList.toggle('no-fullscreen-api', !detectFullscreenSupport());
+
+function isMobilePinchZoomed() {
+  return Boolean(isTouchDevice && (window.visualViewport?.scale || 1) > 1.05);
+}
+
 function inferBaseDpr() {
   const dpr = window.devicePixelRatio || 1;
+  if (isTouchDevice) return dpr;
   if (window.outerWidth > 0 && window.innerWidth > 0) {
     const approxZoom = window.outerWidth / window.innerWidth;
     if (approxZoom >= 0.45 && approxZoom <= 3.5) {
@@ -55,6 +82,8 @@ function inferBaseDpr() {
 let baseDpr = inferBaseDpr();
 let lastScreenKey = `${window.screen?.width || 0}x${window.screen?.height || 0}`;
 let lastAnnouncedZoomPct = Math.round(((window.devicePixelRatio || 1) / baseDpr) * 100);
+let portraitHintShown = false;
+let portraitHintActive = false;
 
 let toastEl = null;
 let toastTimer = null;
@@ -71,7 +100,22 @@ function showToast(message, durationMs = 2200) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => {
     toastEl?.classList.remove('is-visible');
+    portraitHintActive = false;
   }, durationMs);
+}
+
+function checkPortraitOrientationHint(layoutVw, layoutVh) {
+  if (!isTouchDevice) return;
+  const isPhonePortrait = layoutVh > layoutVw && layoutVw < 720;
+  if (isPhonePortrait && !portraitHintShown) {
+    portraitHintShown = true;
+    portraitHintActive = true;
+    showToast('建議將手機橫向旋轉，或雙指放大觀看細節', 3000);
+  } else if (!isPhonePortrait && portraitHintActive) {
+    portraitHintActive = false;
+    clearTimeout(toastTimer);
+    toastEl?.classList.remove('is-visible');
+  }
 }
 
 function applyViewportGrid() {
@@ -85,10 +129,35 @@ function applyViewportGrid() {
 }
 
 function scaleStage() {
+  isTouchDevice = detectTouchDevice();
+  document.body.classList.toggle('is-touch', isTouchDevice);
+  document.body.classList.toggle('no-fullscreen-api', !detectFullscreenSupport());
+
   const screenKey = `${window.screen?.width || 0}x${window.screen?.height || 0}`;
   if (screenKey !== lastScreenKey) {
     lastScreenKey = screenKey;
     baseDpr = inferBaseDpr();
+  }
+
+  if (isTouchDevice) {
+    // 行動裝置：以未經雙指放大的 Layout Viewport（visualViewport * scale）等比擬合 1920x1080，
+    // 確保雙指 Pinch-to-Zoom 放大時舞台不會反向縮小，讓瀏覽器原生 GPU 縮放與平移順暢運作！
+    currentZoomFactor = 1;
+    const vv = window.visualViewport;
+    const pinchScale = vv?.scale || 1;
+    const layoutVw = vv ? vv.width * pinchScale : window.innerWidth;
+    const layoutVh = vv ? vv.height * pinchScale : window.innerHeight;
+    currentScale = Math.min(layoutVw / STAGE_WIDTH, layoutVh / STAGE_HEIGHT);
+
+    if (stageSizerEl) {
+      stageSizerEl.style.width = `${Math.round(STAGE_WIDTH * currentScale)}px`;
+      stageSizerEl.style.height = `${Math.round(STAGE_HEIGHT * currentScale)}px`;
+    }
+    stageEl.style.transform = `scale(${currentScale})`;
+    viewportEl?.classList.remove('is-zoomed');
+    applyViewportGrid();
+    checkPortraitOrientationHint(layoutVw, layoutVh);
+    return;
   }
 
   const dpr = window.devicePixelRatio || 1;
@@ -270,13 +339,22 @@ function toggleFullscreen() {
   }
 }
 
-function bindFullscreenCornerButton() {
+function bindCornerButtons() {
+  const ovBtn = document.getElementById('deck-ov-btn');
+  if (ovBtn) {
+    ovBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      ovBtn.blur();
+      toggleOverview();
+    });
+  }
+
   let btn = document.getElementById('deck-fs-btn');
   if (!btn) {
     btn = document.createElement('button');
     btn.type = 'button';
     btn.id = 'deck-fs-btn';
-    btn.className = 'deck-fs-btn';
+    btn.className = 'deck-corner-btn deck-fs-btn';
     btn.dataset.interactive = 'true';
     btn.title = '進入全螢幕 (F)';
     btn.setAttribute('aria-label', '進入全螢幕');
@@ -308,7 +386,7 @@ function handleFullscreenChange() {
   scaleStage();
 }
 
-bindFullscreenCornerButton();
+bindCornerButtons();
 
 document.addEventListener('fullscreenchange', handleFullscreenChange);
 document.addEventListener('webkitfullscreenchange', handleFullscreenChange);
@@ -357,9 +435,9 @@ function ensureOverviewModal() {
         <span>${DECK_TITLE}｜主簡報 ${mainCount} 頁${appxCount > 0 ? ` ＋ 附錄 ${appxCount} 頁` : ''}</span>
       </div>
       <div class="slide-overview-hints">
-        <span><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> 選擇</span>
-        <span><kbd>Enter</kbd> 跳頁</span>
-        <span><kbd>Tab</kbd> / <kbd>Esc</kbd> 關閉</span>
+        <span class="slide-overview-kbd-hint"><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> 選擇</span>
+        <span class="slide-overview-kbd-hint"><kbd>Enter</kbd> 跳頁</span>
+        <span class="slide-overview-kbd-hint"><kbd>Tab</kbd> / <kbd>Esc</kbd> 關閉</span>
         ${
           firstAppxIdx >= 0
             ? `<button type="button" id="slide-overview-appendix-btn" class="slide-overview-jump-btn" data-interactive="true">附錄 (12–19) ↓</button>`
@@ -374,10 +452,17 @@ function ensureOverviewModal() {
           data-interactive="true"
           title="開啟 19 頁完整審閱與意見回饋版 (/planning)"
         >✎ 規劃審閱版 (/planning) ↗</a>
+        <button type="button" id="slide-overview-close-btn" class="slide-overview-close-btn" data-interactive="true">✕ 關閉</button>
       </div>
     </div>
     <div class="slide-overview-grid" id="slide-overview-grid"></div>
   `;
+
+  const closeBtn = overlay.querySelector('#slide-overview-close-btn');
+  closeBtn?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    closeOverview();
+  });
 
   const appxBtn = overlay.querySelector('#slide-overview-appendix-btn');
   if (appxBtn && firstAppxIdx >= 0) {
@@ -1263,9 +1348,14 @@ window.addEventListener(
   { capture: true },
 );
 
-// === 觸控、滑鼠左右點翻頁 ＋ 放大超過 100% 時滑鼠按住拖曳捲動（Drag-to-Pan）===
+// === 觸控左右滑動翻頁（支援雙指放大防誤觸）、輕點左右半邊翻頁 ＋ 桌面放大拖曳捲動 ===
+let touchTracking = false;
 let touchStartX = 0;
 let touchStartY = 0;
+let touchLastX = 0;
+let touchLastY = 0;
+let touchStartTime = 0;
+let pinchGuardUntil = 0;
 let suppressClickUntil = 0;
 
 let isPanning = false;
@@ -1320,10 +1410,52 @@ window.addEventListener('mouseup', () => {
 viewportEl?.addEventListener(
   'touchstart',
   (e) => {
-    if (e.touches.length !== 1 || currentZoomFactor > 1.03) return;
-    if (e.target instanceof Element && e.target.closest('input[type="range"]')) return;
+    if (e.touches.length > 1) {
+      touchTracking = false;
+      pinchGuardUntil = Date.now() + 450;
+      return;
+    }
+    if (
+      e.touches.length !== 1 ||
+      Date.now() < pinchGuardUntil ||
+      isMobilePinchZoomed() ||
+      currentZoomFactor > 1.03 ||
+      overviewOpen
+    ) {
+      touchTracking = false;
+      return;
+    }
+    if (
+      e.target instanceof Element &&
+      e.target.closest('input, textarea, select, [contenteditable="true"], .rd-video-modal.is-open')
+    ) {
+      touchTracking = false;
+      return;
+    }
+    touchTracking = true;
     touchStartX = e.touches[0].clientX;
     touchStartY = e.touches[0].clientY;
+    touchLastX = touchStartX;
+    touchLastY = touchStartY;
+    touchStartTime = Date.now();
+  },
+  { passive: true },
+);
+
+viewportEl?.addEventListener(
+  'touchmove',
+  (e) => {
+    if (e.touches.length > 1) {
+      touchTracking = false;
+      pinchGuardUntil = Date.now() + 450;
+      return;
+    }
+    if (!touchTracking || isMobilePinchZoomed()) {
+      touchTracking = false;
+      return;
+    }
+    touchLastX = e.touches[0].clientX;
+    touchLastY = e.touches[0].clientY;
   },
   { passive: true },
 );
@@ -1331,11 +1463,30 @@ viewportEl?.addEventListener(
 viewportEl?.addEventListener(
   'touchend',
   (e) => {
-    if (e.changedTouches.length !== 1 || currentZoomFactor > 1.03) return;
-    const dx = e.changedTouches[0].clientX - touchStartX;
-    const dy = e.changedTouches[0].clientY - touchStartY;
-    if (Math.abs(dx) >= 48 && Math.abs(dx) > Math.abs(dy) * 1.3) {
-      suppressClickUntil = Date.now() + 400;
+    if (e.touches.length > 0) {
+      touchTracking = false;
+      pinchGuardUntil = Date.now() + 360;
+      return;
+    }
+    if (
+      !touchTracking ||
+      Date.now() < pinchGuardUntil ||
+      isMobilePinchZoomed() ||
+      currentZoomFactor > 1.03 ||
+      overviewOpen
+    ) {
+      touchTracking = false;
+      return;
+    }
+    touchTracking = false;
+    const endTouch = e.changedTouches[0];
+    const endX = endTouch ? endTouch.clientX : touchLastX;
+    const endY = endTouch ? endTouch.clientY : touchLastY;
+    const dx = endX - touchStartX;
+    const dy = endY - touchStartY;
+    const elapsed = Date.now() - touchStartTime;
+    if (Math.abs(dx) >= 38 && Math.abs(dx) > Math.abs(dy) * 1.25 && elapsed < 900) {
+      suppressClickUntil = Date.now() + 420;
       if (dx < 0) next();
       else prev();
     }
@@ -1343,8 +1494,17 @@ viewportEl?.addEventListener(
   { passive: true },
 );
 
+viewportEl?.addEventListener(
+  'touchcancel',
+  () => {
+    touchTracking = false;
+  },
+  { passive: true },
+);
+
 viewportEl?.addEventListener('click', (e) => {
-  if (Date.now() < suppressClickUntil) return;
+  if (Date.now() < suppressClickUntil || Date.now() < pinchGuardUntil) return;
+  if (isMobilePinchZoomed() || currentZoomFactor > 1.03) return;
   if (isInteractiveTarget(e.target)) return;
   const vw = window.innerWidth || document.documentElement.clientWidth;
   if (e.clientX >= vw / 2) {

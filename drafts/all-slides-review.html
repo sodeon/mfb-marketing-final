@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="color-scheme" content="only light" />
   <meta name="supported-color-schemes" content="light" />
   <meta name="darkreader-lock" />
@@ -44,6 +44,9 @@
       background-color: #F8F7F4 !important;
       color: #1A1A1A;
       overflow: hidden;
+      touch-action: pan-x pan-y pinch-zoom;
+      overscroll-behavior: none;
+      -webkit-tap-highlight-color: transparent;
       -webkit-font-smoothing: antialiased;
     }
     html:fullscreen, body:fullscreen, :fullscreen::backdrop, :-webkit-full-screen::backdrop {
@@ -57,9 +60,11 @@
       grid-template-columns: 300px 1fr;
       grid-template-rows: 54px 1fr;
       height: 100vh;
+      height: 100dvh;
       width: 100vw;
     }
     .app.sidebar-hidden { grid-template-columns: 0 1fr; }
+    .app.is-compact { grid-template-columns: 1fr; }
     .app.present-mode {
       grid-template-columns: 0 1fr;
       grid-template-rows: 0 1fr;
@@ -67,6 +72,70 @@
     .app.present-mode .topbar,
     .app.present-mode .sidebar,
     .app.present-mode .notes-drawer { display: none !important; }
+    body.no-fs-api #btn-fs { display: none !important; }
+
+    /* Compact Mobile / Tablet Overlay Sidebar & Topbar */
+    .app.is-compact .topbar {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      justify-content: flex-start;
+      padding: 0 10px;
+      gap: 7px;
+    }
+    .app.is-compact .topbar-left { flex-shrink: 0; gap: 7px; }
+    .app.is-compact .brand { display: none; }
+    .app.is-compact .sidebar {
+      position: fixed;
+      top: 54px;
+      left: 0;
+      bottom: 0;
+      width: min(300px, 84vw);
+      z-index: 65;
+      box-shadow: 12px 0 36px rgba(0, 0, 0, 0.22);
+    }
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      top: 54px;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(18, 18, 22, 0.42);
+      z-index: 60;
+    }
+    .app.is-compact:not(.sidebar-hidden) .sidebar-backdrop {
+      display: block;
+    }
+    .app.is-compact .stage-viewport { padding: 8px; }
+    .app.is-compact .notes-drawer {
+      grid-template-columns: 1fr;
+      gap: 10px;
+      padding: 10px 12px;
+      max-height: 44vh;
+      overflow-y: auto;
+    }
+    .draft-toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(12px);
+      background: rgba(26, 26, 26, 0.9);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 9px 18px;
+      border-radius: 999px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.24);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      z-index: 980;
+      white-space: nowrap;
+    }
+    .draft-toast.is-visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
 
     /* Topbar */
     .topbar {
@@ -1127,6 +1196,7 @@
     </header>
 
     <aside class="sidebar" id="sidebar"></aside>
+    <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
 
     <main class="main-area">
       <div class="stage-viewport" id="stage-viewport">
@@ -1396,7 +1466,7 @@
               </div>
             </div>
             <div class="hero-photo-card">
-              <div class="hero-photo-wrap" data-video="../public/videos/new-home.webm" data-vtitle="2026 · Google Gemini Super Bowl — New Home">
+              <div class="hero-photo-wrap" data-video="../public/videos/new-home.mp4" data-vtitle="2026 · Google Gemini Super Bowl — New Home">
                 <img src="../src/img/new-home.jpg" alt="New Home 劇照" />
                 <span class="hero-play-badge">▶ 預覽影片</span>
               </div>
@@ -1459,7 +1529,7 @@
               </div>
             </div>
             <div class="hero-photo-card">
-              <div class="hero-photo-wrap" data-video="../public/videos/dear-sydney.webm" data-vtitle="2024 巴黎奧運 — Dear Sydney（反例）">
+              <div class="hero-photo-wrap" data-video="../public/videos/dear-sydney.mp4" data-vtitle="2024 巴黎奧運 — Dear Sydney（反例）">
                 <img src="../src/img/dear-sydney.webp" alt="Dear Sydney 劇照" />
                 <span class="hero-play-badge">▶ 播前 30 秒 / 預覽</span>
               </div>
@@ -2441,16 +2511,90 @@
             </div>
           </div>
         `;
-        btn.addEventListener('click', () => goTo(i));
+        btn.addEventListener('click', () => {
+          goTo(i);
+          if (appEl.classList.contains('is-compact')) {
+            appEl.classList.add('sidebar-hidden');
+            setTimeout(fitCanvas, 30);
+          }
+        });
         sidebarEl.appendChild(btn);
       });
     }
 
+    const isTouchEnv = () =>
+      Boolean(
+        window.matchMedia?.('(pointer: coarse)').matches ||
+          navigator.maxTouchPoints > 0 ||
+          'ontouchstart' in window,
+      );
+    const hasFsApi = () => {
+      const r = document.documentElement;
+      return Boolean(
+        document.fullscreenEnabled ||
+          document.webkitFullscreenEnabled ||
+          r?.requestFullscreen ||
+          r?.webkitRequestFullscreen,
+      );
+    };
+    document.body.classList.toggle('no-fs-api', !hasFsApi());
+
+    let draftToastEl = null;
+    let draftToastTimer = null;
+    let portraitHintShown = false;
+    let portraitHintActive = false;
+
+    function showDraftToast(msg, ms = 3000) {
+      if (!draftToastEl) {
+        draftToastEl = document.createElement('div');
+        draftToastEl.className = 'draft-toast';
+        document.body.appendChild(draftToastEl);
+      }
+      draftToastEl.textContent = msg;
+      draftToastEl.classList.add('is-visible');
+      clearTimeout(draftToastTimer);
+      draftToastTimer = setTimeout(() => {
+        draftToastEl?.classList.remove('is-visible');
+        portraitHintActive = false;
+      }, ms);
+    }
+
+    let wasCompactMode = null;
+    function syncCompactLayout() {
+      const vv = window.visualViewport;
+      const layoutW = vv ? vv.width * (vv.scale || 1) : window.innerWidth;
+      const layoutH = vv ? vv.height * (vv.scale || 1) : window.innerHeight;
+      const compact = layoutW < 960;
+      appEl.classList.toggle('is-compact', compact);
+      if (wasCompactMode === null && compact) {
+        appEl.classList.add('sidebar-hidden');
+        notesDrawerEl.classList.add('hidden');
+      } else if (wasCompactMode === false && compact) {
+        appEl.classList.add('sidebar-hidden');
+      }
+      wasCompactMode = compact;
+
+      if (isTouchEnv()) {
+        const isPhonePortrait = layoutH > layoutW && layoutW < 720;
+        if (isPhonePortrait && !portraitHintShown) {
+          portraitHintShown = true;
+          portraitHintActive = true;
+          showDraftToast('建議將手機橫向旋轉，或雙指放大觀看細節', 3000);
+        } else if (!isPhonePortrait && portraitHintActive) {
+          portraitHintActive = false;
+          clearTimeout(draftToastTimer);
+          draftToastEl?.classList.remove('is-visible');
+        }
+      }
+    }
+
     function fitCanvas() {
-      const rect = viewportEl.getBoundingClientRect();
-      const pad = appEl.classList.contains('present-mode') ? 0 : 28;
-      const scale = Math.min((rect.width - pad) / 1280, (rect.height - pad) / 720);
-      canvasEl.style.transform = `scale(${Math.max(0.25, scale)})`;
+      syncCompactLayout();
+      const cw = viewportEl.clientWidth || viewportEl.getBoundingClientRect().width;
+      const ch = viewportEl.clientHeight || viewportEl.getBoundingClientRect().height;
+      const pad = appEl.classList.contains('present-mode') ? 0 : appEl.classList.contains('is-compact') ? 12 : 28;
+      const scale = Math.min((cw - pad) / 1280, (ch - pad) / 720);
+      canvasEl.style.transform = `scale(${Math.max(0.18, scale)})`;
     }
 
     function openVideo(src, title) {
@@ -2655,9 +2799,102 @@
       appEl.classList.toggle('sidebar-hidden');
       setTimeout(fitCanvas, 30);
     });
+    document.getElementById('sidebar-backdrop')?.addEventListener('click', () => {
+      appEl.classList.add('sidebar-hidden');
+      setTimeout(fitCanvas, 30);
+    });
     document.getElementById('btn-notes').addEventListener('click', () => {
       notesDrawerEl.classList.toggle('hidden');
       setTimeout(fitCanvas, 30);
+    });
+
+    // Touch Swipe (向左滑＝下一頁, 向右滑＝上一頁) & Left/Right Tap + Pinch-Zoom Guard
+    let tActive = false;
+    let tStartX = 0;
+    let tStartY = 0;
+    let tLastX = 0;
+    let tLastY = 0;
+    let tStartAt = 0;
+    let tPinchUntil = 0;
+    let tSuppressClickUntil = 0;
+    const isPinched = () => (window.visualViewport?.scale || 1) > 1.05;
+    const isDraftInteractive = (el) =>
+      el instanceof Element &&
+      Boolean(
+        el.closest(
+          'button, a, input, textarea, select, video, .era-card, .toc-item, [data-video]',
+        ),
+      );
+
+    viewportEl.addEventListener(
+      'touchstart',
+      (e) => {
+        if (e.touches.length > 1) {
+          tActive = false;
+          tPinchUntil = Date.now() + 450;
+          return;
+        }
+        if (e.touches.length !== 1 || Date.now() < tPinchUntil || isPinched() || ovOpen) {
+          tActive = false;
+          return;
+        }
+        tActive = true;
+        tStartX = tLastX = e.touches[0].clientX;
+        tStartY = tLastY = e.touches[0].clientY;
+        tStartAt = Date.now();
+      },
+      { passive: true },
+    );
+
+    viewportEl.addEventListener(
+      'touchmove',
+      (e) => {
+        if (e.touches.length > 1) {
+          tActive = false;
+          tPinchUntil = Date.now() + 450;
+          return;
+        }
+        if (!tActive || isPinched()) {
+          tActive = false;
+          return;
+        }
+        tLastX = e.touches[0].clientX;
+        tLastY = e.touches[0].clientY;
+      },
+      { passive: true },
+    );
+
+    viewportEl.addEventListener(
+      'touchend',
+      (e) => {
+        if (e.touches.length > 0) {
+          tActive = false;
+          tPinchUntil = Date.now() + 360;
+          return;
+        }
+        if (!tActive || Date.now() < tPinchUntil || isPinched() || ovOpen) {
+          tActive = false;
+          return;
+        }
+        tActive = false;
+        const ct = e.changedTouches[0];
+        const dx = (ct ? ct.clientX : tLastX) - tStartX;
+        const dy = (ct ? ct.clientY : tLastY) - tStartY;
+        if (Math.abs(dx) >= 38 && Math.abs(dx) > Math.abs(dy) * 1.25 && Date.now() - tStartAt < 900) {
+          tSuppressClickUntil = Date.now() + 420;
+          if (dx < 0) goTo(currentIdx + 1);
+          else goTo(currentIdx - 1);
+        }
+      },
+      { passive: true },
+    );
+
+    viewportEl.addEventListener('click', (e) => {
+      if (Date.now() < tSuppressClickUntil || Date.now() < tPinchUntil || isPinched()) return;
+      if (isDraftInteractive(e.target)) return;
+      const rect = viewportEl.getBoundingClientRect();
+      if (e.clientX >= rect.left + rect.width / 2) goTo(currentIdx + 1);
+      else goTo(currentIdx - 1);
     });
 
     window.addEventListener('keydown', (e) => {
@@ -2717,6 +2954,8 @@
     });
 
     window.addEventListener('resize', fitCanvas);
+    window.addEventListener('orientationchange', () => setTimeout(fitCanvas, 80));
+    window.visualViewport?.addEventListener('resize', fitCanvas);
 
     // Expose helper for QA automation
     window.__DRAFT__ = {

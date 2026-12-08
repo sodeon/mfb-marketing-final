@@ -234,10 +234,10 @@ export default {
     brandDots.setAttribute('data-morph-id', 'brand-dots');
     brandDots.setAttribute('data-morph-type', 'group');
 
-    // === 劇院展開影片層（由右側劇照畫框無縫放大放映 ./videos/dear-sydney.webm）===
+    // === 劇院展開影片層（由右側劇照畫框無縫放大放映 ./videos/dear-sydney.mp4）===
     const cinema = createCinemaVideoLayer(container, {
       id: 'slide05-video',
-      src: './videos/dear-sydney.webm',
+      src: './videos/dear-sydney.mp4',
       poster: dearSydneyPhoto,
       accentColor: THEME.red,
       badgeText: '2024 巴黎奧運 — Dear Sydney（反例）',

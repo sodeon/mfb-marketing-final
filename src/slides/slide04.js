@@ -284,10 +284,10 @@ export default {
     brandDots.setAttribute('data-morph-id', 'brand-dots');
     brandDots.setAttribute('data-morph-type', 'group');
 
-    // === 劇院展開影片層（由右側劇照畫框無縫放大放映 ./videos/new-home.webm）===
+    // === 劇院展開影片層（由右側劇照畫框無縫放大放映 ./videos/new-home.mp4）===
     const cinema = createCinemaVideoLayer(container, {
       id: 'slide04-video',
-      src: './videos/new-home.webm',
+      src: './videos/new-home.mp4',
       poster: newHomePhoto,
       accentColor: THEME.green,
       badgeText: '2026 · Google Gemini Super Bowl — New Home',
