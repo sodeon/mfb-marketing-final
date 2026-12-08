@@ -237,9 +237,19 @@ function loadSavedPosition() {
   return { slideIdx: 0, stepIdx: 0 };
 }
 
-// === 跨瀏覽器全螢幕強化（Shift+F / Option+Shift+F / F ＋ 全螢幕 2.4 秒游標自動隱藏）===
+// === 跨瀏覽器全螢幕強化（Shift+F / Option+Shift+F / F ＋ 右上角淡雅全螢幕鈕 ＋ 全螢幕 2.4 秒游標自動隱藏）===
 function isFullscreenActive() {
-  return Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+  return Boolean(
+    document.fullscreenElement ||
+      document.webkitFullscreenElement ||
+      window.matchMedia?.('(display-mode: fullscreen)')?.matches,
+  );
+}
+
+function syncFullscreenClass() {
+  const active = isFullscreenActive();
+  document.body.classList.toggle('is-fullscreen', active);
+  return active;
 }
 
 function toggleFullscreen() {
@@ -249,7 +259,10 @@ function toggleFullscreen() {
       ? root.requestFullscreen({ navigationUI: 'hide' })
       : root.webkitRequestFullscreen?.();
     Promise.resolve(req)
-      .then(() => showToast('已進入全螢幕模式（Shift+F / Esc 退出 · Tab 總覽 · N 講稿）'))
+      .then(() => {
+        syncFullscreenClass();
+        showToast('已進入全螢幕模式（Shift+F / Esc 退出 · Tab 總覽 · N 講稿）');
+      })
       .catch(() => showToast('請使用瀏覽器全螢幕（Mac: Cmd+Ctrl+F / Windows: F11）'));
   } else {
     const exit = document.exitFullscreen
@@ -259,15 +272,44 @@ function toggleFullscreen() {
   }
 }
 
+function mountFullscreenCornerButton() {
+  if (document.getElementById('deck-fs-btn')) return;
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.id = 'deck-fs-btn';
+  btn.className = 'deck-fs-btn';
+  btn.dataset.interactive = 'true';
+  btn.title = '進入全螢幕 (F)';
+  btn.setAttribute('aria-label', '進入全螢幕');
+  btn.innerHTML = `
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <polyline points="15 3 21 3 21 9"></polyline>
+      <polyline points="9 21 3 21 3 15"></polyline>
+      <line x1="21" y1="3" x2="14" y2="10"></line>
+      <line x1="3" y1="21" x2="10" y2="14"></line>
+    </svg>
+    <span>全螢幕</span>
+  `;
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    btn.blur();
+    toggleFullscreen();
+  });
+  document.body.appendChild(btn);
+  syncFullscreenClass();
+}
+
 function handleFullscreenChange() {
-  const active = isFullscreenActive();
-  document.body.classList.toggle('is-fullscreen', active);
+  const active = syncFullscreenClass();
   if (!active) {
     document.body.classList.remove('cursor-idle');
     clearTimeout(cursorIdleTimer);
   }
   scaleStage();
 }
+
+mountFullscreenCornerButton();
+window.addEventListener('resize', syncFullscreenClass);
 
 document.addEventListener('fullscreenchange', handleFullscreenChange);
 document.addEventListener('webkitfullscreenchange', handleFullscreenChange);
