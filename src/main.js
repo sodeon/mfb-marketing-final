@@ -449,6 +449,14 @@ function getPlanningHref(slideNum) {
   return `${dir}planning/#s=${slideNum}`;
 }
 
+function getPrintPdfHref() {
+  if (window.location.protocol === 'file:') {
+    return './marketing-final-slides.pdf';
+  }
+  const dir = (window.location.pathname || '/').replace(/\/index\.html$/, '').replace(/\/?$/, '/');
+  return `${dir}marketing-final-slides.pdf`;
+}
+
 function ensureOverviewModal() {
   if (overviewEl) return overviewEl;
   const overlay = document.createElement('div');
@@ -482,6 +490,15 @@ function ensureOverviewModal() {
             ? `<button type="button" id="slide-overview-appendix-btn" class="slide-overview-jump-btn" data-interactive="true">附錄 (12–19) ↓</button>`
             : ''
         }
+        <a
+          id="slide-overview-pdf-link"
+          class="slide-overview-plan-link"
+          href="${getPrintPdfHref()}"
+          target="_blank"
+          rel="noopener"
+          data-interactive="true"
+          title="開啟／下載 19 頁列印版向量 PDF"
+        >⎙ 列印版 PDF</a>
         <a
           id="slide-overview-planning-link"
           class="slide-overview-plan-link"

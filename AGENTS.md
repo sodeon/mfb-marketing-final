@@ -81,8 +81,8 @@
      - 不同 `<g>` 物件發生非預期重疊或遮擋。
      - 物件超出安全邊界（`x: 120~1800`、`y: 100~980`）。
      - 按上一步倒退時，線條繪製（`stroke-dashoffset`）與位移能完整還原。
-5. **離線單檔打包交付**：
-   - 執行 `pnpm run build`，透過 `vite-plugin-singlefile` 輸出完全離線可執行的單檔 `dist/index.html`。
+5. **離線單檔打包與列印版 PDF 交付**：
+   - 執行 `pnpm run build`，透過 `vite-plugin-singlefile` 輸出完全離線可執行的單檔 `dist/index.html`，並自動執行 `scripts/export-pdf.mjs` 產生全 19 頁列印用向量 PDF（`dist/marketing-final-slides.pdf`，可透過 `pnpm run pdf` 單獨重產，並隨 `pnpm run deploy` 同步發布至線上供列印下載）。
    - 正式演講時建議使用瀏覽器**無痕視窗**開啟 `dist/index.html` 並全螢幕（`F11` / `Cmd+Ctrl+F`），避免 Vimium 等快捷鍵外掛攔截方向鍵或空白鍵。
 
 ---

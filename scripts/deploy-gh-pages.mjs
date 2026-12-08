@@ -55,6 +55,7 @@ try {
   console.log('\n✅ Deployed dist/ directly to gh-pages! Zero cloud recompile needed.');
   console.log('   ▶ 正式互動簡報：https://sodeon.github.io/mfb-marketing-final/');
   console.log('   ✎ 規劃審閱版本：https://sodeon.github.io/mfb-marketing-final/planning');
+  console.log('   📄 列印版 PDF：https://sodeon.github.io/mfb-marketing-final/marketing-final-slides.pdf');
 } finally {
   fs.rmSync(tmpDir, { recursive: true, force: true });
 }
