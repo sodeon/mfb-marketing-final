@@ -1482,7 +1482,7 @@
         eyebrowClass: 'blue',
         title: '三支皆從人本出發，成敗分在「界線」與「落地」',
         sub: '以 0 點為基準建立「Y 軸：3.0 人本界線 × X 軸：5.0 技術落地」座標系，收束上半場定性結論',
-        source: '參考原版完整理論表與波蘭尼悖論：Slide 12',
+        source: '延伸理論與波蘭尼悖論詳見：Slide 19',
         notes: '【武怡君收尾 → 交棒郭彥鼎 · 已做無縫（頁內 0 額外點擊自動連播）】離開第 5 頁影片後自動畫出 X/Y 十字座標軸與 0 點雙向基準箭頭，依序落點 2020 Loretta（左上）→ 2024 Dear Sydney（右下）→ 2026 New Home（右上＋手繪綠框）。講完直接交棒給彥鼎進第 7 頁：「定性上《New Home》唯一雙達標——那業界量化評分與真實財務數據怎麼看？」',
         render: () => `
           <div style="flex:1; display:flex; flex-direction:column; min-height:0;">
@@ -1926,45 +1926,71 @@
         `,
       },
 
-      // ==================== PART 2: 延伸參考與附錄 (11-19) ====================
+      // ==================== SLIDE 11: 壓軸特攝戰隊 Q&A 登場 ====================
       {
         num: 11,
-        section: '附錄｜延伸參考與教授備詢（11–19）',
+        section: '壓軸登場｜Q&A 特攝戰隊（11）',
+        part: 'andy',
+        speaker: '全員 Q&A 登場',
+        speakerCls: 'spk-andy',
+        status: 'done',
+        statusText: '已做無縫',
+        eyebrow: 'Q&A 互動登場 · 壓軸 13.8 秒特攝戰隊動畫',
+        eyebrowClass: 'red',
+        title: '清大行銷 5.0 特攝戰隊 參上！',
+        sub: '第 10 頁按一下直接進入（無感謝聆聽過渡）· 變身徽章 → 五人空中名乘 → 五分割特寫 → FBM 火藥大爆破定格',
+        source: '主簡報 Slide 11 實況執行（再按右鍵或 Tab 可進入後方 Slide 12–19 延伸參考資料閱讀版）',
+        notes: '【壓軸彩蛋登場 · 已整合至主簡報 Slide 11】第 10 頁按下一步即直接啟動變身徽章「行銷 5.0 戰隊・變身！！」，五人依序空降（郭彥鼎、鄭學駿、武怡君、李坤澤、丘宏昌老師）並引爆火藥大爆破定格作為 Q&A 畫面。',
+        render: () => `
+          <div class="card top-red" style="flex:1; justify-content:center; align-items:center; text-align:center; gap:14px; background:linear-gradient(180deg,#FFFFFF 0%,#FEF6EE 100%);">
+            <span class="pill red" style="font-size:15px; padding:6px 18px;">行銷 5.0 戰隊・變身！！</span>
+            <h3 style="font-size:28px; margin:0;">👑 丘宏昌 老師 × 郭彥鼎 × 武怡君 × 李坤澤 × 鄭學駿</h3>
+            <p style="max-width:780px; font-size:17px; color:var(--muted); line-height:1.6;">
+              已直接整合於正式簡報（<code>dist/index.html</code> 第 11 頁）：由第 10 頁按一下無縫切入 13.8 秒特攝登場動畫與火藥爆破音效，定格後點擊任一隊員可觸發招牌台詞氣泡，繼續往後翻即進入下方 8 頁完整閱讀版延伸參考資料。
+            </p>
+          </div>
+        `,
+      },
+
+      // ==================== PART 2: 延伸參考資料閱讀版 (12-19) ====================
+      {
+        num: 12,
+        section: '延伸參考資料｜課後深度閱讀版（12–19）',
         part: 'appendix',
         status: 'appx',
-        statusText: '附錄目錄',
-        eyebrow: '延伸參考資料 · 教授問答備詢目錄',
+        statusText: '延伸目錄',
+        eyebrow: '延伸參考資料 · 課後深度閱讀與問答備詢目錄',
         eyebrowClass: 'ink',
-        title: '延伸參考資料',
-        sub: '供課後審閱與問答討論使用 · 點擊任一條目可直接跳轉至對應附錄頁',
-        source: '包含原版完整理論與 Loretta 剖析（Slide 12–13）及六大專題附錄（Slide 14–19）',
-        notes: '【附錄章節目錄】Q&A 階段若教授追問：波蘭尼悖論（12）、Loretta 技術細節（13）、2026 AI 廣告疲勞全場數據（14）、三層計量歸因 MMM（15）、Claude 競品對比（16）、2025 Dream Job 變現實證（17）、Gemini 記憶隱私議題（18）或 Kotler 原典（19），可一鍵直達。',
+        title: '延伸參考資料總覽（三大閱讀專題）',
+        sub: '採完整閱讀版撰寫，保留影片劇情、因果脈絡與學術方法論 · 點擊任一條目可直接跳頁',
+        source: '依「2026 超級盃競品與產業實證 → Google 產品與隱私演進 → 計量歸因與原典理論」排序',
+        notes: '【延伸參考資料目錄】已移除重複理論舊表與 2025 過渡頁，並於第一專題新增 Anthropic 超級盃《Workout》影片深度對照，全區擴寫為適合課後直接閱讀的完整段落。',
         render: () => `
           <div class="toc-list">
-            <button class="toc-item" data-jump="12">
-              <span class="toc-num">1</span>
-              <span class="toc-text">原版完整頁：Kotler 3.0 與 5.0 系統性對照（波蘭尼悖論）與 Loretta 深度剖析</span>
-              <span class="toc-jump">Slide 12–13 →</span>
+            <button class="toc-item" data-jump="13">
+              <span class="toc-num" style="background:var(--red);">I-1</span>
+              <span class="toc-text"><strong>Anthropic《Workout》影片拆解與雙重信任紅線</strong>：公園單槓三幕劇情還原，對比「對話插業配」與《Sydney》「AI 代筆」之 3.0 信任違約</span>
+              <span class="toc-jump">Slide 13 →</span>
             </button>
             <button class="toc-item" data-jump="14">
-              <span class="toc-num" style="background:var(--blue);">2</span>
-              <span class="toc-text">附錄一：2026 超級盃 AI 廣告疲勞現象與 System1 前五名案例對照（Budweiser／NFL）</span>
+              <span class="toc-num" style="background:var(--red);">I-2</span>
+              <span class="toc-text"><strong>2026 超級盃雙雄策略矩陣</strong>：Google《New Home》生態防禦 vs. Anthropic《Workout》純潔度切入為何同獲 Kellogg A 級？</span>
               <span class="toc-jump">Slide 14 →</span>
             </button>
             <button class="toc-item" data-jump="15">
-              <span class="toc-num" style="background:var(--green);">3</span>
-              <span class="toc-text">附錄二：克服單一評分盲點的企業解方——三層實證歸因架構（System1、Geo-Holdout 與 MMM）</span>
+              <span class="toc-num" style="background:var(--red);">I-3</span>
+              <span class="toc-text"><strong>2026 超級盃 AI 廣告疲勞全場數據</strong>：逾 23% 廣告主打 AI 均值僅 2.1★，對照前五名傳統敘事（5.3★–5.9★）</span>
               <span class="toc-jump">Slide 15 →</span>
             </button>
             <button class="toc-item" data-jump="16">
-              <span class="toc-num" style="background:var(--red);">4</span>
-              <span class="toc-text">附錄三：2026 超級盃雙雄策略對照（Google Gemini 生態防禦 vs. Anthropic Claude 純潔度定位）</span>
-              <span class="toc-jump">Slide 16 →</span>
+              <span class="toc-num" style="background:var(--blue);">II</span>
+              <span class="toc-text"><strong>Google 產品與隱私演進（2 篇）</strong>：2020《Loretta》至 2026 停用終局複盤（16）、Gemini 被動語意記憶與自動化剖析隱私治理（17）</span>
+              <span class="toc-jump">Slide 16–17 →</span>
             </button>
-            <button class="toc-item" data-jump="17">
-              <span class="toc-num" style="background:var(--yellow); color:var(--ink);">5</span>
-              <span class="toc-text">附錄四至六：2025《Dream Job》雙軌變現實證、Gemini 記憶架構演進與 Kotler 原典分類表</span>
-              <span class="toc-jump">Slide 17–19 →</span>
+            <button class="toc-item" data-jump="18">
+              <span class="toc-num" style="background:var(--green);">III</span>
+              <span class="toc-text"><strong>計量歸因與原典理論（2 篇）</strong>：大型企業三層實證歸因架構 MMM（18）、Kotler 2.0／3.0／5.0 原典分野與波蘭尼悖論（19）</span>
+              <span class="toc-jump">Slide 18–19 →</span>
             </button>
           </div>
         `,
@@ -1975,119 +2001,133 @@
         },
       },
       {
-        num: 12,
-        section: '附錄｜延伸參考與教授備詢（11–19）',
-        part: 'appendix',
-        status: 'appx',
-        statusText: '附錄 · 原版完整',
-        eyebrow: '原版完整頁 · Kotler 3.0 與 5.0 系統性對照',
-        eyebrowClass: 'blue',
-        title: '為何 Loretta 與 New Home 滿足 5.0，而 Dear Sydney 違背核心？',
-        sub: '補齊「5.0 擴增行銷」維度與波蘭尼悖論（Polanyi’s Paradox）人機分工準則',
-        source: '對應精簡主簡報：Slide 06',
-        notes: '【備詢頁 · 對應 Slide 06】若教授追問行銷 5.0 中的擴增行銷（Augmented Marketing）與波蘭尼悖論，可切至此頁完整呈現四列系統性對照。',
-        render: () => `
-          <div style="flex:1; display:flex; flex-direction:column; justify-content:center;">
-            <table class="cmp-table compact">
-              <thead>
-                <tr>
-                  <th style="width:17%;">檢視維度</th>
-                  <th class="col-blue" style="width:27%;">Loretta · 2020</th>
-                  <th class="col-green" style="width:28%;">New Home · 2026</th>
-                  <th class="col-red" style="width:28%;">Dear Sydney · 2024</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td class="dim-cell">3.0 人本精神</td>
-                  <td><span class="ok-txt">✓</span> 關懷高齡喪偶與記憶尊嚴</td>
-                  <td><span class="ok-txt">✓</span> 安撫親子搬家焦慮與歸屬感</td>
-                  <td><span class="no-txt">✕</span> 外包孩童心聲掏空人類精神主體</td>
-                </tr>
-                <tr>
-                  <td class="dim-cell">5.0 擴增行銷</td>
-                  <td><span class="ok-txt">✓</span> 語音 NLP 檢索輔助人類回憶</td>
-                  <td><span class="ok-txt">✓</span> 多模態空間模擬輔助親情溝通</td>
-                  <td><span class="no-txt">✕</span> 違反人機互補試圖自動化同理心</td>
-                </tr>
-                <tr>
-                  <td class="dim-cell">5.0 無摩擦體驗</td>
-                  <td><span class="no-txt">✕</span> 實務語法僵化未落地日常留存</td>
-                  <td><span class="ok-txt">✓</span> 串接個人相簿實現單一個體客製</td>
-                  <td><span class="no-txt">✕</span> 牴觸社會價值規範引發信任排斥</td>
-                </tr>
-                <tr class="verdict-row">
-                  <td class="dim-cell">判定</td>
-                  <td style="color:var(--blue);">廣告敘事符合 5.0，產品體驗斷層</td>
-                  <td style="color:var(--green); background:var(--green-soft);">完整滿足 3.0 人本與 5.0 體驗架構</td>
-                  <td style="color:var(--red);">於 5.0 應用中破壞 3.0 核心而失效</td>
-                </tr>
-              </tbody>
-            </table>
-            <div class="banner blue" style="font-size:14.5px; text-align:left; padding:12px 18px;">
-              <strong>理論準則（波蘭尼悖論）：</strong>機器負責資料檢索與模擬（5.0），人類專注情境智慧與真誠連結（3.0）；科技不可越界取代人類精神。
-            </div>
-          </div>
-        `,
-      },
-      {
         num: 13,
-        section: '附錄｜延伸參考與教授備詢（11–19）',
+        section: '延伸參考資料｜課後深度閱讀版（12–19）',
         part: 'appendix',
         status: 'appx',
-        statusText: '附錄 · Loretta備詢',
-        eyebrow: '原版完整頁 · 行銷 5.0 體驗斷層與商業模式缺失',
+        statusText: 'Part I-1 · 新增對照',
+        eyebrow: '延伸 Part I · 2026 超級盃競品影片深度對照（1 / 3）',
         eyebrowClass: 'red',
-        title: '為何 Loretta 未能落地行銷 5.0 且無法產生現金流？',
-        sub: '完整保留供 Q&A 備詢：對照真實產品線結局（2020 獲獎 → 2024 移除 17 功能 → 2026/09 停用傳統 Assistant）',
-        source: '對應主簡報 Slide 03 與 Slide 09 之深度技術／商模補充',
-        notes: '【備詢保留 · Loretta 完整剖析】從主簡報抽離後完整保留於此，若問答被問到為什麼傳統語音助理無法變現或技術卡在哪，可立刻展示。',
+        title: 'Anthropic《Workout》解析：當 AI 變成推銷員，與代筆信同屬 3.0 信任背叛',
+        sub: '還原 2026 超級盃代表作《Can I Get a Six Pack Quickly?》（官方篇名 Violation · 2026 坎城 Film Grand Prix 大獎）',
+        source: '案例出處：Anthropic Super Bowl LX (2026/02) Campaign by Mother London · Cannes Lions 2026 Film Grand Prix',
+        notes: '【延伸 Part I 第一篇 · 新增影片對照】完整還原《Workout》三幕劇情，並從行銷 3.0 信任紅線與對話變現結構與本研究《Dear Sydney》、《Loretta》、《New Home》三支案例深度互證。',
         render: () => `
-          <div class="banner red" style="margin-top:0; margin-bottom:15px; text-align:left; font-size:14.8px; padding:11px 18px;">
-            <strong>產品線實證結局：</strong>2020 廣告獲獎但零變現 → 2024 年初移除 17 項低頻功能 → 2026 年 9 月正式停用傳統 Assistant 並轉移至 Gemini。
-          </div>
-          <div class="grid-2">
-            <div class="card top-blue">
-              <div class="pill soft-blue" style="align-self:flex-start; margin-bottom:8px;">維度一 · 行銷 5.0 顧客體驗面失敗</div>
-              <h3 style="color:var(--blue); font-size:19px;">僵化指令語法違反無摩擦體驗（New CX）</h3>
-              <ul style="gap:11px;">
-                <li><strong>指令驅動限制：</strong>傳統助理仰賴嚴格意圖分類與槽位填充，缺乏語意推論能力。</li>
-                <li><strong>脆弱檢索機制：</strong>後續查詢措辭若與當初輸入不符即告失敗，產生負向使用回饋。</li>
-                <li><strong>留存轉化斷裂：</strong>用戶迅速退回計時器等單步指令，無法達成 5.0 持續性價值交付。</li>
-              </ul>
+          <div class="card" style="padding:12px 16px; margin-bottom:10px; flex-shrink:0;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:7px;">
+              <strong style="font-size:15.5px;">🎬 30 秒《Workout》三幕劇情還原：用真人荒謬情境具象化「AI 對話被業配綁架」的瞬間</strong>
+              <span class="pill soft-red" style="font-size:12px;">劍指競品免費版對話插播廣告策略</span>
             </div>
-            <div class="card top-red">
-              <div class="pill soft-red" style="align-self:flex-start; margin-bottom:8px;">維度二 · 財務與商業策略面失敗</div>
-              <h3 style="color:var(--red); font-size:19px;">缺乏變現載體導致零產品現金流</h3>
-              <ul style="gap:11px;">
-                <li><strong>零訂閱與硬體綁定：</strong>免費語音軟體無 SaaS 訂閱費，亦未綁定專屬硬體銷售溢價。</li>
-                <li><strong>交易與廣告雙失靈：</strong>純語音回應無法置入搜尋廣告，且語音電商導購轉換失敗。</li>
-                <li><strong>投資報酬失衡：</strong>高昂研發與算力成本無產品端自由現金流支撐，迫使組織重構。</li>
-              </ul>
+            <div class="grid-3" style="gap:10px;">
+              <div style="background:#FAF9F6; border:1.5px solid #DFDBD2; border-radius:10px; padding:9px 11px; font-size:13px; line-height:1.45;">
+                <strong style="color:var(--blue); display:block; margin-bottom:2px;">ACT 1｜真實脆弱求助（0–10s）</strong>
+                公園單槓場上，身材單薄、拉單槓吃力的年輕男子誠懇向壯碩教練請教：<strong>「Can I get a six pack quickly?」</strong>
+              </div>
+              <div style="background:#FEF3F2; border:1.5px solid #F3B7B4; border-radius:10px; padding:9px 11px; font-size:13px; line-height:1.45;">
+                <strong style="color:var(--red); display:block; margin-bottom:2px;">ACT 2｜機械式業配硬插（11–22s）</strong>
+                教練先以標準 AI 客服腔回應，下一秒突兀變臉狂推<strong>「Step Boost Max 增高鞋墊，讓矮個子男生自信挺胸！」</strong>男子錯愕呆立。
+              </div>
+              <div style="background:#1A1A1A; color:#F8F7F4; border-radius:10px; padding:9px 11px; font-size:13px; line-height:1.45;">
+                <strong style="color:#FDE047; display:block; margin-bottom:2px;">ACT 3｜商業純潔度宣言（23–30s）</strong>
+                畫面收束於冷峻黑底宣言：<strong>「Ads are coming to AI. But not to Claude.」</strong>（廣告正在入侵 AI，但絕不會出現在 Claude。）
+              </div>
+            </div>
+          </div>
+          <div class="grid-3" style="gap:12px;">
+            <div class="card top-red" style="padding:14px 16px;">
+              <span class="pill soft-red" style="align-self:flex-start; font-size:12px; margin-bottom:4px;">對照一 · 3.0 雙重信任紅線</span>
+              <h3 style="font-size:16.5px; margin-bottom:5px;">「情感代筆」與「業配入侵」的共同越界</h3>
+              <p style="font-size:13.2px; line-height:1.5; color:#2B2A27;">《Dear Sydney》證明大眾排斥 AI 取代人類心聲（破壞真誠性）；《Workout》則揭露當用戶向 AI 敞開身材焦慮等私密脆弱面時，若商業業配介入回答，<strong>顧問中立性瞬間瓦解</strong>（故篇名定為 <em>Violation</em>）。</p>
+            </div>
+            <div class="card top-blue" style="padding:14px 16px;">
+              <span class="pill soft-blue" style="align-self:flex-start; font-size:12px; margin-bottom:4px;">對照二 · 呼應《Loretta》困境</span>
+              <h3 style="font-size:16.5px; margin-bottom:5px;">為何對話式 AI 無法複製搜尋引擎廣告？</h3>
+              <p style="font-size:13.2px; line-height:1.5; color:#2B2A27;">傳統搜尋列出十個連結供人篩選，贊助連結不致摧毀信任；但 2020 語音助理與 2026 生成式對話皆為<strong>「單一擬人化權威回答」</strong>，暗藏贊助推薦會直接令產品可用性歸零。</p>
+            </div>
+            <div class="card top-green" style="padding:14px 16px;">
+              <span class="pill soft-green" style="align-self:flex-start; font-size:12px; margin-bottom:4px;">對照三 · 印證本研究財務結論</span>
+              <h3 style="font-size:16.5px; margin-bottom:5px;">殊途同歸指向「純淨體驗 × 訂閱 LTV」</h3>
+              <p style="font-size:13.2px; line-height:1.5; color:#2B2A27;">《Workout》對對話業配的反諷，恰印證主簡報第 9–10 頁結論：AI 最健康的商業模式絕非對話插廣告，而是《New Home》與 Claude 採取的<strong>「零摩擦純淨體驗 → Pro 訂閱與生態留存」</strong>。</p>
             </div>
           </div>
         `,
       },
       {
         num: 14,
-        section: '附錄｜延伸參考與教授備詢（11–19）',
+        section: '延伸參考資料｜課後深度閱讀版（12–19）',
         part: 'appendix',
         status: 'appx',
-        statusText: '附錄一 · AI疲勞',
-        eyebrow: '附錄一 · 2026 超級盃產業趨勢與觀眾 AI 疲勞（Viewer Fatigue）',
+        statusText: 'Part I-2 · 雙雄矩陣',
+        eyebrow: '延伸 Part I · 2026 超級盃雙雄策略與 ADPLAN 對照（2 / 3）',
         eyebrowClass: 'blue',
-        title: '逾 23% 廣告主打 AI 卻低於回本門檻，傳統 2.0／3.0 敘事包辦前五名',
-        sub: 'System1 星級排名對照（紅虛線 ＝ 3.0 星商業回本門檻；滿分 5.9 星）',
-        source: '數據來源：System1 2026 Super Bowl 全場評測 & USA Today Ad Meter',
-        notes: '【附錄一 · 2026 AI 廣告疲勞】Q&A 若追問「2.1★ AI 同類均值從何而來、當年全場表現如何」，可直接翻到此頁展示 6 列橫條對照。',
+        title: '同獲 Kellogg A 級的相反路徑：生態系領導者防禦 vs. 挑戰者純潔度切入',
+        sub: '為何一支溫馨示範「AI 能做什麼」、另一支辛辣承諾「AI 絕不做什麼」，卻能同時贏得商學院最高評級？',
+        source: '2026 Northwestern Kellogg School Super Bowl Ad Review & Cannes Lions 2026 獲獎紀錄',
+        notes: '【延伸 Part I 第二篇 · 完整五維度閱讀表】比較 Google Gemini 與 Anthropic Claude 在市場地位、敘事方向、ADPLAN 強項、受眾反應與底層變現閉環的結構差異。',
+        render: () => `
+          <div style="flex:1; display:flex; flex-direction:column; justify-content:space-between; gap:8px;">
+            <table class="cmp-table compact" style="font-size:12.8px;">
+              <thead>
+                <tr>
+                  <th style="width:16%;">策略檢視維度</th>
+                  <th class="col-green" style="width:42%;">Google Gemini —《New Home》（領導者防禦）</th>
+                  <th class="col-red" style="width:42%;">Anthropic Claude —《Workout》（挑戰者切入）</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="dim-cell">市場地位與任務</td>
+                  <td><strong>既有生態系霸主（7.5 億月活防禦）</strong>：消除大眾對 AI 冰冷難用的距離感，將龐大免費搜尋／相簿用戶無縫留存於 Gemini 生態。</td>
+                  <td><strong>高價值挑戰者（差異化破圈）</strong>：抓準競品測試免費版廣告的爭議時機，搶佔「最值得信賴、無業配污染」的心智定位。</td>
+                </tr>
+                <tr>
+                  <td class="dim-cell">價值主張方向</td>
+                  <td><strong>正向賦能（展示 AI「能做什麼」）</strong>：搬家親子共創房間，Google Photos 自然服務親情，嚴守「人類主導、AI 具象化輔助」。</td>
+                  <td><strong>反向承諾（承諾 AI「絕不做什麼」）</strong>：隻字不提算力跑分，以真人黑色幽默放大「AI 被業配收買」的荒謬感，凸顯誘因純潔度。</td>
+                </tr>
+                <tr>
+                  <td class="dim-cell">ADPLAN 得分強項</td>
+                  <td><strong>A 級（全場總冠軍）</strong>：勝在極致<strong>產品介面連結（Linkage）</strong>與<strong>情感放大（Amplification）</strong>，看完秒懂如何把相簿用於 Gemini。</td>
+                  <td><strong>A 級（並奪 2026 坎城 Film Grand Prix）</strong>：勝在極致<strong>市場區隔（Distinction）</strong>與<strong>定位（Positioning）</strong>，30 秒建立信任差異。</td>
+                </tr>
+                <tr>
+                  <td class="dim-cell">受眾與擴散結構</td>
+                  <td><strong>System1 獲 3.3★（勝同類 +1.2★）</strong>：跨世代家庭直覺共鳴，穩定支撐大眾留存與首年 0.04% 極低毛利回本門檻。</td>
+                  <td><strong>科技圈病毒擴散、App Store 急升</strong>：引爆白領與媒體熱議；惟一般非重度 AI 觀眾對「對話業配梗」需多一層轉譯。</td>
+                </tr>
+                <tr>
+                  <td class="dim-cell">底層變現閉環</td>
+                  <td><strong>免費引流 ＋ Google AI Pro 訂閱（$200/年）</strong>：靠雲端訂閱與搜尋雙引擎支撐，無須在私密對話硬插干擾式業配。</td>
+                  <td><strong>純付費訂閱（Claude Pro／Team）＋ 企業 API</strong>：營收 100% 來自訂閱與授權，使「不賣對話廣告」成為可持續財務護城河。</td>
+                </tr>
+              </tbody>
+            </table>
+            <div class="banner dark" style="font-size:13.2px; text-align:left; padding:9px 16px; margin-top:0;">
+              <strong>策略總結：</strong>ADPLAN 不偏袒單一創意風格，而是檢驗「創意是否精準咬合當下商業任務」——領導者靠無摩擦日常化鞏固護城河，挑戰者靠制度信任切開市場缺口。
+            </div>
+          </div>
+        `,
+      },
+      {
+        num: 15,
+        section: '延伸參考資料｜課後深度閱讀版（12–19）',
+        part: 'appendix',
+        status: 'appx',
+        statusText: 'Part I-3 · AI疲勞',
+        eyebrow: '延伸 Part I · 2026 超級盃產業宏觀數據（3 / 3）',
+        eyebrowClass: 'blue',
+        title: '逾 23% 超級盃廣告主打 AI 卻跌破回本線：觀眾「AI 疲勞」全場實證',
+        sub: 'System1 星級分布對照（紅虛線 ＝ 3.0★ 商業回本門檻；滿分 5.9★）—— 為何炫耀算力反而遭消費者情緒懲罰？',
+        source: '數據來源：System1 Super Bowl LX (2026) Test Your Ad 全場評測報告 & USA Today Ad Meter',
+        notes: '【延伸 Part I 第三篇 · 2026 AI 廣告疲勞】補充主簡報第 8 頁 2.1★ AI 同類均值背後的完整賽場分布。',
         render: () => {
           const rows = [
-            { name: '#1 NFL《You Are Special》', score: 5.9, color: '#1B8A5A', note: '純 3.0 社會價值共鳴，零科技噱頭' },
-            { name: '#3 Budweiser《American Icon》', score: 5.6, color: '#1B8A5A', note: '2.0／3.0 文化傳承，Ad Meter 民調第 1' },
-            { name: '#4 Universal《Lil’ Bro》', score: 5.3, color: '#1B8A5A', note: '高階 2.0 家庭旅遊消費情感體驗' },
-            { name: 'Google《New Home》', score: 3.3, color: '#1E64D8', cls: 'hi-blue', note: '固守 3.0 親情核心跨過 3.0 星回本線；Ad Meter 排第 23' },
-            { name: '2026 超級盃全場平均', score: 2.7, color: '#757575', note: '較 2025 年全場均值 3.0 星下滑' },
-            { name: '2026 AI 廣告類別平均', score: 2.1, color: '#E53935', cls: 'hi-red', note: '觀眾 AI 疲勞顯著；Svedka 純 AI 生成廣告互動僅 57' },
+            { name: '#1 NFL《You Are Special》', score: 5.9, color: '#1B8A5A', note: '純 3.0 社會價值共鳴，零科技噱頭，聚焦青少年自我肯定奪滿分' },
+            { name: '#3 Budweiser《American Icon》', score: 5.6, color: '#1B8A5A', note: '經典 2.0／3.0 文化傳承敘事，同時奪下 USA Today Ad Meter 民調第 1' },
+            { name: '#4 Universal《Lil’ Bro》', score: 5.3, color: '#1B8A5A', note: '高品質 2.0 家庭樂園歡樂體驗，手足真摯互動獲極高正向情緒' },
+            { name: 'Google《New Home》', score: 3.3, color: '#1E64D8', cls: 'hi-blue', note: 'AI 退居幕後服務搬家親情（Ad Meter 第 23），跨過 3.0★ 商業回本線' },
+            { name: '2026 超級盃全場平均', score: 2.7, color: '#757575', note: '較 2025 年均值（3.0★）下滑 0.3★，受大量冰冷科技廣告拖累' },
+            { name: '2026 AI 廣告類別平均', score: 2.1, color: '#E53935', cls: 'hi-red', note: '逾 23% 廣告主打 AI 陷疲勞；Svedka 全 AI 生成廣告引發反感與低互動' },
           ];
           return `
             <div class="rank-list">
@@ -2105,218 +2145,176 @@
                 </div>
               `).join('')}
             </div>
-            <div class="banner blue" style="font-size:13.8px; text-align:left; padding:10px 18px; margin-top:10px;">
-              <strong>數據意涵：</strong>大眾即時民調（USA Today Ad Meter）普遍懲罰科技題材；Google 藉由固守 3.0 親情核心，於 AI 類別低迷中維持正向商業回本星級。
+            <div class="banner blue" style="font-size:13.5px; text-align:left; padding:10px 18px; margin-top:10px;">
+              <strong>宏觀數據啟示：</strong>即時喜好民調對科技題材普遍逆風；2026 年唯有把科技隱藏於親情背後（《New Home》）或替用戶捍衛信任邊界（Claude《Workout》），才能跳脫 AI 疲勞。
             </div>
           `;
         },
       },
       {
-        num: 15,
-        section: '附錄｜延伸參考與教授備詢（11–19）',
-        part: 'appendix',
-        status: 'appx',
-        statusText: '附錄二 · 計量歸因',
-        eyebrow: '附錄二 · 行銷計量方法論（克服評分盲點之企業解方）',
-        eyebrowClass: 'blue',
-        title: '為何 ADPLAN 非財務預測黃金標準？企業三層實證歸因架構',
-        sub: '回應主簡報第 7–8 頁評分盲點：企業實務如何串聯前測、地理因果實驗與行銷組合模型（MMM）算真實 ROAS',
-        source: '方法論：Kellogg ADPLAN × System1 / Kantar LINK+ × Geo-Holdout × Google Meridian MMM',
-        notes: '【教授最愛問的計量備詢頁】若教授問：「既然 ADPLAN 跟 System1 都有盲點，那 Google 內部到底怎麼衡量超級盃真實財務報酬？」直接翻到這頁講三層實證歸因！',
-        render: () => `
-          <div class="banner blue" style="margin-top:0; margin-bottom:18px; text-align:left; font-size:15px; padding:12px 18px;">
-            <strong>方法論分野：</strong>ADPLAN 屬於低成本「質化策略檢核表」（防範笑話掩蓋品牌的吸血鬼創意），惟缺乏獲客成本（CAC）與價格彈性參數。
-          </div>
-          <div class="grid-3">
-            <div class="card top-blue">
-              <span class="pill soft-blue" style="align-self:flex-start; margin-bottom:10px;">第一層 · 播映前常模前測</span>
-              <h3 style="color:var(--blue); font-size:22px;">System1／Kantar LINK+</h3>
-              <p style="margin-top:8px;">對標逾 12 萬支歷史廣告常模，以超額聲量（ESOV）乘數預測 12–24 個月市佔成長。</p>
-            </div>
-            <div class="card top-green">
-              <span class="pill soft-green" style="align-self:flex-start; margin-bottom:10px;">第二層 · 投放期因果實驗</span>
-              <h3 style="color:var(--green); font-size:22px;">地理保留增量測試</h3>
-              <p style="margin-top:8px;">設定對照組市場（Geo-Holdout）隔離自然需求，驗證廣告真實創造之增量轉換。</p>
-            </div>
-            <div class="card top-red">
-              <span class="pill soft-red" style="align-self:flex-start; margin-bottom:10px;">第三層 · 投組財務報酬</span>
-              <h3 style="color:var(--red); font-size:22px;">行銷組合模型（MMM）</h3>
-              <p style="margin-top:8px;">運用 Google Meridian 等多變量時間序列迴歸，控制季節與定價以計算邊際 ROAS。</p>
-            </div>
-          </div>
-        `,
-      },
-      {
         num: 16,
-        section: '附錄｜延伸參考與教授備詢（11–19）',
+        section: '延伸參考資料｜課後深度閱讀版（12–19）',
         part: 'appendix',
         status: 'appx',
-        statusText: '附錄三 · 競品對照',
-        eyebrow: '附錄三 · 2026 超級盃競品策略對照',
-        eyebrowClass: 'green',
-        title: '同獲 Kellogg A 級之相反路徑：生態系防禦對比商業模式純潔度',
-        sub: '比較領導者 Google Gemini 與挑戰者 Anthropic Claude 在同一賽場上的截然不同策略任務',
-        source: '2026 超級盃 Kellogg ADPLAN 評比 & 2026 坎城創意節',
-        notes: '【附錄二 · 競品對比】展示領導者（展示 AI 能做什麼）與挑戰者（承諾 AI 絕不在對話插廣告）都能拿下 A 級，關鍵在於是否精準對準商業任務。',
+        statusText: 'Part II-1 · 終局解剖',
+        eyebrow: '延伸 Part II · Google 產品技術與商模演進深度複盤（1 / 2）',
+        eyebrowClass: 'blue',
+        title: '為何《Loretta》贏了所有廣告大獎，Google Assistant 卻在 2026 年走向停用？',
+        sub: '追蹤 2020 爆紅零變現 → 2024 砍除 17 項低頻功能 → 2026/09 正式停用傳統 Assistant 的體驗與財務雙斷層',
+        source: 'Google 官方產品生命週期公告（2024/01 功能精簡、2026/09 傳統 Assistant 停用轉移 Gemini）',
+        notes: '【延伸 Part II 第一篇 · Loretta 完整解剖】完整閱讀版詳述意圖槽位 NLP 限制與純語音零現金流結構。',
         render: () => `
-          <div class="grid-2">
-            <div class="card top-green">
-              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-                <h3 style="margin:0; color:var(--green); font-size:21px;">Google Gemini —《New Home》</h3>
-                <span class="pill green">Kellogg A 級（總冠軍）</span>
-              </div>
-              <ul style="gap:11px; margin-top:6px;">
-                <li><strong>市場定位：</strong>既有生態系領導者（7.5 億月活用戶防禦）</li>
-                <li><strong>價值主張：</strong>展示 AI「能做什麼」（相簿跨模態空間規劃）</li>
-                <li><strong>ADPLAN 優勢：</strong>極致介面連結度（Linkage）與品牌延續性</li>
-              </ul>
-            </div>
-            <div class="card top-red">
-              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-                <h3 style="margin:0; color:var(--red); font-size:21px;">Anthropic Claude —《Six Pack Quickly?》</h3>
-                <span class="pill red">Kellogg A 級 · 坎城大獎</span>
-              </div>
-              <ul style="gap:11px; margin-top:6px;">
-                <li><strong>市場定位：</strong>挑戰者品牌（切入無廣告誘因對齊區隔）</li>
-                <li><strong>價值主張：</strong>承諾 AI「不做什麼」（絕不於對話插播贊助廣告）</li>
-                <li><strong>策略意涵：</strong>直指廣告營收導向科技巨頭介入私密對話之結構矛盾</li>
-              </ul>
-            </div>
+          <div class="banner red" style="margin-top:0; margin-bottom:12px; text-align:left; font-size:13.8px; padding:10px 16px;">
+            <strong>產品線真實終局：</strong>2020《Loretta》奪評比冠軍與破千萬觀看但<strong>直接現金流 $0</strong> → 2024 年初移除語音記憶管理等 <strong>17 項低使用率功能</strong> → 2026 年 9 月<strong>全面停用傳統 Assistant</strong> 並轉移至 Gemini。
           </div>
-          <div class="banner blue" style="font-size:15px; text-align:left; padding:13px 20px;">
-            <strong>策略洞察：</strong>ADPLAN 不預設單一創意風格，而是檢視廣告執行是否精準對應品牌當前之核心商業任務（生態系日常化 vs. 差異化切入）。
+          <div class="grid-2">
+            <div class="card top-blue" style="padding:16px 20px;">
+              <div class="pill soft-blue" style="align-self:flex-start; margin-bottom:6px;">維度一 · 行銷 5.0 新顧客體驗（New CX）斷層</div>
+              <h3 style="color:var(--blue); font-size:18.5px;">意圖槽位語法僵化，高摩擦摧毀日常留存</h3>
+              <ul style="gap:9px; font-size:13.8px; line-height:1.48;">
+                <li><strong>嚴格句型與槽位填充限制：</strong>傳統助理依賴寫死規則樹，用戶須精準背誦 <em>"Hey Google, remember that..."</em> 才能寫入記憶，違反「機器適應人」原則。</li>
+                <li><strong>脆弱檢索引發負向迴圈：</strong>隔週改用自然口語詢問時，只要字詞與當初登錄關鍵字稍有出入便檢索失敗。</li>
+                <li><strong>退化至零價值指令：</strong>數次挫折後用戶放棄記憶功能，退回設鬧鐘、問天氣等單步工具，無法建立長期黏著。</li>
+              </ul>
+            </div>
+            <div class="card top-red" style="padding:16px 20px;">
+              <div class="pill soft-red" style="align-self:flex-start; margin-bottom:6px;">維度二 · 財務結構與商業模式斷層</div>
+              <h3 style="color:var(--red); font-size:18.5px;">高昂算力研發支出，卻缺乏任何變現載體</h3>
+              <ul style="gap:9px; font-size:13.8px; line-height:1.48;">
+                <li><strong>純免費且無硬體溢價保護：</strong>內建免費功能無 <code>AI Pro（$200/年）</code> 訂閱分級，智慧音箱亦長期貼近成本補貼促銷。</li>
+                <li><strong>搜尋廣告與語音電商雙失靈：</strong>純語音每次僅能唸單一答案，強插口播業配會激怒用戶；語音直接購物亦因缺乏視覺比價宣告失敗。</li>
+                <li><strong>資本報酬倒掛迫使重構：</strong>高推論成本配零邊際營收，迫使 Google 淘汰傳統助理、轉向多模態訂閱生態。</li>
+              </ul>
+            </div>
           </div>
         `,
       },
       {
         num: 17,
-        section: '附錄｜延伸參考與教授備詢（11–19）',
+        section: '延伸參考資料｜課後深度閱讀版（12–19）',
         part: 'appendix',
         status: 'appx',
-        statusText: '附錄四 · 2025實證',
-        eyebrow: '附錄四 · 修正 Loretta 零變現缺失之實證（2025 超級盃）',
-        eyebrowClass: 'blue',
-        title: 'Dream Job 與 50 States 雙軌漏斗：直接綁定硬體與企業 SaaS 訂閱',
-        sub: 'Google 在 2025 年如何先以 Pixel 9 硬體與 Workspace 企業席次補齊商業變現閉環',
-        source: '資料來源：WPP Media 官方成效案例與 FOX 超級盃媒體費率估算（全國 60 秒版位約 $1,600 萬美元）',
-        notes: '【附錄三 · 2025 過渡實證】佐證 Google 如何從 2020 Loretta 的零變現教訓中，先在 2025 用硬體＋B2B SaaS 完成變現驗證，再到 2026 擴展至大眾生態系。',
+        statusText: 'Part II-2 · 記憶與隱私',
+        eyebrow: '延伸 Part II · Google 產品技術與隱私治理演進（2 / 2）',
+        eyebrowClass: 'green',
+        title: '從「背指令存記憶」走向「跨應用語意共創」：無摩擦體驗與隱私新權衡',
+        sub: '解析《New Home》背後的多模態技術躍遷，以及 2026/11 Memory Summary 引發之「自動化個人剖析」治理邊界',
+        source: '技術與治理依據：Google Gemini Extensions / Memory 架構更新（2025–2026）與歐美 AI 隱私治理討論',
+        notes: '【延伸 Part II 第二篇 · 記憶架構與隱私揭露】探討無摩擦體驗達成後伴隨而來的自動化個人剖析（Automated Profiling）與透明揭露治理。',
         render: () => `
-          <div class="grid-3">
-            <div class="card top-blue" style="justify-content:space-between;">
-              <div>
-                <div style="font-size:50px; font-weight:900; color:var(--blue); line-height:1.08;">20 倍</div>
-                <h3 style="margin-top:10px; font-size:19px;">Workspace 試用轉換率提升</h3>
-              </div>
-              <p style="color:var(--muted); font-size:15px; margin-top:10px;">搭配 50 州在地中小企業廣告，帶動付費企業席次（$144–$264／年）實質增長。</p>
+          <div class="grid-2">
+            <div class="card top-gray" style="background:#FAF9F6; padding:16px 20px;">
+              <span class="pill outline" style="align-self:flex-start; margin-bottom:6px;">2020 舊架構 · 已於 2026/09 停用</span>
+              <h3 style="font-size:19px; color:#555;">傳統 Google Assistant（主動指令驅動）</h3>
+              <ul style="gap:9px; margin-top:4px; font-size:13.8px; line-height:1.5;">
+                <li><strong>高度認知負擔：</strong>使用者必須中斷對話、刻意用固定語法「教機器記住一件事」，互動門檻極高。</li>
+                <li><strong>孤島式文字資料庫：</strong>語音紀錄、Google Photos 相簿、Gmail 與雲端硬碟彼此隔離，無法跨模態拼湊家庭脈絡。</li>
+                <li><strong>零情境推論能力：</strong>無法像《New Home》般讀取舊家照片、理解孩子情感依戀並自動生成新家空間佈置提案。</li>
+              </ul>
             </div>
-            <div class="card top-green" style="justify-content:space-between;">
-              <div>
-                <div style="font-size:50px; font-weight:900; color:var(--green); line-height:1.08;">10 倍</div>
-                <h3 style="margin-top:10px; font-size:19px;">目標企業客群互動率成長</h3>
-              </div>
-              <p style="color:var(--muted); font-size:15px; margin-top:10px;">WPP 結案報告驗證累積 9,130 萬次在地曝光與逾 24.9 萬名獨立活動造訪者。</p>
-            </div>
-            <div class="card top-red" style="justify-content:space-between;">
-              <div>
-                <div style="font-size:50px; font-weight:900; color:var(--red); line-height:1.08;">4.5 萬支</div>
-                <h3 style="margin-top:10px; font-size:19px;">Pixel 9 損益兩平增量門檻</h3>
-              </div>
-              <p style="color:var(--muted); font-size:15px; margin-top:10px;">全國版《Dream Job》錨定高單價硬體（$800–$1,100），確立清晰單位經濟效益。</p>
+            <div class="card top-green" style="padding:16px 20px;">
+              <span class="pill soft-green" style="align-self:flex-start; margin-bottom:6px;">2026 新架構 · 落地行銷 5.0 New CX</span>
+              <h3 style="font-size:19px; color:var(--green);">新一代 Gemini 記憶系統（被動語意推論）</h3>
+              <ul style="gap:9px; margin-top:4px; font-size:13.8px; line-height:1.5;">
+                <li><strong>背景被動萃取（Implicit Memory）：</strong>於日常多輪對話自動提取家庭成員與風格偏好，徹底消除背指令摩擦。</li>
+                <li><strong>跨應用多模態融合：</strong>獲授權後無縫串聯 Photos、Gmail 與 Drive，將靜態回憶轉化為具象的未來空間規劃。</li>
+                <li><strong>視覺化記憶摘要（2026/11 上線）：</strong>提供結構化記憶清單面板，支援使用者以自然語言檢視、編修或一鍵清除。</li>
+              </ul>
             </div>
           </div>
-          <div class="banner yellow" style="font-size:14.5px; text-align:left; padding:12px 18px;">
-            <strong>變現對照啟示：</strong>2025 年先證明「高單價硬體 ＋ B2B SaaS 訂閱」的可行性，2026《New Home》再進一步把變現漏斗擴展至大眾生態系留存。
+          <div class="banner yellow" style="font-size:13.4px; text-align:left; padding:10px 18px;">
+            <strong>零摩擦背後的治理新邊界（Automated Profiling）：</strong>2026 年 11 月 <code>Memory Summary</code> 上線後引發隱私社群對「自動化個人剖析」之關注——品牌推進 5.0 極致個人化時，必須同步落實<strong>事前明確授權（Opt-in）、記憶來源透明揭露與一鍵遺忘權</strong>。
           </div>
         `,
       },
       {
         num: 18,
-        section: '附錄｜延伸參考與教授備詢（11–19）',
+        section: '延伸參考資料｜課後深度閱讀版（12–19）',
         part: 'appendix',
         status: 'appx',
-        statusText: '附錄五 · 記憶架構',
-        eyebrow: '附錄五 · 產品技術演進與行銷 5.0 落地',
+        statusText: 'Part III-1 · 計量歸因',
+        eyebrow: '延伸 Part III · 行銷計量方法論與原典理論（1 / 2）',
         eyebrowClass: 'green',
-        title: '從 Assistant 主動指令記憶走向 Gemini 被動語意萃取',
-        sub: '技術底層如何消除使用摩擦、讓 2020 年做不到的記憶願景在 2026 年成為日常體驗',
-        source: '技術演進對照（2020 Google Assistant → 2026 Gemini Memory & Summary）',
-        notes: '【附錄四 · 技術與隱私治理】左灰舊架構演進至右綠新架構，並點出零摩擦體驗帶來的新權衡：自動化個人剖析（Automated Profiling）與隱私揭露治理。',
+        title: '為何 ADPLAN 與 System1 仍不夠？大型企業衡量真實 ROAS 的三層歸因架構',
+        sub: '回應主簡報第 7–8 頁評分盲點——實務界如何結合「常模前測 × 地理因果實驗 × 貝氏行銷組合模型（MMM）」配置資本',
+        source: '方法論：System1 / Kantar LINK+ × Matched Geo-Holdout Experiments × Google Meridian Bayesian MMM',
+        notes: '【延伸 Part III 第一篇 · 企業三層計量歸因】完整說明科技巨頭如何彌補單一廣告評分盲點並計算真實邊際 ROAS。',
         render: () => `
-          <div class="grid-2">
-            <div class="card top-gray" style="background:#FAF9F6;">
-              <span class="pill outline" style="align-self:flex-start; margin-bottom:10px;">2020 架構 · 已於 2026/09 正式停用</span>
-              <h3 style="font-size:21px; color:#555;">傳統 Google Assistant（指令驅動）</h3>
-              <ul style="gap:12px; margin-top:6px;">
-                <li><strong>主動語法負擔：</strong>強迫使用者背誦特定句型（「Remember that...」）。</li>
-                <li><strong>槽位比對限制：</strong>關鍵字稍有出入即無法調閱過往紀錄。</li>
-                <li><strong>孤島式資料庫：</strong>難以跨應用程式進行模糊情境推論。</li>
-              </ul>
-            </div>
-            <div class="card top-green">
-              <span class="pill soft-green" style="align-self:flex-start; margin-bottom:10px;">2026 架構 · 實現行銷 5.0 New CX</span>
-              <h3 style="font-size:21px; color:var(--green);">新一代 Gemini 記憶系統（語意推論）</h3>
-              <ul style="gap:12px; margin-top:6px;">
-                <li><strong>被動背景萃取（Memory）：</strong>於日常對話自動提取偏好與人際脈絡。</li>
-                <li><strong>視覺化摘要（2026/11 上線）：</strong>提供分類記憶清單支援自然語言編修。</li>
-                <li><strong>跨應用語意檢索：</strong>串聯 Photos、Gmail 與 Drive 理解模糊查詢。</li>
-              </ul>
-            </div>
+          <div class="banner blue" style="margin-top:0; margin-bottom:13px; text-align:left; font-size:13.8px; padding:10px 16px;">
+            <strong>方法論邊界釐清：</strong><code>ADPLAN</code> 為質化策略檢核表、<code>System1</code> 量化第一秒情緒張力，但兩者皆<strong>未納入媒體成本、推論算力毛利率、價格彈性與自然成長基線</strong>。投入 $30M–$40M 預算須依賴三層計量閉環：
           </div>
-          <div class="banner yellow" style="font-size:14.5px; text-align:left; padding:12px 18px;">
-            <strong>新興權衡議題：</strong>2026 年 11 月 Memory Summary 上線後引發「自動化個人剖析（Automated Profiling）」討論，顯示零摩擦體驗仍須兼顧隱私治理。
+          <div class="grid-3">
+            <div class="card top-blue" style="padding:16px 18px;">
+              <span class="pill soft-blue" style="align-self:flex-start; margin-bottom:8px; font-size:12px;">第一層 · 播映前常模與尾部風險</span>
+              <h3 style="color:var(--blue); font-size:18px;">System1／LINK+ ＋ 核心群體反感篩檢</h3>
+              <p style="margin-top:6px; font-size:13.5px; line-height:1.5;">對標逾 12 萬支廣告常模預測超額聲量（ESOV）市佔乘數；汲取《Sydney》4.4★ 撤播教訓後，須額外拆解<strong>核心利害關係人（如創作者、家長）之負向極端值分布</strong>。</p>
+            </div>
+            <div class="card top-green" style="padding:16px 18px;">
+              <span class="pill soft-green" style="align-self:flex-start; margin-bottom:8px; font-size:12px;">第二層 · 投放期因果增量驗證</span>
+              <h3 style="color:var(--green); font-size:18px;">地理保留實驗（Matched Geo-Holdout）</h3>
+              <p style="margin-top:6px; font-size:13.5px; line-height:1.5;">於後續數位與 CTV 追投劃分實驗組與保留對照組地理市場（或合成控制法），嚴格剝離自然訂閱成長，量測廣告真正帶來的<strong>淨增量付費轉換（Incremental Lift）</strong>。</p>
+            </div>
+            <div class="card top-red" style="padding:16px 18px;">
+              <span class="pill soft-red" style="align-self:flex-start; margin-bottom:8px; font-size:12px;">第三層 · 跨通路財務投組最佳化</span>
+              <h3 style="color:var(--red); font-size:18px;">貝氏行銷組合模型（Meridian MMM）</h3>
+              <p style="margin-top:6px; font-size:13.5px; line-height:1.5;">以多變量貝氏時間序列迴歸控制季節性、競品攻勢與定價調整，將<strong>扣除算力成本後的增量毛利與留存 LTV</strong> 對比總支出，算出真實<strong>邊際 ROAS</strong>。</p>
+            </div>
           </div>
         `,
       },
       {
         num: 19,
-        section: '附錄｜延伸參考與教授備詢（11–19）',
+        section: '延伸參考資料｜課後深度閱讀版（12–19）',
         part: 'appendix',
         status: 'appx',
-        statusText: '附錄六 · 原典對照',
-        eyebrow: '附錄六 · Kotler《Marketing 3.0》與《Marketing 5.0》原典界定',
+        statusText: 'Part III-2 · 原典理論',
+        eyebrow: '延伸 Part III · 行銷計量方法論與原典理論（2 / 2）',
         eyebrowClass: 'ink',
-        title: '個人消費情感（2.0）、人類精神價值（3.0）與科技賦能（5.0）之嚴謹分野',
-        sub: '對照 Kotler 原典定義，釐清為何 2.0 情感娛樂不等同 3.0 人本精神，以及 5.0 的定位邊界',
-        source: '文獻依據：Kotler et al. (2010)《Marketing 3.0》第 1 章及 Kotler et al. (2021)《Marketing 5.0》第 1、7、11 章',
-        notes: '【附錄五 · 原典理論備詢】將 2.0、3.0、5.0 對應至超級盃代表案例（Universal / NFL / Google New Home），收束整份報告的學術嚴謹度。',
+        title: 'Kotler《Marketing 3.0／5.0》原典界定與「波蘭尼悖論」人機分工準則',
+        sub: '嚴謹區辨個人消費愉悅（2.0）、人類精神價值（3.0）與仿生科技擴增（5.0），收束本研究之學術理論邊界',
+        source: '文獻依據：Kotler et al. (2010)《Marketing 3.0》Ch.1；Kotler et al. (2021)《Marketing 5.0》Ch.1, 7, 11；Polanyi (1966)',
+        notes: '【延伸 Part III 第二篇 · 原典理論與波蘭尼悖論】完整整合 Kotler 2.0/3.0/5.0 原典對照與波蘭尼悖論（Polanyi’s Paradox）人機分工鐵律。',
         render: () => `
-          <div style="flex:1; display:flex; flex-direction:column; justify-content:center;">
-            <table class="cmp-table compact">
+          <div style="flex:1; display:flex; flex-direction:column; justify-content:space-between; gap:8px;">
+            <table class="cmp-table compact" style="font-size:12.8px;">
               <thead>
                 <tr>
-                  <th style="width:16%;">比較維度</th>
-                  <th class="col-yellow" style="width:28%;">行銷 2.0（顧客導向）</th>
-                  <th class="col-red" style="width:28%;">行銷 3.0（人本價值導向）</th>
-                  <th class="col-blue" style="width:28%;">行銷 5.0（科技造福人類）</th>
+                  <th style="width:15%;">理論比較維度</th>
+                  <th class="col-yellow" style="width:28%;">行銷 2.0（顧客心智與個人情感）</th>
+                  <th class="col-red" style="width:28%;">行銷 3.0（人本精神與價值導向）</th>
+                  <th class="col-blue" style="width:29%;">行銷 5.0（仿生科技造福人類）</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
                   <td class="dim-cell">對應人性層次</td>
-                  <td>理智與個人情感（Mind &amp; Heart）</td>
-                  <td>人類精神與靈魂（Human Spirit）</td>
-                  <td>人機協作共生（Human + Next Tech）</td>
+                  <td><strong>理智與個人情緒（Mind &amp; Heart）</strong>：視顧客為具獨立偏好與感官愉悅需求之個體。</td>
+                  <td><strong>人類精神與靈魂（Human Spirit）</strong>：視顧客為追求生命意義、真誠關係與共好的主體。</td>
+                  <td><strong>人機協作共生（Humanity + Next Tech）</strong>：以 AI 多模態科技擴增而非取代人類精神。</td>
                 </tr>
                 <tr>
                   <td class="dim-cell">價值主張核心</td>
-                  <td>功能效益 ＋ 個人消費愉悅體驗</td>
-                  <td>功能 ＋ 情感 ＋ 社會共好與生命意義</td>
-                  <td>以仿生科技擴增 3.0 價值並消除體驗摩擦</td>
+                  <td>功能差異化 ＋ 個人消費體驗愉悅（好喝、好玩、度假開心，未涉深層倫理使命）。</td>
+                  <td>功能 ＋ 情感 ＋ 普世人文關懷（記憶尊嚴、親情歸屬、真誠崇拜等不可外包核心）。</td>
+                  <td>3.0 人本核心 × 零摩擦科技交付（New CX），消除技術指令門檻實現情境與擴增行銷。</td>
                 </tr>
                 <tr>
                   <td class="dim-cell">核心操作機制</td>
-                  <td>STP 市場區隔定位與一對一顧客關係</td>
-                  <td>企業使命、文化共鳴與多對多社群協作</td>
-                  <td>資料驅動／敏捷組織 ＋ 預測／情境／擴增行銷</td>
+                  <td>STP 市場區隔定位、品牌形象塑造與一對一顧客關係管理（CRM）。</td>
+                  <td>企業使命對齊（Purpose Alignment）、文化價值共鳴與社群信任治理。</td>
+                  <td>資料驅動敏捷組織 ＋ 生成式多模態共創介面 ＋ 訂閱／生態系長期留存價值閉環。</td>
                 </tr>
                 <tr class="verdict-row">
-                  <td class="dim-cell">超級盃代表案例</td>
-                  <td>Universal《Lil’ Bro》（樂園家庭歡樂）</td>
-                  <td>NFL《You Are Special》（青年自我價值）</td>
-                  <td style="background:var(--blue-soft); color:var(--blue);">Google《New Home》（個人相簿空間共創）</td>
+                  <td class="dim-cell">2026 超級盃案例</td>
+                  <td>Universal《Lil’ Bro》（5.3★ 樂園家庭歡樂）</td>
+                  <td>NFL《You Are Special》（5.9★ 青年生命價值）</td>
+                  <td style="background:var(--blue-soft); color:var(--blue);">Google《New Home》&amp; Claude《Workout》</td>
                 </tr>
               </tbody>
             </table>
+            <div class="banner dark" style="font-size:13px; text-align:left; padding:9px 16px; margin-top:0;">
+              <strong>波蘭尼悖論（Polanyi’s Paradox, <em>"We know more than we can tell"</em>）：</strong>悲傷撫慰、真誠崇拜與察覺業配背叛屬於無法被規則化的內隱知識——機器應負責跨模態檢索與模擬（5.0），情感主導與真誠表達永遠留給人類（3.0）。
+            </div>
           </div>
         `,
       },
@@ -2367,8 +2365,8 @@
         <div class="sidebar-filter">
           <button class="filter-chip ${sidebarFilter === 'all' ? 'active' : ''}" data-f="all">全部 (19)</button>
           <button class="filter-chip ${sidebarFilter === 'jenny' ? 'active' : ''}" data-f="jenny">怡君 (6)</button>
-          <button class="filter-chip ${sidebarFilter === 'andy' ? 'active' : ''}" data-f="andy">彥鼎 (4)</button>
-          <button class="filter-chip ${sidebarFilter === 'appendix' ? 'active' : ''}" data-f="appendix">附錄 (9)</button>
+          <button class="filter-chip ${sidebarFilter === 'andy' ? 'active' : ''}" data-f="andy">彥鼎 (5)</button>
+          <button class="filter-chip ${sidebarFilter === 'appendix' ? 'active' : ''}" data-f="appendix">延伸 (8)</button>
         </div>
       `;
 
