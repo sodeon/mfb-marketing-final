@@ -504,9 +504,10 @@ export default {
       l2.textContent = line2;
       ig.appendChild(l1);
       ig.appendChild(l2);
+      return ig;
     };
 
-    buildTopInsight({
+    const insight1 = buildTopInsight({
       x: 492,
       w: 392,
       bg: THEME.blueSoft,
@@ -517,7 +518,7 @@ export default {
       line1: '悲傷遭折價（87% 強烈情緒）',
       line2: '系統偏好正向歡樂，解讀須放心中',
     });
-    buildTopInsight({
+    const insight2 = buildTopInsight({
       x: 924,
       w: 408,
       bg: THEME.redSoft,
@@ -528,7 +529,7 @@ export default {
       line1: '大眾均值掩蓋少數強烈反彈',
       line2: '5–10% 創作者與媒體抵制致下架',
     });
-    buildTopInsight({
+    const insight3 = buildTopInsight({
       x: 1372,
       w: 396,
       bg: THEME.greenSoft,
@@ -540,13 +541,15 @@ export default {
       line2: '表面普通，對比同類 2.1★ 顯著領先',
     });
 
-    // === 三根直立分數柱（由底線向上生長動畫）===
+    // === 三根直立分數柱（純矩形 attr y/height 平滑生長，文字與標籤獨立柔和浮現，絕不壓縮變形）===
     // 1. 2020 Loretta (2.2★) + 上方被壓制虛線框
     const y22 = starToY(2.2); // ~716
+    const h22 = baseY - y22;
     const barLorettaGroup = createSvgEl('g', { id: 'slide08-bar-loretta' });
     system1RowGroup.appendChild(barLorettaGroup);
 
-    barLorettaGroup.appendChild(
+    const bar1GhostMeta = createSvgEl('g');
+    bar1GhostMeta.appendChild(
       createSvgEl('rect', {
         x: 616,
         y: 616,
@@ -579,24 +582,25 @@ export default {
       'text-anchor': 'middle',
     });
     ghostT2.textContent = '遭悲傷扣分壓制';
-    barLorettaGroup.appendChild(ghostT1);
-    barLorettaGroup.appendChild(ghostT2);
+    bar1GhostMeta.appendChild(ghostT1);
+    bar1GhostMeta.appendChild(ghostT2);
+    barLorettaGroup.appendChild(bar1GhostMeta);
 
-    barLorettaGroup.appendChild(
-      createSvgEl('rect', {
-        x: 616,
-        y: y22,
-        width: 156,
-        height: baseY - y22,
-        rx: 12,
-        fill: THEME.blue,
-        stroke: THEME.ink,
-        'stroke-width': THEME.strokeWidth,
-      }),
-    );
+    const bar1Rect = createSvgEl('rect', {
+      x: 616,
+      y: baseY,
+      width: 156,
+      height: 0,
+      rx: 12,
+      fill: THEME.blue,
+      stroke: THEME.ink,
+      'stroke-width': THEME.strokeWidth,
+    });
+    barLorettaGroup.appendChild(bar1Rect);
+
     const b1Val = createSvgEl('text', {
       x: 694,
-      y: y22 + (baseY - y22) / 2 + 8,
+      y: y22 + h22 / 2 + 8,
       fill: THEME.white,
       'font-family': THEME.fontFamily,
       'font-size': 26,
@@ -608,36 +612,36 @@ export default {
 
     // 2. 2024 Dear Sydney (4.4★ 警示斜紋紅柱)
     const y44 = starToY(4.4); // ~628
+    const h44 = baseY - y44;
     const barSydneyGroup = createSvgEl('g', { id: 'slide08-bar-sydney' });
     system1RowGroup.appendChild(barSydneyGroup);
 
-    barSydneyGroup.appendChild(
-      createSvgEl('rect', {
-        x: 1050,
-        y: y44,
-        width: 156,
-        height: baseY - y44,
-        rx: 14,
-        fill: THEME.red,
-        stroke: THEME.ink,
-        'stroke-width': THEME.strokeWidth,
-      }),
-    );
-    barSydneyGroup.appendChild(
-      createSvgEl('rect', {
-        x: 1050,
-        y: y44,
-        width: 156,
-        height: baseY - y44,
-        rx: 14,
-        fill: 'url(#slide08-warn-hatch)',
-        stroke: THEME.ink,
-        'stroke-width': THEME.strokeWidth,
-      }),
-    );
+    const bar2Rect = createSvgEl('rect', {
+      x: 1050,
+      y: baseY,
+      width: 156,
+      height: 0,
+      rx: 14,
+      fill: THEME.red,
+      stroke: THEME.ink,
+      'stroke-width': THEME.strokeWidth,
+    });
+    const bar2HatchRect = createSvgEl('rect', {
+      x: 1050,
+      y: baseY,
+      width: 156,
+      height: 0,
+      rx: 14,
+      fill: 'url(#slide08-warn-hatch)',
+      stroke: THEME.ink,
+      'stroke-width': THEME.strokeWidth,
+    });
+    barSydneyGroup.appendChild(bar2Rect);
+    barSydneyGroup.appendChild(bar2HatchRect);
+
     const b2Val = createSvgEl('text', {
       x: 1128,
-      y: y44 + (baseY - y44) / 2 + 8,
+      y: y44 + h44 / 2 + 8,
       fill: THEME.white,
       'font-family': THEME.fontFamily,
       'font-size': 27,
@@ -649,12 +653,14 @@ export default {
 
     // 3. 2026 New Home (3.3★) + 僅限 2026 右欄的 2.1★ AI 同類均值虛線與 +1.2★ 括號
     const y33 = starToY(3.3); // ~672
+    const h33 = baseY - y33;
     const y21 = starToY(2.1); // ~720
     const barNewHomeGroup = createSvgEl('g', { id: 'slide08-bar-newhome' });
     system1RowGroup.appendChild(barNewHomeGroup);
 
+    const bar3BenchMeta = createSvgEl('g');
     // 2026 專屬 2.1★ AI 同類均值水平虛線 (x: 1368..1768)
-    barNewHomeGroup.appendChild(
+    bar3BenchMeta.appendChild(
       createSvgEl('line', {
         x1: 1368,
         y1: y21,
@@ -666,21 +672,22 @@ export default {
       }),
     );
 
-    barNewHomeGroup.appendChild(
-      createSvgEl('rect', {
-        x: 1420,
-        y: y33,
-        width: 152,
-        height: baseY - y33,
-        rx: 14,
-        fill: THEME.green,
-        stroke: THEME.ink,
-        'stroke-width': THEME.strokeWidth,
-      }),
-    );
+    const bar3Rect = createSvgEl('rect', {
+      x: 1420,
+      y: baseY,
+      width: 152,
+      height: 0,
+      rx: 14,
+      fill: THEME.green,
+      stroke: THEME.ink,
+      'stroke-width': THEME.strokeWidth,
+    });
+    barNewHomeGroup.appendChild(bar3BenchMeta);
+    barNewHomeGroup.appendChild(bar3Rect);
+
     const b3Val = createSvgEl('text', {
       x: 1496,
-      y: y33 + (baseY - y33) / 2 + 8,
+      y: y33 + h33 / 2 + 8,
       fill: THEME.white,
       'font-family': THEME.fontFamily,
       'font-size': 27,
@@ -690,8 +697,10 @@ export default {
     b3Val.textContent = '3.3★';
     barNewHomeGroup.appendChild(b3Val);
 
-    // +1.2★ 勝同類差距括號 + 2.1★ AI 同類均值標籤
-    barNewHomeGroup.appendChild(
+    // +1.2★ 勝同類差距括號 + 2.1★ AI 同類均值標籤（必須先掛載至 DOM 再呼叫 createPillTag 確保 getBBox 精準測寬）
+    const bar3RightAnnotations = createSvgEl('g');
+    barNewHomeGroup.appendChild(bar3RightAnnotations);
+    bar3RightAnnotations.appendChild(
       createSvgEl('path', {
         d: `M 1580 ${y33} L 1594 ${y33} L 1594 ${y21} L 1580 ${y21}`,
         fill: 'none',
@@ -701,7 +710,7 @@ export default {
         'stroke-linejoin': 'round',
       }),
     );
-    const deltaPill = createPillTag(barNewHomeGroup, {
+    const deltaPill = createPillTag(bar3RightAnnotations, {
       id: 'slide08-delta-pill',
       x: 1684,
       y: (y33 + y21) / 2 - 4,
@@ -716,7 +725,7 @@ export default {
       `translate(${1604 + deltaPill.width / 2}, ${(y33 + y21) / 2 - 4})`,
     );
 
-    const avgPill = createPillTag(barNewHomeGroup, {
+    const avgPill = createPillTag(bar3RightAnnotations, {
       id: 'slide08-ai-avg-pill',
       x: 1684,
       y: y21 + 26,
@@ -769,14 +778,16 @@ export default {
     brandDots.setAttribute('data-morph-id', 'brand-dots');
     brandDots.setAttribute('data-morph-type', 'group');
 
-    // === GSAP 單一時間軸：Step 1 Kellogg 置中登場 → 按一下 Step 2 上移並放入 System1 與推論 ===
+    // === GSAP 單一時間軸：Step 1 Kellogg 置中登場 → 按一下 Step 2 從容平滑上移並依序展開 System1 ===
     gsap.set(kelloggRowGroup, { autoAlpha: 0, y: 234 });
-    gsap.set(system1RowGroup, { autoAlpha: 0, y: 34 });
-    gsap.set([barLorettaGroup, barSydneyGroup, barNewHomeGroup], {
-      scaleY: 0,
-      svgOrigin: `960 ${baseY}`,
+    gsap.set(system1RowGroup, { autoAlpha: 0, y: 20 });
+    gsap.set([insight1, insight2, insight3], { autoAlpha: 0, y: 10 });
+    gsap.set([bar1Rect, bar2Rect, bar2HatchRect, bar3Rect], { autoAlpha: 0 });
+    gsap.set([b1Val, bar1GhostMeta, b2Val, b3Val, bar3BenchMeta, bar3RightAnnotations], {
+      autoAlpha: 0,
+      y: 6,
     });
-    gsap.set(deductionGroup, { autoAlpha: 0, y: 18 });
+    gsap.set(deductionGroup, { autoAlpha: 0, y: 12 });
 
     const tl = gsap.timeline({ paused: true });
     tl.addLabel('step-0', 0);
@@ -785,30 +796,64 @@ export default {
     tl.to(kelloggRowGroup, {
       autoAlpha: 1,
       y: 210,
-      duration: 0.5,
+      duration: 0.55,
       ease: 'power3.out',
     }).addLabel('step-1');
 
-    // Step 2（按一下）：Kellogg 上移至頂部，System1 面板滑入、三根分數柱依序長高、緊接帶出底部推論黑框
+    // Step 2（按一下，總長約 2.05s 從容舒展，無急促彈跳或文字壓縮）：
+    // 1) Kellogg 列從容上移至頂部
     tl.to(kelloggRowGroup, {
       y: 0,
-      duration: 0.52,
-      ease: 'power3.inOut',
+      duration: 0.88,
+      ease: 'power2.inOut',
     })
+      // 2) System1 外框與座標底線柔和浮現
       .to(
         system1RowGroup,
-        { autoAlpha: 1, y: 0, duration: 0.44, ease: 'power2.out' },
-        '-=0.3',
+        { autoAlpha: 1, y: 0, duration: 0.68, ease: 'power2.out' },
+        '-=0.56',
+      )
+      // 3) 2020 Loretta 柱體平滑長高 ＋ 摘要卡與 87% 虛線框淡入
+      .set(bar1Rect, { autoAlpha: 1 }, '-=0.26')
+      .to(
+        bar1Rect,
+        { attr: { y: y22, height: h22 }, duration: 0.68, ease: 'power3.out' },
+        '<',
       )
       .to(
-        [barLorettaGroup, barSydneyGroup, barNewHomeGroup],
-        { scaleY: 1, duration: 0.44, stagger: 0.1, ease: 'back.out(1.2)' },
-        '-=0.22',
+        [insight1, b1Val, bar1GhostMeta],
+        { autoAlpha: 1, y: 0, duration: 0.52, ease: 'power2.out' },
+        '<0.14',
       )
+      // 4) 2024 Dear Sydney 紅柱平滑長高 ＋ 摘要卡淡入
+      .set([bar2Rect, bar2HatchRect], { autoAlpha: 1 }, '-=0.46')
+      .to(
+        [bar2Rect, bar2HatchRect],
+        { attr: { y: y44, height: h44 }, duration: 0.72, ease: 'power3.out' },
+        '<',
+      )
+      .to(
+        [insight2, b2Val],
+        { autoAlpha: 1, y: 0, duration: 0.52, ease: 'power2.out' },
+        '<0.16',
+      )
+      // 5) 2026 New Home 綠柱平滑長高 ＋ 同類 2.1★ 基準與 +1.2★ 括號淡入
+      .set(bar3Rect, { autoAlpha: 1 }, '-=0.48')
+      .to(
+        bar3Rect,
+        { attr: { y: y33, height: h33 }, duration: 0.7, ease: 'power3.out' },
+        '<',
+      )
+      .to(
+        [insight3, bar3BenchMeta, b3Val, bar3RightAnnotations],
+        { autoAlpha: 1, y: 0, duration: 0.54, ease: 'power2.out' },
+        '<0.16',
+      )
+      // 6) 最後收束底部 Google 內部綠燈盲點推論黑框
       .to(
         deductionGroup,
-        { autoAlpha: 1, y: 0, duration: 0.34, ease: 'power2.out' },
-        '-=0.14',
+        { autoAlpha: 1, y: 0, duration: 0.52, ease: 'power2.out' },
+        '-=0.22',
       )
       .addLabel('step-2');
 

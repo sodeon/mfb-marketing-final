@@ -947,9 +947,19 @@ function showSlide(slideIdx, stepIdx = 0, { instant = false, autoPlay = false } 
     });
   } else {
     const isEnteringVideo = Boolean(target.videoStepLabel && targetLabel === target.videoStepLabel);
+    const targetTime = target.timeline.labels[targetLabel];
+    const curTime = target.timeline.time();
+    const naturalDur = typeof targetTime === 'number' ? Math.abs(targetTime - curTime) : 0.6;
+    const goingForward = typeof targetTime === 'number' ? targetTime >= curTime : true;
+    const stepDur = isEnteringVideo
+      ? 0.65
+      : goingForward
+        ? Math.max(0.65, naturalDur)
+        : Math.min(1.0, Math.max(0.6, naturalDur * 0.55));
+    const stepEase = !isEnteringVideo && naturalDur > 0.78 ? 'none' : 'power2.inOut';
     target.timeline.tweenTo(targetLabel, {
-      duration: isEnteringVideo ? 0.65 : 0.6,
-      ease: 'power2.inOut',
+      duration: stepDur,
+      ease: stepEase,
       onComplete: () => target.onStepEnter(targetLabel, { instant: false }),
     });
   }
