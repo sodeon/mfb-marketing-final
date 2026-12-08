@@ -25,8 +25,8 @@ const RANGERS = [
       uarmR: -44,
       farmR: 92,
     },
-    soloEntry: { fx: -80, fy: 40, rot: -26 },
-    teamEntry: { fx: -140, fy: -60, rot: -26 },
+    soloEntry: { fx: -260, fy: -40, rot: -26 },
+    teamEntry: { fx: -280, fy: -140, rot: -26 },
   },
   {
     id: 'jenny',
@@ -50,8 +50,8 @@ const RANGERS = [
       uarmR: -42,
       farmR: 84,
     },
-    soloEntry: { fx: 380, fy: -220, rot: -16 },
-    teamEntry: { fx: 420, fy: -240, rot: -16 },
+    soloEntry: { fx: 380, fy: -380, rot: -16 },
+    teamEntry: { fx: 420, fy: -400, rot: -16 },
   },
   {
     id: 'kt',
@@ -74,8 +74,8 @@ const RANGERS = [
       uarmR: -28,
       farmR: -122,
     },
-    soloEntry: { fx: 1540, fy: -220, rot: 16 },
-    teamEntry: { fx: 1500, fy: -240, rot: 16 },
+    soloEntry: { fx: 1540, fy: -380, rot: 16 },
+    teamEntry: { fx: 1500, fy: -400, rot: 16 },
   },
   {
     id: 'julien',
@@ -98,8 +98,8 @@ const RANGERS = [
       uarmR: -136,
       farmR: -16,
     },
-    soloEntry: { fx: 2000, fy: 40, rot: 26 },
-    teamEntry: { fx: 2060, fy: -60, rot: 26 },
+    soloEntry: { fx: 2180, fy: -40, rot: 26 },
+    teamEntry: { fx: 2200, fy: -140, rot: 26 },
   },
   {
     id: 'prof',
@@ -123,8 +123,8 @@ const RANGERS = [
       uarmR: -158,
       farmR: -6,
     },
-    soloEntry: { fx: 960, fy: -260, rot: 0 },
-    teamEntry: { fx: 960, fy: -280, rot: 0 },
+    soloEntry: { fx: 960, fy: -420, rot: 0 },
+    teamEntry: { fx: 960, fy: -440, rot: 0 },
   },
 ];
 
@@ -213,6 +213,11 @@ function bakePyroSprite(size, seed, colorMapper) {
 }
 
 const FINALE_DURATION = 13.8;
+const BLEED_X = 640;
+const BLEED_Y = 460;
+const BLEED_W = 1920 + BLEED_X * 2; // 3200（涵蓋 21:9 超寬螢幕）
+const BLEED_H = 1080 + BLEED_Y * 2; // 2000（涵蓋 16:10、3:2、4:3 乃至 1:1 螢幕）
+const CANVAS_SCALE = 0.75;
 
 export default {
   id: 'slide-11',
@@ -225,13 +230,14 @@ export default {
   },
 
   mount(container) {
-    // 1. 背景特效 Canvas（透明底板，完美融入全域無限點狀白板）
+    // 1. 外擴出血背景特效 Canvas（涵蓋非 16:9 視窗上下左右邊界，完美融入全域點狀白板無切線）
     const bgCanvas = document.createElement('canvas');
     bgCanvas.className = 'sentai-canvas sentai-bg-canvas';
-    bgCanvas.width = 1920;
-    bgCanvas.height = 1080;
+    bgCanvas.width = Math.round(BLEED_W * CANVAS_SCALE);
+    bgCanvas.height = Math.round(BLEED_H * CANVAS_SCALE);
     container.appendChild(bgCanvas);
     const bgCtx = bgCanvas.getContext('2d');
+    const viewportRoot = document.getElementById('viewport');
 
     // 2. 主向量舞台 SVG（保留 .slide-svg 供 Tab 全頁預覽自動複製縮圖）
     const svg = document.createElementNS(SVG_NS, 'svg');
@@ -452,10 +458,10 @@ export default {
         });
       }
 
-      for (let i = 0; i < 65; i += 1) {
+      for (let i = 0; i < 75; i += 1) {
         embers.push({
-          x: 240 + ((i * 97) % 1440),
-          y: 300 + ((i * 61) % 620),
+          x: 120 + ((i * 97) % 1680),
+          y: -180 + ((i * 67) % 1460),
           vy: -55 - (i % 5) * 22,
           r: 2 + (i % 3) * 1.4,
           ph: i * 0.9,
@@ -493,20 +499,21 @@ export default {
       const expand = Math.min(1, age / 0.36);
       const easeOut = 1 - Math.pow(1 - expand, 3);
 
-      const glowR = 1040 * easeOut;
+      const glowR = 1360 * easeOut;
       const bgGlow = bg.createRadialGradient(960, 686, 40, 960, 626, Math.max(80, glowR));
       bgGlow.addColorStop(0, 'rgba(254, 240, 138, 0.95)');
-      bgGlow.addColorStop(0.34, 'rgba(251, 146, 60, 0.52)');
-      bgGlow.addColorStop(0.68, 'rgba(220, 38, 38, 0.18)');
+      bgGlow.addColorStop(0.28, 'rgba(251, 146, 60, 0.52)');
+      bgGlow.addColorStop(0.58, 'rgba(220, 38, 38, 0.18)');
+      bgGlow.addColorStop(0.84, 'rgba(249, 115, 22, 0.05)');
       bgGlow.addColorStop(1, 'rgba(248, 247, 244, 0)');
       bg.fillStyle = bgGlow;
-      bg.fillRect(0, 0, 1920, 1080);
+      bg.fillRect(-BLEED_X, -BLEED_Y, BLEED_W, BLEED_H);
 
       bg.save();
-      for (let i = 0; i < 38; i += 1) {
-        const a = -Math.PI * 0.98 + (i / 37) * Math.PI * 0.96;
+      for (let i = 0; i < 42; i += 1) {
+        const a = -Math.PI * 1.12 + (i / 41) * Math.PI * 1.24;
         const rIn = 220 * easeOut;
-        const rOut = (680 + ((i * 151) % 480)) * easeOut;
+        const rOut = (840 + ((i * 151) % 640)) * easeOut;
         const halfA = i % 3 === 0 ? 0.012 : 0.006;
         bg.fillStyle = i % 2 === 0 ? 'rgba(249, 115, 22, 0.22)' : 'rgba(24, 24, 27, 0.12)';
         bg.beginPath();
@@ -571,7 +578,7 @@ export default {
           const prevT = Math.max(0, st - 0.055);
           const px = sp.ox + sp.vx * prevT;
           const py = sp.oy + sp.vy * prevT + 0.5 * 690 * prevT * prevT;
-          if (sy > 1090 || sx < -40 || sx > 1960) return;
+          if (sy > 1560 || sx < -660 || sx > 2580) return;
 
           const sg = bg.createLinearGradient(px, py, sx, sy);
           sg.addColorStop(0, 'rgba(249, 115, 22, 0)');
@@ -593,7 +600,7 @@ export default {
         });
 
         embers.forEach((em) => {
-          const ey = (((em.y + em.vy * t) % 780) + 780) % 780 + 120;
+          const ey = (((em.y + em.vy * t) % 1460) + 1460) % 1460 - 220;
           const ex = em.x + Math.sin(t * 2.8 + em.ph) * 26;
           bg.fillStyle = em.c;
           bg.globalAlpha = 0.55 + 0.35 * Math.sin(t * 6 + em.ph);
@@ -614,7 +621,8 @@ export default {
       if (vfx.blastAge >= 0) vfx.blastAge += dt;
 
       updateScarves(vfx.t);
-      bgCtx.clearRect(0, 0, 1920, 1080);
+      bgCtx.setTransform(CANVAS_SCALE, 0, 0, CANVAS_SCALE, BLEED_X * CANVAS_SCALE, BLEED_Y * CANVAS_SCALE);
+      bgCtx.clearRect(-BLEED_X, -BLEED_Y, BLEED_W, BLEED_H);
 
       if (vfx.mode === 'solo') {
         bgCtx.save();
@@ -625,7 +633,7 @@ export default {
           bgCtx.lineWidth = i % 3 === 0 ? 3.5 : 1.6;
           bgCtx.beginPath();
           bgCtx.moveTo(960 + Math.cos(a) * 250, 540 + Math.sin(a) * 250);
-          bgCtx.lineTo(960 + Math.cos(a) * 1300, 540 + Math.sin(a) * 1300);
+          bgCtx.lineTo(960 + Math.cos(a) * 1880, 540 + Math.sin(a) * 1880);
           bgCtx.stroke();
         }
         bgCtx.restore();
@@ -999,13 +1007,13 @@ export default {
       }
     });
 
-    // 9.87s - 10.70s：五分割斜切特寫高潮
+    // 9.87s - 10.70s：五分割斜切特寫高潮（上下出血至 ±2160，完整覆蓋 3:2 / 4:3 螢幕）
     tl.set(aerialFxLayer, { autoAlpha: 0 }, 9.87).set(fiveSplitScreen, { autoAlpha: 1 }, 9.87);
     [0, 1, 2, 3, 4].forEach((i) => {
       const slice = q(`#split-slice-${i}`);
       tl.fromTo(
         slice,
-        { y: i % 2 === 0 ? -1080 : 1080, opacity: 0 },
+        { y: i % 2 === 0 ? -2160 : 2160, opacity: 0 },
         { y: 0, opacity: 1, duration: 0.22, ease: 'power4.out', immediateRender: false },
         9.87 + i * 0.07,
       );
@@ -1017,8 +1025,9 @@ export default {
         vfx.mode = 'finale';
         vfx.blastAge = 0.01;
         if (isLiveTweening()) {
-          container.classList.add('sakuga-impact');
-          setTimeout(() => container.classList.remove('sakuga-impact'), 52);
+          const flashTarget = viewportRoot || container;
+          flashTarget.classList.add('sakuga-impact');
+          setTimeout(() => flashTarget.classList.remove('sakuga-impact'), 52);
           playFinalPyrotechnicBoom();
           shock(28);
         }
@@ -1059,6 +1068,7 @@ export default {
       vfx.mode = 'finale';
       vfx.blastAge = blastSnapAge;
       container.classList.remove('sakuga-impact');
+      viewportRoot?.classList.remove('sakuga-impact');
       gsap.set(
         [introOverlay, soloCutinChrome, aerialFxLayer, soloOverlay, fiveSplitScreen, impactFlash],
         { autoAlpha: 0 },
@@ -1146,6 +1156,7 @@ export default {
       onSlideLeave() {
         stopRenderLoop();
         container.classList.remove('sakuga-impact');
+        viewportRoot?.classList.remove('sakuga-impact');
         gsap.killTweensOf(quoteBubble);
         gsap.set(quoteBubble, { autoAlpha: 0 });
       },

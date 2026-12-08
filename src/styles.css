@@ -478,6 +478,7 @@ body.is-fullscreen .deck-fs-btn {
 }
 
 /* === Slide 11：特攝戰隊白板壓軸登場專屬樣式 === */
+.viewport.sakuga-impact,
 .slide-container.sakuga-impact {
   filter: contrast(250%) saturate(0%) invert(100%);
 }
@@ -490,9 +491,18 @@ body.is-fullscreen .deck-fs-btn {
   pointer-events: none;
 }
 
+/* 外擴出血畫布（涵蓋 3:2、16:10、4:3、1:1 與 21:9 超寬螢幕，消除上下左右切邊線） */
+.sentai-bg-canvas {
+  left: -640px;
+  top: -460px;
+  width: 3200px;
+  height: 2000px;
+}
+
 .sentai-svg {
   position: relative;
   z-index: 2;
+  overflow: visible;
 }
 
 .sentai-svg .hero-actor {
