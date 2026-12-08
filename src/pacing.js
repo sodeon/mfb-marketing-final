@@ -9,6 +9,7 @@
  * - autoPlayDuration：自動連播動畫的總秒數（秒）。
  */
 export const SLIDE_PACING = {
+  // ==================== 上半場：武怡君（Slide 01 – 06） ====================
   'slide-01': {
     // 封面保留停在標題頁，按 1 下沿 2020 → 2024 → 2026 時間軸展開三張案例卡
     autoPlayFrom: null,
@@ -43,5 +44,31 @@ export const SLIDE_PACING = {
     autoPlayFrom: 'step-0',
     stops: ['step-2'],
     autoPlayDuration: 1.65,
+  },
+
+  // ==================== 下半場：郭彥鼎（Slide 07 – 10） ====================
+  'slide-07': {
+    // 接棒頁：自動依序彈出左卡 ADPLAN → 右卡 System1 → 底部互補黑條（頁內 0 額外點擊，40 秒一口氣講完）
+    autoPlayFrom: 'step-0',
+    stops: ['step-1'],
+    autoPlayDuration: 1.2,
+  },
+  'slide-08': {
+    // 進頁先在畫面中央浮現 Kellogg ADPLAN → 按 1 下上移並展開 System1 柱狀圖與底部 Google 綠燈盲點推論
+    autoPlayFrom: 'step-0',
+    stops: ['step-1', 'step-2'],
+    autoPlayDuration: 0.55,
+  },
+  'slide-09': {
+    // 進頁先置中浮現前四列（表頭＋支出＋策略合併格＋載體合併格）→ 按 1 下上移並展開後三列（損益兩平＋財務結果＋判定）
+    autoPlayFrom: 'step-0',
+    stops: ['step-1', 'step-2'],
+    autoPlayDuration: 0.55,
+  },
+  'slide-10': {
+    // 全場收尾頁：自動依序升起 01 × 02 × 03 三張總結卡與底部碳黑「未來自問」框（頁內 0 額外點擊）
+    autoPlayFrom: 'step-0',
+    stops: ['step-2'],
+    autoPlayDuration: 1.45,
   },
 };
