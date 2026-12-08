@@ -34,8 +34,8 @@ export default {
       y: 128,
       text: '財務視角評估 · 支出、損益兩平與變現對照',
       variant: 'green',
-      fontSize: 20,
-      height: 44,
+      fontSize: 21.5,
+      height: 46,
       paddingX: 38,
     });
     sectionPill.group.setAttribute('transform', `translate(${132 + sectionPill.width / 2}, 128)`);
@@ -55,15 +55,15 @@ export default {
     headerGroup.appendChild(title);
 
     // === 7 列財報表格幾何定義 (x: 132..1788, 寬 1656) ===
-    // 欄界：x0=132 (維度 w=284) | x1=416 (Loretta w=456) | x2=872 (Sydney w=456) | x3=1328 (New Home w=460) | x4=1788
+    // 欄界：x0=132 (維度 w=272) | x1=404 (Loretta w=460) | x2=864 (Sydney w=462) | x3=1326 (New Home w=462) | x4=1788
     const tX = 132;
     const tW = 1656;
-    const colX = [132, 416, 872, 1328, 1788];
-    // 7 列 Y 座標（前 4 列高 76+82+82+82 = 322；後 3 列高 118+92+92 = 302；總高 624 => y: 244..868）
-    const rowY = [244, 320, 402, 484, 566, 684, 776, 868];
+    const colX = [132, 404, 864, 1326, 1788];
+    // 7 列 Y 座標（前 4 列高 76+82+82+82 = 322；後 3 列高 126+94+94 = 314；總高 636 => y: 240..876）
+    const rowY = [240, 316, 398, 480, 562, 688, 782, 876];
     const top4H = rowY[4] - rowY[0]; // 322
-    const fullH = rowY[7] - rowY[0]; // 624
-    const headerH = rowY[1] - rowY[0]; // 82
+    const fullH = rowY[7] - rowY[0]; // 636
+    const headerH = rowY[1] - rowY[0]; // 76
 
     // 動態裁切框（Step 1 僅露出前 4 列高 322，Step 2 平滑展開至全高 624）
     const defs = createSvgEl('defs');
@@ -138,11 +138,11 @@ export default {
         }),
       );
       const t = createSvgEl('text', {
-        x: hc.x + 26,
+        x: hc.x + 22,
         y: (rowY[0] + rowY[1]) / 2,
         fill: hc.color,
         'font-family': THEME.fontFamily,
-        'font-size': 25,
+        'font-size': 26,
         'font-weight': 800,
         'dominant-baseline': 'central',
       });
@@ -188,7 +188,7 @@ export default {
       createSvgEl('line', { x1: colX[3], y1: rowY[0], x2: colX[3], y2: rowY[2], stroke: THEME.border, 'stroke-width': 2 }),
     );
 
-    const addCellText = (parent, { x, y, text, size = 23, weight = 700, fill = THEME.ink, anchor = 'start' }) => {
+    const addCellText = (parent, { x, y, text, size = 24.5, weight = 700, fill = THEME.ink, anchor = 'start' }) => {
       const el = createSvgEl('text', {
         x,
         y,
@@ -206,34 +206,34 @@ export default {
 
     // Row 1: 預估總行銷支出
     const r1Mid = (rowY[1] + rowY[2]) / 2;
-    addCellText(topRowsGroup, { x: colX[0] + 26, y: r1Mid, text: '預估總行銷支出', weight: 800 });
-    addCellText(topRowsGroup, { x: colX[1] + 26, y: r1Mid, text: '$15M – $18M', size: 26, weight: 800 });
-    addCellText(topRowsGroup, { x: colX[2] + 26, y: r1Mid, text: '$15M – $25M', size: 26, weight: 800 });
-    addCellText(topRowsGroup, { x: colX[3] + 26, y: r1Mid, text: '$30M – $40M', size: 26, weight: 800 });
+    addCellText(topRowsGroup, { x: colX[0] + 22, y: r1Mid, text: '預估總行銷支出', weight: 800 });
+    addCellText(topRowsGroup, { x: colX[1] + 22, y: r1Mid, text: '$15M – $18M', size: 27, weight: 800 });
+    addCellText(topRowsGroup, { x: colX[2] + 22, y: r1Mid, text: '$15M – $25M', size: 27, weight: 800 });
+    addCellText(topRowsGroup, { x: colX[3] + 22, y: r1Mid, text: '$30M – $40M', size: 27, weight: 800 });
 
     // Row 2: Google 策略目標（2024 & 2026 合併置中）
     const r2Mid = (rowY[2] + rowY[3]) / 2;
     const mergedCenterX = (colX[2] + colX[4]) / 2;
-    addCellText(topRowsGroup, { x: colX[0] + 26, y: r2Mid, text: 'Google 策略目標', weight: 800 });
-    addCellText(topRowsGroup, { x: colX[1] + 26, y: r2Mid, text: '推動語音助理普及與品牌形象', size: 22.5, weight: 600 });
+    addCellText(topRowsGroup, { x: colX[0] + 22, y: r2Mid, text: 'Google 策略目標', weight: 800 });
+    addCellText(topRowsGroup, { x: colX[1] + 22, y: r2Mid, text: '推動語音助理普及與品牌形象', size: 24.5, weight: 700 });
     addCellText(topRowsGroup, {
       x: mergedCenterX,
       y: r2Mid,
       text: '推廣 Gemini 生成 · 鞏固生態',
-      size: 25,
+      size: 26.5,
       weight: 800,
       anchor: 'middle',
     });
 
     // Row 3: 產品變現載體（2024 & 2026 合併置中，純黑字無藍底）
     const r3Mid = (rowY[3] + rowY[4]) / 2;
-    addCellText(topRowsGroup, { x: colX[0] + 26, y: r3Mid, text: '產品變現載體', weight: 800 });
-    addCellText(topRowsGroup, { x: colX[1] + 26, y: r3Mid, text: '無收費機制（純免費助理）', size: 22.5, weight: 600 });
+    addCellText(topRowsGroup, { x: colX[0] + 22, y: r3Mid, text: '產品變現載體', weight: 800 });
+    addCellText(topRowsGroup, { x: colX[1] + 22, y: r3Mid, text: '無收費機制（純免費助理）', size: 24.5, weight: 700 });
     addCellText(topRowsGroup, {
       x: mergedCenterX,
       y: r3Mid,
       text: '免費引流 ＋ Google AI 訂閱生態',
-      size: 25,
+      size: 26.5,
       weight: 800,
       anchor: 'middle',
     });
@@ -291,91 +291,91 @@ export default {
       );
     });
 
-    // Row 4: 損益兩平點（扣算力 60% 毛利）
-    addCellText(row4Group, { x: colX[0] + 26, y: rowY[4] + 42, text: '損益兩平點', weight: 800 });
+    // Row 4: 損益兩平點（扣算力 60% 毛利）— 放大次要說明字級與加深對比，確保大型投影幕清晰可讀
+    addCellText(row4Group, { x: colX[0] + 22, y: rowY[4] + 43, text: '損益兩平點', weight: 800 });
     addCellText(row4Group, {
-      x: colX[0] + 26,
-      y: rowY[4] + 78,
+      x: colX[0] + 22,
+      y: rowY[4] + 87,
       text: '扣算力 60% 毛利',
-      size: 17.5,
+      size: 22,
       weight: 700,
-      fill: THEME.gray,
+      fill: '#3F3D38',
     });
 
     addCellText(row4Group, {
-      x: colX[1] + 26,
-      y: rowY[4] + 42,
+      x: colX[1] + 22,
+      y: rowY[4] + 43,
       text: '無損益兩平點',
-      size: 24,
+      size: 25.5,
       weight: 800,
       fill: THEME.red,
     });
     addCellText(row4Group, {
-      x: colX[1] + 26,
-      y: rowY[4] + 80,
+      x: colX[1] + 22,
+      y: rowY[4] + 87,
       text: '單客收入 $0，無法回本',
-      size: 18.5,
-      weight: 600,
-      fill: THEME.gray,
+      size: 22.5,
+      weight: 700,
+      fill: '#3F3D38',
     });
 
     addCellText(row4Group, {
-      x: colX[2] + 26,
-      y: rowY[4] + 42,
+      x: colX[2] + 22,
+      y: rowY[4] + 43,
       text: '約 14 萬訂戶｜佔月活 0.16%',
-      size: 23.5,
+      size: 25.5,
       weight: 800,
       fill: THEME.red,
     });
     addCellText(row4Group, {
-      x: colX[2] + 26,
-      y: rowY[4] + 80,
+      x: colX[2] + 22,
+      y: rowY[4] + 87,
       text: '9,000 萬月活 · 年化 $240（毛利 $144）',
-      size: 18,
-      weight: 600,
-      fill: THEME.gray,
+      size: 22,
+      weight: 700,
+      fill: '#3F3D38',
     });
 
     addCellText(row4Group, {
-      x: colX[3] + 26,
-      y: rowY[4] + 42,
+      x: colX[3] + 22,
+      y: rowY[4] + 43,
       text: '約 29 萬訂戶｜佔月活 0.04%',
-      size: 23.5,
+      size: 25.5,
       weight: 800,
       fill: THEME.green,
     });
     addCellText(row4Group, {
-      x: colX[3] + 26,
-      y: rowY[4] + 80,
+      x: colX[3] + 22,
+      y: rowY[4] + 87,
       text: '7.5 億月活 · 年繳 $200（毛利 $120）',
-      size: 18,
-      weight: 600,
-      fill: THEME.gray,
+      size: 22,
+      weight: 700,
+      fill: '#3F3D38',
     });
 
     // Row 5: 實質財務結果
     const r5Mid = (rowY[5] + rowY[6]) / 2;
-    addCellText(row5Group, { x: colX[0] + 26, y: r5Mid, text: '實質財務結果', weight: 800 });
+    addCellText(row5Group, { x: colX[0] + 22, y: r5Mid, text: '實質財務結果', weight: 800 });
     addCellText(row5Group, {
-      x: colX[1] + 26,
+      x: colX[1] + 22,
       y: r5Mid,
       text: '$0 直接收入（難插廣告 → 2026 停用）',
-      size: 21.5,
-      weight: 700,
+      size: 24,
+      weight: 800,
       fill: THEME.red,
     });
     addCellText(row5Group, {
-      x: colX[2] + 26,
+      x: colX[2] + 22,
       y: r5Mid,
       text: '一週撤播傷品牌，未達兩平即斷流',
-      size: 21.5,
+      size: 24,
       weight: 700,
     });
     addCellText(row5Group, {
-      x: colX[3] + 26,
+      x: colX[3] + 22,
       y: r5Mid,
       text: '跨過極低門檻，挹注毛利與留存 LTV',
-      size: 21.5,
+      size: 24,
       weight: 700,
     });
 
@@ -383,28 +383,28 @@ export default {
     const row6TextGroup = createSvgEl('g');
     bottomRowsGroup.appendChild(row6TextGroup);
     const r6Mid = (rowY[6] + rowY[7]) / 2;
-    addCellText(row6TextGroup, { x: colX[0] + 26, y: r6Mid, text: '財務績效判定', weight: 800 });
+    addCellText(row6TextGroup, { x: colX[0] + 22, y: r6Mid, text: '財務績效判定', weight: 800 });
     addCellText(row6TextGroup, {
-      x: colX[1] + 26,
+      x: colX[1] + 22,
       y: r6Mid,
       text: '✕ 有聲量、無收入',
-      size: 25,
+      size: 26,
       weight: 800,
       fill: THEME.red,
     });
     addCellText(row6TextGroup, {
-      x: colX[2] + 26,
+      x: colX[2] + 22,
       y: r6Mid,
       text: '✕ 資本配置減損',
-      size: 25,
+      size: 26,
       weight: 800,
       fill: THEME.red,
     });
     addCellText(row6TextGroup, {
-      x: colX[3] + 26,
+      x: colX[3] + 22,
       y: r6Mid,
       text: '✓ 留存終身價值（LTV）變現',
-      size: 25,
+      size: 26,
       weight: 800,
       fill: THEME.green,
     });
@@ -443,11 +443,11 @@ export default {
     const footnoteTxt = createSvgEl('g', { id: 'slide09-footnote' });
     const footnoteTextEl = createSvgEl('text', {
       x: 1788,
-      y: 916,
-      fill: THEME.gray,
+      y: 926,
+      fill: '#3F3D38',
       'font-family': THEME.fontFamily,
-      'font-size': 18.5,
-      'font-weight': 600,
+      'font-size': 22.5,
+      'font-weight': 700,
       'text-anchor': 'end',
     });
     footnoteTextEl.textContent =

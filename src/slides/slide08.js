@@ -16,7 +16,7 @@ const ADPLAN_CASES = [
     bg: THEME.blueSoft,
     border: THEME.blue,
     color: THEME.blue,
-    noteColor: THEME.gray,
+    noteColor: '#3F3D38',
     dashed: false,
   },
   {
@@ -26,7 +26,7 @@ const ADPLAN_CASES = [
     note: '非超級盃（依標準推估亦會拿高分）',
     bg: '#F3F1EC',
     border: '#9E998E',
-    color: THEME.gray,
+    color: '#57544D',
     noteColor: THEME.red,
     dashed: true,
   },
@@ -38,7 +38,7 @@ const ADPLAN_CASES = [
     bg: THEME.greenSoft,
     border: THEME.green,
     color: THEME.green,
-    noteColor: THEME.gray,
+    noteColor: '#3F3D38',
     dashed: false,
   },
 ];
@@ -69,8 +69,8 @@ export default {
       y: 128,
       text: '外部實證評估 · 依時間序對照 ADPLAN 與 System1',
       variant: 'blue',
-      fontSize: 20,
-      height: 44,
+      fontSize: 21.5,
+      height: 46,
       paddingX: 38,
     });
     sectionPill.group.setAttribute('transform', `translate(${132 + sectionPill.width / 2}, 128)`);
@@ -154,33 +154,33 @@ export default {
     const step1Kicker = createPillTag(kelloggRowGroup, {
       id: 'slide08-step1-kicker',
       x: 240,
-      y: 282,
+      y: 280,
       text: 'STEP 1 · 理性策略',
       variant: 'blue',
-      fontSize: 19,
-      height: 38,
+      fontSize: 20.5,
+      height: 40,
       paddingX: 28,
     });
     step1Kicker.group.setAttribute(
       'transform',
-      `translate(${156 + step1Kicker.width / 2}, 282)`,
+      `translate(${154 + step1Kicker.width / 2}, 280)`,
     );
 
     const step1Name = createSvgEl('text', {
-      x: 156,
-      y: 332,
+      x: 154,
+      y: 330,
       fill: THEME.white,
       'font-family': THEME.fontFamily,
-      'font-size': 31,
+      'font-size': 31.5,
       'font-weight': 800,
     });
     step1Name.textContent = 'Kellogg ADPLAN';
     const step1Sub = createSvgEl('text', {
-      x: 156,
-      y: 363,
-      fill: '#D4D0C8',
+      x: 154,
+      y: 364,
+      fill: '#EAE7E0',
       'font-family': THEME.fontFamily,
-      'font-size': 18,
+      'font-size': 21,
       'font-weight': 700,
     });
     step1Sub.textContent = '商學院評級（A ～ D 級）';
@@ -212,32 +212,32 @@ export default {
       );
 
       const caseLbl = createSvgEl('text', {
-        x: cx + 22,
-        y: 294,
-        fill: c.dashed ? '#57544D' : c.color,
+        x: cx + 18,
+        y: 292,
+        fill: c.dashed ? '#4A4842' : c.color,
         'font-family': THEME.fontFamily,
-        'font-size': 20,
+        'font-size': 22.5,
         'font-weight': 800,
       });
       caseLbl.textContent = c.name;
 
       const gradeLbl = createSvgEl('text', {
-        x: cx + colW - 22,
-        y: 295,
+        x: cx + colW - 18,
+        y: 293,
         fill: c.color,
         'font-family': THEME.fontFamily,
-        'font-size': 25.5,
+        'font-size': 26,
         'font-weight': 800,
         'text-anchor': 'end',
       });
       gradeLbl.textContent = c.grade;
 
       const noteLbl = createSvgEl('text', {
-        x: cx + 22,
-        y: 348,
+        x: cx + 18,
+        y: 350,
         fill: c.noteColor,
         'font-family': THEME.fontFamily,
-        'font-size': 19.5,
+        'font-size': 22,
         'font-weight': 700,
       });
       noteLbl.textContent = c.note;
@@ -281,30 +281,30 @@ export default {
       y: 444,
       text: 'STEP 2 · 直覺情感',
       variant: 'green',
-      fontSize: 19,
-      height: 38,
+      fontSize: 20.5,
+      height: 40,
       paddingX: 28,
     });
     step2Kicker.group.setAttribute(
       'transform',
-      `translate(${156 + step2Kicker.width / 2}, 444)`,
+      `translate(${154 + step2Kicker.width / 2}, 444)`,
     );
 
     const step2Name = createSvgEl('text', {
-      x: 156,
+      x: 154,
       y: 496,
       fill: THEME.white,
       'font-family': THEME.fontFamily,
-      'font-size': 31,
+      'font-size': 31.5,
       'font-weight': 800,
     });
     step2Name.textContent = 'System1 星級';
     const step2Sub = createSvgEl('text', {
-      x: 156,
-      y: 528,
-      fill: '#D4D0C8',
+      x: 154,
+      y: 532,
+      fill: '#EAE7E0',
       'font-family': THEME.fontFamily,
-      'font-size': 18,
+      'font-size': 21,
       'font-weight': 700,
     });
     step2Sub.textContent = '情緒前測（滿分 5.9 星）';
@@ -314,20 +314,20 @@ export default {
     // 左下基準線圖例（僅適用於 2026）
     system1RowGroup.appendChild(
       createSvgEl('line', {
-        x1: 156,
-        y1: 734,
-        x2: 420,
-        y2: 734,
+        x1: 154,
+        y1: 718,
+        x2: 422,
+        y2: 718,
         stroke: '#3F3F46',
         'stroke-width': 2,
       }),
     );
     const legTitle = createSvgEl('text', {
-      x: 156,
-      y: 764,
-      fill: '#A1A1AA',
+      x: 154,
+      y: 754,
+      fill: '#D4D0C8',
       'font-family': THEME.fontFamily,
-      'font-size': 17,
+      'font-size': 20,
       'font-weight': 800,
     });
     legTitle.textContent = '同類對照基準（僅 2026）：';
@@ -335,22 +335,22 @@ export default {
 
     system1RowGroup.appendChild(
       createSvgEl('line', {
-        x1: 156,
-        y1: 796,
-        x2: 186,
-        y2: 796,
-        stroke: '#D4D0C8',
-        'stroke-width': 3,
+        x1: 154,
+        y1: 792,
+        x2: 182,
+        y2: 792,
+        stroke: '#E5E7EB',
+        'stroke-width': 3.5,
         'stroke-dasharray': '6 5',
       }),
     );
     const legVal = createSvgEl('text', {
-      x: 198,
-      y: 803,
-      fill: '#E5E7EB',
+      x: 192,
+      y: 800,
+      fill: '#FFFFFF',
       'font-family': THEME.fontFamily,
-      'font-size': 18,
-      'font-weight': 700,
+      'font-size': 20.5,
+      'font-weight': 800,
     });
     legVal.textContent = '2.1★ 2026 AI 同類均值';
     system1RowGroup.appendChild(legVal);
@@ -388,9 +388,9 @@ export default {
       createSvgEl('line', { x1: 1352, y1: 416, x2: 1352, y2: 816, stroke: '#E8E4DC', 'stroke-width': 2 }),
     );
 
-    // Y 軸星級刻度（0★ 在 y=804，5.9★ 在 y=568，總柱高 236px => 40px/星）
-    const baseY = 804;
-    const maxH = 236;
+    // Y 軸星級刻度（0★ 在 y=810，5.9★ 在 y=578，留足上方卡片呼吸空間且放大刻度字級）
+    const baseY = 810;
+    const maxH = 232;
     const starToY = (s) => Math.round((baseY - (s / 5.9) * maxH) * 10) / 10;
 
     [
@@ -401,20 +401,20 @@ export default {
       const ty = starToY(tk.s);
       system1RowGroup.appendChild(
         createSvgEl('line', {
-          x1: 536,
+          x1: 548,
           y1: ty,
           x2: tk.endX,
           y2: ty,
-          stroke: '#F2EFE9',
+          stroke: '#EFECE5',
           'stroke-width': 2,
         }),
       );
       const t = createSvgEl('text', {
-        x: 526,
-        y: ty + 6,
-        fill: '#8A867D',
+        x: 538,
+        y: ty + 7,
+        fill: '#4A4842',
         'font-family': THEME.fontFamily,
-        'font-size': 16.5,
+        'font-size': 21,
         'font-weight': 800,
         'text-anchor': 'end',
       });
@@ -425,7 +425,7 @@ export default {
     // 0★ 底部實線基準
     system1RowGroup.appendChild(
       createSvgEl('line', {
-        x1: 536,
+        x1: 548,
         y1: baseY,
         x2: 1764,
         y2: baseY,
@@ -435,27 +435,27 @@ export default {
       }),
     );
     const zeroStarLbl = createSvgEl('text', {
-      x: 526,
-      y: baseY + 6,
-      fill: '#8A867D',
+      x: 538,
+      y: baseY + 7,
+      fill: '#4A4842',
       'font-family': THEME.fontFamily,
-      'font-size': 16.5,
+      'font-size': 21,
       'font-weight': 800,
       'text-anchor': 'end',
     });
     zeroStarLbl.textContent = '0★';
     system1RowGroup.appendChild(zeroStarLbl);
 
-    // 三欄上方解讀小卡（y: 416..540，高 124）
+    // 三欄上方解讀小卡（y: 414..548，高 134，放大字級便於大型投影幕遠距閱讀）
     const buildTopInsight = ({ x, w, bg, stroke, starText, badgeText, badgeVariant, line1, line2 }) => {
       const ig = createSvgEl('g');
       system1RowGroup.appendChild(ig);
       ig.appendChild(
         createSvgEl('rect', {
           x,
-          y: 416,
+          y: 414,
           width: w,
-          height: 124,
+          height: 134,
           rx: 18,
           fill: bg,
           stroke,
@@ -463,11 +463,11 @@ export default {
         }),
       );
       const st = createSvgEl('text', {
-        x: x + 20,
-        y: 456,
+        x: x + 18,
+        y: 457,
         fill: stroke,
         'font-family': THEME.fontFamily,
-        'font-size': 30,
+        'font-size': 31,
         'font-weight': 800,
       });
       st.textContent = starText;
@@ -478,27 +478,27 @@ export default {
         y: 445,
         text: badgeText,
         variant: badgeVariant,
-        fontSize: 17,
-        height: 34,
+        fontSize: 20.5,
+        height: 38,
         paddingX: 24,
       });
       bp.group.setAttribute('transform', `translate(${x + 132 + bp.width / 2}, 445)`);
 
       const l1 = createSvgEl('text', {
-        x: x + 20,
-        y: 494,
+        x: x + 18,
+        y: 498,
         fill: THEME.ink,
         'font-family': THEME.fontFamily,
-        'font-size': 20.5,
+        'font-size': 22.5,
         'font-weight': 800,
       });
       l1.textContent = line1;
       const l2 = createSvgEl('text', {
-        x: x + 20,
-        y: 524,
-        fill: THEME.gray,
+        x: x + 18,
+        y: 532,
+        fill: '#3F3D38',
         'font-family': THEME.fontFamily,
-        'font-size': 17,
+        'font-size': 21,
         'font-weight': 700,
       });
       l2.textContent = line2;
@@ -508,8 +508,8 @@ export default {
     };
 
     const insight1 = buildTopInsight({
-      x: 492,
-      w: 392,
+      x: 482,
+      w: 410,
       bg: THEME.blueSoft,
       stroke: THEME.blue,
       starText: '2.2 星',
@@ -519,8 +519,8 @@ export default {
       line2: '系統偏好正向歡樂，解讀須放心中',
     });
     const insight2 = buildTopInsight({
-      x: 924,
-      w: 408,
+      x: 918,
+      w: 420,
       bg: THEME.redSoft,
       stroke: THEME.red,
       starText: '4.4 星',
@@ -530,8 +530,8 @@ export default {
       line2: '5–10% 創作者與媒體抵制致下架',
     });
     const insight3 = buildTopInsight({
-      x: 1372,
-      w: 396,
+      x: 1364,
+      w: 408,
       bg: THEME.greenSoft,
       stroke: THEME.green,
       starText: '3.3 星',
@@ -551,10 +551,10 @@ export default {
     const bar1GhostMeta = createSvgEl('g');
     bar1GhostMeta.appendChild(
       createSvgEl('rect', {
-        x: 616,
-        y: 616,
-        width: 156,
-        height: y22 - 616,
+        x: 584,
+        y: 604,
+        width: 228,
+        height: y22 - 604,
         rx: 14,
         fill: THEME.blueSoft,
         stroke: THEME.blue,
@@ -563,22 +563,22 @@ export default {
       }),
     );
     const ghostT1 = createSvgEl('text', {
-      x: 694,
-      y: 656,
+      x: 698,
+      y: 651,
       fill: THEME.blue,
       'font-family': THEME.fontFamily,
-      'font-size': 16.5,
+      'font-size': 21.5,
       'font-weight': 800,
       'text-anchor': 'middle',
     });
     ghostT1.textContent = '↑ 87% 強烈有感';
     const ghostT2 = createSvgEl('text', {
-      x: 694,
-      y: 682,
+      x: 698,
+      y: 689,
       fill: THEME.blue,
       'font-family': THEME.fontFamily,
-      'font-size': 15.5,
-      'font-weight': 700,
+      'font-size': 21,
+      'font-weight': 800,
       'text-anchor': 'middle',
     });
     ghostT2.textContent = '遭悲傷扣分壓制';
@@ -589,7 +589,7 @@ export default {
     const bar1Rect = createSvgEl('rect', {
       x: 616,
       y: baseY,
-      width: 156,
+      width: 164,
       height: 0,
       rx: 12,
       fill: THEME.blue,
@@ -599,11 +599,11 @@ export default {
     barLorettaGroup.appendChild(bar1Rect);
 
     const b1Val = createSvgEl('text', {
-      x: 694,
-      y: y22 + h22 / 2 + 8,
+      x: 698,
+      y: y22 + h22 / 2 + 9,
       fill: THEME.white,
       'font-family': THEME.fontFamily,
-      'font-size': 26,
+      'font-size': 27,
       'font-weight': 800,
       'text-anchor': 'middle',
     });
@@ -673,9 +673,9 @@ export default {
     );
 
     const bar3Rect = createSvgEl('rect', {
-      x: 1420,
+      x: 1380,
       y: baseY,
-      width: 152,
+      width: 148,
       height: 0,
       rx: 14,
       fill: THEME.green,
@@ -686,8 +686,8 @@ export default {
     barNewHomeGroup.appendChild(bar3Rect);
 
     const b3Val = createSvgEl('text', {
-      x: 1496,
-      y: y33 + h33 / 2 + 8,
+      x: 1454,
+      y: y33 + h33 / 2 + 9,
       fill: THEME.white,
       'font-family': THEME.fontFamily,
       'font-size': 27,
@@ -702,7 +702,7 @@ export default {
     barNewHomeGroup.appendChild(bar3RightAnnotations);
     bar3RightAnnotations.appendChild(
       createSvgEl('path', {
-        d: `M 1580 ${y33} L 1594 ${y33} L 1594 ${y21} L 1580 ${y21}`,
+        d: `M 1538 ${y33} L 1552 ${y33} L 1552 ${y21} L 1538 ${y21}`,
         fill: 'none',
         stroke: THEME.green,
         'stroke-width': 3,
@@ -712,27 +712,27 @@ export default {
     );
     const deltaPill = createPillTag(bar3RightAnnotations, {
       id: 'slide08-delta-pill',
-      x: 1684,
-      y: (y33 + y21) / 2 - 4,
+      x: 1662,
+      y: (y33 + y21) / 2 - 5,
       text: '+1.2★ 勝同類',
       variant: 'green',
-      fontSize: 17,
-      height: 34,
+      fontSize: 20.5,
+      height: 39,
       paddingX: 22,
     });
     deltaPill.group.setAttribute(
       'transform',
-      `translate(${1604 + deltaPill.width / 2}, ${(y33 + y21) / 2 - 4})`,
+      `translate(${1562 + deltaPill.width / 2}, ${(y33 + y21) / 2 - 5})`,
     );
 
     const avgPill = createPillTag(bar3RightAnnotations, {
       id: 'slide08-ai-avg-pill',
-      x: 1684,
-      y: y21 + 26,
+      x: 1662,
+      y: y21 + 30,
       text: '2.1★ AI 同類均值',
       variant: 'outline',
-      fontSize: 16,
-      height: 32,
+      fontSize: 20,
+      height: 38,
       paddingX: 20,
     });
     avgPill.rect.setAttribute('fill', '#EFECE6');
@@ -740,7 +740,7 @@ export default {
     avgPill.rect.setAttribute('stroke-width', '2');
     avgPill.group.setAttribute(
       'transform',
-      `translate(${1604 + avgPill.width / 2}, ${y21 + 26})`,
+      `translate(${1562 + avgPill.width / 2}, ${y21 + 30})`,
     );
 
     // =========================================================================
@@ -764,7 +764,7 @@ export default {
       y: 882,
       fill: THEME.white,
       'font-family': THEME.fontFamily,
-      'font-size': 23.5,
+      'font-size': 25,
       'font-weight': 800,
       'text-anchor': 'middle',
       'dominant-baseline': 'central',
