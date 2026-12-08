@@ -1,4 +1,5 @@
 import gsap from 'gsap';
+import { PERF_FLAGS } from '../perfConfig.js';
 import { SENTAI_STAGE_INNER_SVG } from './sentaiStageSvg.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -257,7 +258,197 @@ export default {
     interactiveLayer.appendChild(quoteBubble);
     container.appendChild(interactiveLayer);
 
+    // 獨立 GPU 合成負片衝擊幀遮罩（不觸發 .viewport CSS filter 整棵渲染樹重建）
+    const sakugaOverlay = document.createElement('div');
+    sakugaOverlay.className = 'sentai-sakuga-overlay';
+    sakugaOverlay.setAttribute('aria-hidden', 'true');
+    container.appendChild(sakugaOverlay);
+
     const q = (sel) => svg.querySelector(sel);
+
+    // =========================================================================
+    // 非破壞性 SVG 濾鏡與網紋預烘焙（原始 sentaiStageSvg.js 100% 保留，可由 PERF_FLAGS 單項還原）
+    // =========================================================================
+    const scheduleIdle = (fn, delay = 24) => {
+      if (typeof window !== 'undefined' && 'requestIdleCallback' in window) {
+        window.requestIdleCallback(fn, { timeout: 1200 });
+      } else {
+        setTimeout(fn, delay);
+      }
+    };
+
+    if (PERF_FLAGS.disableSquadLiveDropFilter) {
+      const squadLayer = q('#squad-layer');
+      if (squadLayer && squadLayer.hasAttribute('filter')) {
+        squadLayer.dataset.origFilter = squadLayer.getAttribute('filter') || '';
+        squadLayer.removeAttribute('filter');
+      }
+      svg.querySelectorAll('.ground-shadow').forEach((sh) => {
+        sh.dataset.origFill = sh.getAttribute('fill') || '';
+        sh.setAttribute('fill', 'rgba(15,23,42,0.29)');
+      });
+    }
+
+    if (PERF_FLAGS.vectorizeArmorShadows) {
+      svg.querySelectorAll('[filter="url(#armorPlateDrop)"]').forEach((armorG) => {
+        armorG.dataset.origFilter = 'url(#armorPlateDrop)';
+        armorG.removeAttribute('filter');
+
+        const shadowG = document.createElementNS(SVG_NS, 'g');
+        shadowG.setAttribute('class', 'perf-baked-armor-shadow');
+        shadowG.setAttribute('transform', 'translate(0, 3.2)');
+        shadowG.setAttribute('pointer-events', 'none');
+
+        const styleShadowShape = (el) => {
+          el.removeAttribute('id');
+          el.removeAttribute('filter');
+          el.setAttribute('fill', 'rgba(15, 23, 42, 0.28)');
+          el.setAttribute('stroke', 'rgba(15, 23, 42, 0.14)');
+          el.setAttribute('stroke-width', '2.4');
+          el.setAttribute('stroke-linejoin', 'round');
+        };
+
+        const first = armorG.firstElementChild;
+        if (first && first.tagName.toLowerCase() === 'path') {
+          const clone = first.cloneNode(true);
+          styleShadowShape(clone);
+          shadowG.appendChild(clone);
+        } else {
+          Array.from(armorG.children).forEach((child) => {
+            const tag = child.tagName.toLowerCase();
+            if (tag === 'rect') {
+              const clone = child.cloneNode(true);
+              styleShadowShape(clone);
+              shadowG.appendChild(clone);
+            } else if (tag === 'g') {
+              const poly = child.querySelector('polygon');
+              if (poly) {
+                const subG = document.createElementNS(SVG_NS, 'g');
+                if (child.hasAttribute('transform')) {
+                  subG.setAttribute('transform', child.getAttribute('transform'));
+                }
+                const polyClone = poly.cloneNode(true);
+                styleShadowShape(polyClone);
+                subG.appendChild(polyClone);
+                shadowG.appendChild(subG);
+              }
+            }
+          });
+        }
+
+        if (shadowG.childNodes.length > 0) {
+          armorG.insertBefore(shadowG, armorG.firstChild);
+        }
+      });
+    }
+
+    if (PERF_FLAGS.rasterizeSpandexPattern) {
+      const meshPat = q('#spandexMesh');
+      if (meshPat) {
+        meshPat.dataset.origInner = meshPat.innerHTML;
+        const S = 4; // 4x Retina 超取樣點陣圖磚（7x7 -> 28x28px）
+        const tileCv = document.createElement('canvas');
+        tileCv.width = 7 * S;
+        tileCv.height = 7 * S;
+        const tCtx = tileCv.getContext('2d');
+        tCtx.scale(S, S);
+        tCtx.beginPath();
+        tCtx.moveTo(3.5, 0);
+        tCtx.lineTo(7, 1.75);
+        tCtx.lineTo(7, 5.25);
+        tCtx.lineTo(3.5, 7);
+        tCtx.lineTo(0, 5.25);
+        tCtx.lineTo(0, 1.75);
+        tCtx.closePath();
+        tCtx.strokeStyle = 'rgba(0, 0, 0, 0.58)';
+        tCtx.lineWidth = 0.65;
+        tCtx.stroke();
+
+        const imgNode = document.createElementNS(SVG_NS, 'image');
+        imgNode.setAttribute('href', tileCv.toDataURL('image/png'));
+        imgNode.setAttribute('x', '0');
+        imgNode.setAttribute('y', '0');
+        imgNode.setAttribute('width', '7');
+        imgNode.setAttribute('height', '7');
+        meshPat.innerHTML = '';
+        meshPat.appendChild(imgNode);
+      }
+    }
+
+    if (PERF_FLAGS.bakePhotoHeadShadows) {
+      scheduleIdle(() => {
+        const headImgs = Array.from(svg.querySelectorAll('image[filter="url(#photoHeadShadow)"]'));
+        const decodedCache = new Map();
+        const bakedUrlCache = new Map();
+        const PAD = 16;
+        const BAKE_SCALE = 2;
+
+        const loadDecoded = (href) => {
+          if (!decodedCache.has(href)) {
+            decodedCache.set(
+              href,
+              new Promise((resolve) => {
+                const im = new Image();
+                im.onload = () => resolve(im);
+                im.onerror = () => resolve(null);
+                im.src = href;
+              }),
+            );
+          }
+          return decodedCache.get(href);
+        };
+
+        headImgs.forEach((imgEl) => {
+          const href = imgEl.getAttribute('href');
+          if (!href) return;
+          const origX = Number(imgEl.getAttribute('x') || 0);
+          const origY = Number(imgEl.getAttribute('y') || 0);
+          const origW = Number(imgEl.getAttribute('width') || 144);
+          const origH = Number(imgEl.getAttribute('height') || 156);
+
+          loadDecoded(href).then((im) => {
+            if (!im || !im.naturalWidth || !im.naturalHeight) return;
+            const cacheKey = `${href.length}:${href.slice(-32)}:${origW}x${origH}`;
+            let bakedUrl = bakedUrlCache.get(cacheKey);
+            if (!bakedUrl) {
+              const outW = origW + PAD * 2;
+              const outH = origH + PAD * 2;
+              const cv = document.createElement('canvas');
+              cv.width = Math.round(outW * BAKE_SCALE);
+              cv.height = Math.round(outH * BAKE_SCALE);
+              const c = cv.getContext('2d');
+              const fit = Math.min(origW / im.naturalWidth, origH / im.naturalHeight);
+              const dw = im.naturalWidth * fit;
+              const dh = im.naturalHeight * fit;
+              const dx = PAD + (origW - dw) / 2;
+              const dy = PAD + (origH - dh) / 2;
+
+              c.scale(BAKE_SCALE, BAKE_SCALE);
+              // Canvas 2D shadowOffset/shadowBlur 為裝置像素座標，不受 scale() 影響
+              c.shadowColor = 'rgba(15, 23, 42, 0.33)';
+              c.shadowOffsetX = 0;
+              c.shadowOffsetY = 4 * BAKE_SCALE;
+              c.shadowBlur = 7 * BAKE_SCALE;
+              c.drawImage(im, dx, dy, dw, dh);
+              bakedUrl = cv.toDataURL('image/png');
+              bakedUrlCache.set(cacheKey, bakedUrl);
+            }
+
+            imgEl.dataset.origX = String(origX);
+            imgEl.dataset.origY = String(origY);
+            imgEl.dataset.origW = String(origW);
+            imgEl.dataset.origH = String(origH);
+            imgEl.dataset.origFilter = 'url(#photoHeadShadow)';
+            imgEl.setAttribute('x', String(origX - PAD));
+            imgEl.setAttribute('y', String(origY - PAD));
+            imgEl.setAttribute('width', String(origW + PAD * 2));
+            imgEl.setAttribute('height', String(origH + PAD * 2));
+            imgEl.setAttribute('href', bakedUrl);
+            imgEl.removeAttribute('filter');
+          });
+        });
+      }, 60);
+    }
 
     // =========================================================================
     // 爆炸音效合成器（前段靜音，僅於實況播放至最終大爆破時觸發一次）
@@ -354,38 +545,135 @@ export default {
       });
     }
 
+    const SPRITE_SZ = 168;
     let pyroReady = false;
+    const sootSprites = [null, null];
+    const fireSprites = [null, null, null];
+    const powderSprites = [null, null, null, null, null];
+    let sparkSprite = null;
+    let bgGlowSprite = null;
+    let mortarGlowSprite = null;
+    const emberSprites = {};
+
     const sootPuffs = [];
     const powderPuffs = [];
     const firePuffs = [];
+    const liveFirePuffs = [];
+    const additiveFirePuffs = [];
     const sparks = [];
     const embers = [];
 
-    function ensurePyroSprites() {
+    let bakedPlumeCanvas = null;
+    let plumeBaked = false;
+
+    function bakeSparkAndGlowHelpers() {
+      if (sparkSprite) return;
+
+      // 1. 預烘焙漸層發光火花貼圖（取代每幀 240 次 createLinearGradient + stroke + arc）
+      const scv = document.createElement('canvas');
+      scv.width = 72;
+      scv.height = 18;
+      const sctx = scv.getContext('2d');
+      const sg = sctx.createLinearGradient(2, 9, 62, 9);
+      sg.addColorStop(0, 'rgba(249, 115, 22, 0)');
+      sg.addColorStop(0.55, '#F59E0B');
+      sg.addColorStop(1, '#FFFFFF');
+      sctx.strokeStyle = sg;
+      sctx.lineCap = 'round';
+      sctx.lineWidth = 4.4;
+      sctx.beginPath();
+      sctx.moveTo(4, 9);
+      sctx.lineTo(62, 9);
+      sctx.stroke();
+      sctx.fillStyle = '#FFFBEB';
+      sctx.beginPath();
+      sctx.arc(62, 9, 3.6, 0, Math.PI * 2);
+      sctx.fill();
+      sparkSprite = scv;
+
+      // 2. 預烘焙兩種餘燼圓點貼圖
+      ['#FEF08A', '#FB923C'].forEach((col) => {
+        const ecv = document.createElement('canvas');
+        ecv.width = 16;
+        ecv.height = 16;
+        const ectx = ecv.getContext('2d');
+        ectx.fillStyle = col;
+        ectx.beginPath();
+        ectx.arc(8, 8, 6, 0, Math.PI * 2);
+        ectx.fill();
+        emberSprites[col] = ecv;
+      });
+
+      // 3. 預烘焙背景大範圍火光與砲口高光 RadialGradient 貼圖
+      const gcv = document.createElement('canvas');
+      gcv.width = 512;
+      gcv.height = 512;
+      const gctx = gcv.getContext('2d');
+      const bgGlow = gctx.createRadialGradient(256, 267, 8, 256, 256, 256);
+      bgGlow.addColorStop(0, 'rgba(254, 240, 138, 0.95)');
+      bgGlow.addColorStop(0.28, 'rgba(251, 146, 60, 0.52)');
+      bgGlow.addColorStop(0.58, 'rgba(220, 38, 38, 0.18)');
+      bgGlow.addColorStop(0.84, 'rgba(249, 115, 22, 0.05)');
+      bgGlow.addColorStop(1, 'rgba(248, 247, 244, 0)');
+      gctx.fillStyle = bgGlow;
+      gctx.fillRect(0, 0, 512, 512);
+      bgGlowSprite = gcv;
+
+      const mcv = document.createElement('canvas');
+      mcv.width = 256;
+      mcv.height = 256;
+      const mctx = mcv.getContext('2d');
+      const mg = mctx.createRadialGradient(128, 128, 3, 128, 128, 128);
+      mg.addColorStop(0, 'rgba(255, 255, 255, 0.98)');
+      mg.addColorStop(0.32, 'rgba(254, 240, 138, 0.85)');
+      mg.addColorStop(0.68, 'rgba(249, 115, 22, 0.35)');
+      mg.addColorStop(1, 'rgba(249, 115, 22, 0)');
+      mctx.fillStyle = mg;
+      mctx.beginPath();
+      mctx.arc(128, 128, 128, 0, Math.PI * 2);
+      mctx.fill();
+      mortarGlowSprite = mcv;
+    }
+
+    const spriteBakeTasks = [
+      () => {
+        if (!sootSprites[0]) {
+          sootSprites[0] = bakePyroSprite(SPRITE_SZ, 11, (_den, lit) => [24 + lit * 48, 20 + lit * 30, 22 + lit * 24, 238]);
+        }
+      },
+      () => {
+        if (!sootSprites[1]) {
+          sootSprites[1] = bakePyroSprite(SPRITE_SZ, 29, (_den, lit) => [24 + lit * 48, 20 + lit * 30, 22 + lit * 24, 238]);
+        }
+      },
+      ...[47, 83, 131].map((seed, idx) => () => {
+        if (!fireSprites[idx]) {
+          fireSprites[idx] = bakePyroSprite(SPRITE_SZ, seed, (den, lit) => {
+            const heat = Math.min(1, den * 0.65 + lit * 0.55);
+            if (heat > 0.78) return [255, 250, 220, 250];
+            if (heat > 0.56) return [254, 215, 65, 242];
+            if (heat > 0.34) return [249, 115, 22, 230];
+            return [205, 32, 28, 210];
+          });
+        }
+      }),
+      ...MORTAR_PALETTES.map((m, idx) => () => {
+        if (!powderSprites[idx]) {
+          powderSprites[idx] = bakePyroSprite(SPRITE_SZ, 211 + idx * 37, (_den, lit) => {
+            const t = Math.max(0, Math.min(1, lit * 1.1));
+            const c1 = t > 0.55 ? m.rgbMid : m.rgbDark;
+            const c2 = t > 0.55 ? m.rgbHi : m.rgbMid;
+            const k = t > 0.55 ? (t - 0.55) / 0.45 : t / 0.55;
+            return [c1[0] + (c2[0] - c1[0]) * k, c1[1] + (c2[1] - c1[1]) * k, c1[2] + (c2[2] - c1[2]) * k, 228];
+          });
+        }
+      }),
+      () => bakeSparkAndGlowHelpers(),
+    ];
+
+    function buildPyroDescriptors() {
       if (pyroReady) return;
       pyroReady = true;
-      const SPRITE_SZ = 168;
-      const sootSprites = [11, 29].map((seed) =>
-        bakePyroSprite(SPRITE_SZ, seed, (_den, lit) => [24 + lit * 48, 20 + lit * 30, 22 + lit * 24, 238]),
-      );
-      const fireSprites = [47, 83, 131].map((seed) =>
-        bakePyroSprite(SPRITE_SZ, seed, (den, lit) => {
-          const heat = Math.min(1, den * 0.65 + lit * 0.55);
-          if (heat > 0.78) return [255, 250, 220, 250];
-          if (heat > 0.56) return [254, 215, 65, 242];
-          if (heat > 0.34) return [249, 115, 22, 230];
-          return [205, 32, 28, 210];
-        }),
-      );
-      const powderSprites = MORTAR_PALETTES.map((m, idx) =>
-        bakePyroSprite(SPRITE_SZ, 211 + idx * 37, (_den, lit) => {
-          const t = Math.max(0, Math.min(1, lit * 1.1));
-          const c1 = t > 0.55 ? m.rgbMid : m.rgbDark;
-          const c2 = t > 0.55 ? m.rgbHi : m.rgbMid;
-          const k = t > 0.55 ? (t - 0.55) / 0.45 : t / 0.55;
-          return [c1[0] + (c2[0] - c1[0]) * k, c1[1] + (c2[1] - c1[1]) * k, c1[2] + (c2[2] - c1[2]) * k, 228];
-        }),
-      );
 
       MORTAR_PALETTES.forEach((m, mIdx) => {
         const count = m.boss ? 22 : 16;
@@ -429,7 +717,7 @@ export default {
         const ang = -Math.PI * 0.92 + u * Math.PI * 0.84;
         const dist = 35 + Math.pow(((i * 13) % 42) / 42, 0.72) * 530;
         const size = 190 + (1 - dist / 600) * 235 + (i % 4) * 28;
-        firePuffs.push({
+        const puff = {
           sprite: fireSprites[i % 3],
           ox: 960 + ((i % 5) - 2) * 65,
           oy: 830,
@@ -441,7 +729,10 @@ export default {
           vr: (i % 2 === 0 ? 1 : -1) * 0.32,
           additive: dist < 350,
           ph: i * 1.7,
-        });
+        };
+        firePuffs.push(puff);
+        if (puff.additive) additiveFirePuffs.push(puff);
+        if (i % 2 === 0 || dist < 240) liveFirePuffs.push(puff);
       }
 
       for (let i = 0; i < 240; i += 1) {
@@ -470,28 +761,91 @@ export default {
       }
     }
 
-    function stampPuffList(ctx, list, age, t, compositeMode = 'source-over', alphaMul = 1) {
+    function ensurePyroSprites() {
+      if (pyroReady) return;
+      for (let i = 0; i < spriteBakeTasks.length; i += 1) {
+        spriteBakeTasks[i]();
+      }
+      buildPyroDescriptors();
+    }
+
+    // 前頁閒置時分批預烘焙 FBM 煙霧貼圖（每片僅 ~8ms，進第 11 頁時 0ms 零阻塞！）
+    if (PERF_FLAGS.cacheExplosionAndSparkSprites) {
+      let idleTaskIdx = 0;
+      const runNextBakeSlice = () => {
+        if (pyroReady) return;
+        if (idleTaskIdx < spriteBakeTasks.length) {
+          spriteBakeTasks[idleTaskIdx]();
+          idleTaskIdx += 1;
+          scheduleIdle(runNextBakeSlice, 20);
+        } else {
+          buildPyroDescriptors();
+        }
+      };
+      setTimeout(() => scheduleIdle(runNextBakeSlice, 20), 360);
+    }
+
+    function stampPuffList(ctx, list, age, t, compositeMode = 'source-over', alphaMul = 1, baseScale = CANVAS_SCALE) {
       ctx.save();
       ctx.globalCompositeOperation = compositeMode;
+      const oxOff = BLEED_X * baseScale;
+      const oyOff = BLEED_Y * baseScale;
       for (let i = 0; i < list.length; i += 1) {
         const p = list[i];
         const prog = Math.max(0, Math.min(1, (age - p.delay) / 0.36));
         if (prog <= 0) continue;
-        const ep = 1 - Math.pow(1 - prog, 2.7);
+        const ep = prog >= 1 ? 1 : 1 - Math.pow(1 - prog, 2.7);
         const wx = Math.sin(t * 2.1 + p.ph) * 10;
         const wy = Math.cos(t * 1.8 + p.ph) * 8;
         const x = p.ox + (p.tx - p.ox) * ep + wx;
         const y = p.oy + (p.ty - p.oy) * ep + wy;
         const sz = p.size * (0.35 + 0.65 * ep);
+        const ang = p.rot + p.vr * t;
+        const cos = Math.cos(ang) * baseScale;
+        const sin = Math.sin(ang) * baseScale;
 
-        ctx.save();
-        ctx.translate(x, y);
-        ctx.rotate(p.rot + p.vr * t);
+        ctx.setTransform(cos, sin, -sin, cos, x * baseScale + oxOff, y * baseScale + oyOff);
         ctx.globalAlpha = Math.min(1, prog * 1.4) * alphaMul;
         ctx.drawImage(p.sprite, -sz / 2, -sz / 2, sz, sz);
-        ctx.restore();
       }
       ctx.restore();
+      ctx.setTransform(baseScale, 0, 0, baseScale, oxOff, oyOff);
+    }
+
+    function drawExplosionBaseLayers(targetCtx, age, t, easeOut) {
+      const glowR = Math.max(80, 1360 * easeOut);
+      if (PERF_FLAGS.cacheExplosionAndSparkSprites && bgGlowSprite) {
+        targetCtx.drawImage(bgGlowSprite, 960 - glowR, 626 - glowR, glowR * 2, glowR * 2);
+      } else {
+        const bgGlow = targetCtx.createRadialGradient(960, 686, 40, 960, 626, glowR);
+        bgGlow.addColorStop(0, 'rgba(254, 240, 138, 0.95)');
+        bgGlow.addColorStop(0.28, 'rgba(251, 146, 60, 0.52)');
+        bgGlow.addColorStop(0.58, 'rgba(220, 38, 38, 0.18)');
+        bgGlow.addColorStop(0.84, 'rgba(249, 115, 22, 0.05)');
+        bgGlow.addColorStop(1, 'rgba(248, 247, 244, 0)');
+        targetCtx.fillStyle = bgGlow;
+        targetCtx.fillRect(-BLEED_X, -BLEED_Y, BLEED_W, BLEED_H);
+      }
+
+      targetCtx.save();
+      for (let i = 0; i < 42; i += 1) {
+        const a = -Math.PI * 1.12 + (i / 41) * Math.PI * 1.24;
+        const rIn = 220 * easeOut;
+        const rOut = (840 + ((i * 151) % 640)) * easeOut;
+        const halfA = i % 3 === 0 ? 0.012 : 0.006;
+        targetCtx.fillStyle = i % 2 === 0 ? 'rgba(249, 115, 22, 0.22)' : 'rgba(24, 24, 27, 0.12)';
+        targetCtx.beginPath();
+        targetCtx.moveTo(960 + Math.cos(a - halfA) * rIn, 826 + Math.sin(a - halfA) * rIn);
+        targetCtx.lineTo(960 + Math.cos(a) * rOut, 826 + Math.sin(a) * rOut);
+        targetCtx.lineTo(960 + Math.cos(a + halfA) * rIn, 826 + Math.sin(a + halfA) * rIn);
+        targetCtx.closePath();
+        targetCtx.fill();
+      }
+      targetCtx.restore();
+
+      stampPuffList(targetCtx, sootPuffs, age, t, 'source-over', 0.94);
+      stampPuffList(targetCtx, powderPuffs, age, t, 'source-over', 0.92);
+      stampPuffList(targetCtx, firePuffs, age, t, 'source-over', 0.96);
     }
 
     function drawVolcanicExplosion(bg, age, t) {
@@ -499,57 +853,53 @@ export default {
       const expand = Math.min(1, age / 0.36);
       const easeOut = 1 - Math.pow(1 - expand, 3);
 
-      const glowR = 1360 * easeOut;
-      const bgGlow = bg.createRadialGradient(960, 686, 40, 960, 626, Math.max(80, glowR));
-      bgGlow.addColorStop(0, 'rgba(254, 240, 138, 0.95)');
-      bgGlow.addColorStop(0.28, 'rgba(251, 146, 60, 0.52)');
-      bgGlow.addColorStop(0.58, 'rgba(220, 38, 38, 0.18)');
-      bgGlow.addColorStop(0.84, 'rgba(249, 115, 22, 0.05)');
-      bgGlow.addColorStop(1, 'rgba(248, 247, 244, 0)');
-      bg.fillStyle = bgGlow;
-      bg.fillRect(-BLEED_X, -BLEED_Y, BLEED_W, BLEED_H);
+      // 爆破完全膨脹後（age >= 0.58s），將底層 214 顆濃煙與放射光芒一次性烘焙成靜態離屏底圖，
+      // 表層核心火團、砲口火光、240 顆火花與餘燼仍維持全動態呼吸飄浮！
+      if (PERF_FLAGS.cacheExplosionAndSparkSprites && age >= 0.58) {
+        if (!bakedPlumeCanvas) {
+          bakedPlumeCanvas = document.createElement('canvas');
+          bakedPlumeCanvas.width = bgCanvas.width;
+          bakedPlumeCanvas.height = bgCanvas.height;
+        }
+        if (!plumeBaked) {
+          const bCtx = bakedPlumeCanvas.getContext('2d');
+          bCtx.setTransform(CANVAS_SCALE, 0, 0, CANVAS_SCALE, BLEED_X * CANVAS_SCALE, BLEED_Y * CANVAS_SCALE);
+          bCtx.clearRect(-BLEED_X, -BLEED_Y, BLEED_W, BLEED_H);
+          drawExplosionBaseLayers(bCtx, age, t, 1);
+          plumeBaked = true;
+        }
+        bg.save();
+        bg.setTransform(1, 0, 0, 1, 0, 0);
+        bg.drawImage(bakedPlumeCanvas, 0, 0);
+        bg.restore();
+        bg.setTransform(CANVAS_SCALE, 0, 0, CANVAS_SCALE, BLEED_X * CANVAS_SCALE, BLEED_Y * CANVAS_SCALE);
 
-      bg.save();
-      for (let i = 0; i < 42; i += 1) {
-        const a = -Math.PI * 1.12 + (i / 41) * Math.PI * 1.24;
-        const rIn = 220 * easeOut;
-        const rOut = (840 + ((i * 151) % 640)) * easeOut;
-        const halfA = i % 3 === 0 ? 0.012 : 0.006;
-        bg.fillStyle = i % 2 === 0 ? 'rgba(249, 115, 22, 0.22)' : 'rgba(24, 24, 27, 0.12)';
-        bg.beginPath();
-        bg.moveTo(960 + Math.cos(a - halfA) * rIn, 826 + Math.sin(a - halfA) * rIn);
-        bg.lineTo(960 + Math.cos(a) * rOut, 826 + Math.sin(a) * rOut);
-        bg.lineTo(960 + Math.cos(a + halfA) * rIn, 826 + Math.sin(a + halfA) * rIn);
-        bg.closePath();
-        bg.fill();
+        // 疊加表層動態翻騰的核心火團（維持活生生的火焰滾動感，不死板凍結）
+        stampPuffList(bg, liveFirePuffs, age, t, 'source-over', 0.42);
+        stampPuffList(bg, additiveFirePuffs, age, t, 'screen', 0.72);
+      } else {
+        drawExplosionBaseLayers(bg, age, t, easeOut);
+        stampPuffList(bg, additiveFirePuffs, age, t, 'screen', 0.82);
       }
-      bg.restore();
-
-      stampPuffList(bg, sootPuffs, age, t, 'source-over', 0.94);
-      stampPuffList(bg, powderPuffs, age, t, 'source-over', 0.92);
-      stampPuffList(bg, firePuffs, age, t, 'source-over', 0.96);
-      stampPuffList(
-        bg,
-        firePuffs.filter((p) => p.additive),
-        age,
-        t,
-        'screen',
-        0.82,
-      );
 
       bg.save();
       bg.globalCompositeOperation = 'screen';
+      const pulse = age >= 0.58 ? 0.94 + 0.08 * Math.sin(t * 7.5) : 1;
       MORTAR_PALETTES.forEach((m) => {
-        const rx = (m.boss ? 290 : 195) * easeOut;
-        const fg2 = bg.createRadialGradient(m.ox, m.oy - 25, 6, m.ox, m.oy - 25, Math.max(20, rx));
-        fg2.addColorStop(0, 'rgba(255, 255, 255, 0.98)');
-        fg2.addColorStop(0.32, 'rgba(254, 240, 138, 0.85)');
-        fg2.addColorStop(0.68, 'rgba(249, 115, 22, 0.35)');
-        fg2.addColorStop(1, 'rgba(249, 115, 22, 0)');
-        bg.fillStyle = fg2;
-        bg.beginPath();
-        bg.arc(m.ox, m.oy - 25, rx, 0, Math.PI * 2);
-        bg.fill();
+        const rx = Math.max(20, (m.boss ? 290 : 195) * easeOut * pulse);
+        if (PERF_FLAGS.cacheExplosionAndSparkSprites && mortarGlowSprite) {
+          bg.drawImage(mortarGlowSprite, m.ox - rx, m.oy - 25 - rx, rx * 2, rx * 2);
+        } else {
+          const fg2 = bg.createRadialGradient(m.ox, m.oy - 25, 6, m.ox, m.oy - 25, rx);
+          fg2.addColorStop(0, 'rgba(255, 255, 255, 0.98)');
+          fg2.addColorStop(0.32, 'rgba(254, 240, 138, 0.85)');
+          fg2.addColorStop(0.68, 'rgba(249, 115, 22, 0.35)');
+          fg2.addColorStop(1, 'rgba(249, 115, 22, 0)');
+          bg.fillStyle = fg2;
+          bg.beginPath();
+          bg.arc(m.ox, m.oy - 25, rx, 0, Math.PI * 2);
+          bg.fill();
+        }
       });
       bg.restore();
 
@@ -570,51 +920,93 @@ export default {
       if (sparkTime > 0) {
         const fade = age > 2.6 ? 0.78 : Math.max(0.55, 1 - age / 4.4);
         bg.save();
-        bg.lineCap = 'round';
-        sparks.forEach((sp, idx) => {
-          const st = age > 2.4 ? 0.75 + ((idx * 0.11 + t * 0.55) % 1.55) : sparkTime;
-          const sx = sp.ox + sp.vx * st;
-          const sy = sp.oy + sp.vy * st + 0.5 * 690 * st * st;
-          const prevT = Math.max(0, st - 0.055);
-          const px = sp.ox + sp.vx * prevT;
-          const py = sp.oy + sp.vy * prevT + 0.5 * 690 * prevT * prevT;
-          if (sy > 1560 || sx < -660 || sx > 2580) return;
-
-          const sg = bg.createLinearGradient(px, py, sx, sy);
-          sg.addColorStop(0, 'rgba(249, 115, 22, 0)');
-          sg.addColorStop(0.55, '#F59E0B');
-          sg.addColorStop(1, '#FFFFFF');
-          bg.strokeStyle = sg;
+        if (PERF_FLAGS.cacheExplosionAndSparkSprites && sparkSprite) {
+          const oxOff = BLEED_X * CANVAS_SCALE;
+          const oyOff = BLEED_Y * CANVAS_SCALE;
           bg.globalAlpha = fade;
-          bg.lineWidth = Math.max(1.2, sp.r * 1.15);
-          bg.beginPath();
-          bg.moveTo(px, py);
-          bg.lineTo(sx, sy);
-          bg.stroke();
+          for (let idx = 0; idx < sparks.length; idx += 1) {
+            const sp = sparks[idx];
+            const st = age > 2.4 ? 0.75 + ((idx * 0.11 + t * 0.55) % 1.55) : sparkTime;
+            const sx = sp.ox + sp.vx * st;
+            const sy = sp.oy + sp.vy * st + 0.5 * 690 * st * st;
+            if (sy > 1560 || sx < -660 || sx > 2580) continue;
+            const prevT = Math.max(0, st - 0.055);
+            const px = sp.ox + sp.vx * prevT;
+            const py = sp.oy + sp.vy * prevT + 0.5 * 690 * prevT * prevT;
+            const dx = sx - px;
+            const dy = sy - py;
+            const segLen = Math.hypot(dx, dy);
+            if (segLen < 0.5) continue;
 
-          bg.fillStyle = '#FFFBEB';
-          bg.globalAlpha = fade;
-          bg.beginPath();
-          bg.arc(sx, sy, Math.max(1.3, sp.r * 0.85), 0, Math.PI * 2);
-          bg.fill();
-        });
+            const inv = CANVAS_SCALE / segLen;
+            const cos = dx * inv;
+            const sin = dy * inv;
+            const thickness = Math.max(4.5, sp.r * 4.4);
+            bg.setTransform(cos, sin, -sin, cos, px * CANVAS_SCALE + oxOff, py * CANVAS_SCALE + oyOff);
+            bg.drawImage(sparkSprite, -2, -thickness * 0.5, segLen * 1.14 + 4, thickness);
+          }
 
-        embers.forEach((em) => {
-          const ey = (((em.y + em.vy * t) % 1460) + 1460) % 1460 - 220;
-          const ex = em.x + Math.sin(t * 2.8 + em.ph) * 26;
-          bg.fillStyle = em.c;
-          bg.globalAlpha = 0.55 + 0.35 * Math.sin(t * 6 + em.ph);
-          bg.beginPath();
-          bg.arc(ex, ey, em.r, 0, Math.PI * 2);
-          bg.fill();
-        });
+          bg.setTransform(CANVAS_SCALE, 0, 0, CANVAS_SCALE, oxOff, oyOff);
+          for (let i = 0; i < embers.length; i += 1) {
+            const em = embers[i];
+            const ey = (((em.y + em.vy * t) % 1460) + 1460) % 1460 - 220;
+            const ex = em.x + Math.sin(t * 2.8 + em.ph) * 26;
+            const eSprite = emberSprites[em.c];
+            bg.globalAlpha = 0.55 + 0.35 * Math.sin(t * 6 + em.ph);
+            const d = em.r * 2.3;
+            bg.drawImage(eSprite, ex - d * 0.5, ey - d * 0.5, d, d);
+          }
+        } else {
+          bg.lineCap = 'round';
+          sparks.forEach((sp, idx) => {
+            const st = age > 2.4 ? 0.75 + ((idx * 0.11 + t * 0.55) % 1.55) : sparkTime;
+            const sx = sp.ox + sp.vx * st;
+            const sy = sp.oy + sp.vy * st + 0.5 * 690 * st * st;
+            const prevT = Math.max(0, st - 0.055);
+            const px = sp.ox + sp.vx * prevT;
+            const py = sp.oy + sp.vy * prevT + 0.5 * 690 * prevT * prevT;
+            if (sy > 1560 || sx < -660 || sx > 2580) return;
+
+            const sg = bg.createLinearGradient(px, py, sx, sy);
+            sg.addColorStop(0, 'rgba(249, 115, 22, 0)');
+            sg.addColorStop(0.55, '#F59E0B');
+            sg.addColorStop(1, '#FFFFFF');
+            bg.strokeStyle = sg;
+            bg.globalAlpha = fade;
+            bg.lineWidth = Math.max(1.2, sp.r * 1.15);
+            bg.beginPath();
+            bg.moveTo(px, py);
+            bg.lineTo(sx, sy);
+            bg.stroke();
+
+            bg.fillStyle = '#FFFBEB';
+            bg.globalAlpha = fade;
+            bg.beginPath();
+            bg.arc(sx, sy, Math.max(1.3, sp.r * 0.85), 0, Math.PI * 2);
+            bg.fill();
+          });
+
+          embers.forEach((em) => {
+            const ey = (((em.y + em.vy * t) % 1460) + 1460) % 1460 - 220;
+            const ex = em.x + Math.sin(t * 2.8 + em.ph) * 26;
+            bg.fillStyle = em.c;
+            bg.globalAlpha = 0.55 + 0.35 * Math.sin(t * 6 + em.ph);
+            bg.beginPath();
+            bg.arc(ex, ey, em.r, 0, Math.PI * 2);
+            bg.fill();
+          });
+        }
         bg.restore();
       }
     }
 
     const vfx = { mode: 'intro', color: '#E53935', t: 0, blastAge: -1 };
-    let rafId = null;
+    let tickerActive = false;
     let lastTs = performance.now();
+
+    function invalidatePlumeCache() {
+      plumeBaked = false;
+    }
 
     function renderFrame(dt) {
       vfx.t += dt;
@@ -628,38 +1020,50 @@ export default {
         bgCtx.save();
         bgCtx.strokeStyle = vfx.color;
         bgCtx.globalAlpha = 0.22;
+        bgCtx.beginPath();
         for (let i = 0; i < 36; i += 1) {
+          if (i % 3 !== 0) continue;
           const a = ((i * 10 + 4) * Math.PI) / 180;
-          bgCtx.lineWidth = i % 3 === 0 ? 3.5 : 1.6;
-          bgCtx.beginPath();
           bgCtx.moveTo(960 + Math.cos(a) * 250, 540 + Math.sin(a) * 250);
           bgCtx.lineTo(960 + Math.cos(a) * 1880, 540 + Math.sin(a) * 1880);
-          bgCtx.stroke();
         }
+        bgCtx.lineWidth = 3.5;
+        bgCtx.stroke();
+        bgCtx.beginPath();
+        for (let i = 0; i < 36; i += 1) {
+          if (i % 3 === 0) continue;
+          const a = ((i * 10 + 4) * Math.PI) / 180;
+          bgCtx.moveTo(960 + Math.cos(a) * 250, 540 + Math.sin(a) * 250);
+          bgCtx.lineTo(960 + Math.cos(a) * 1880, 540 + Math.sin(a) * 1880);
+        }
+        bgCtx.lineWidth = 1.6;
+        bgCtx.stroke();
         bgCtx.restore();
       } else if (vfx.mode === 'finale' && vfx.blastAge >= 0) {
         drawVolcanicExplosion(bgCtx, vfx.blastAge, vfx.t);
       }
     }
 
-    function tickLoop(now) {
+    // 合併進單一 gsap.ticker，讓關節變換、圍巾路徑與 Canvas 2D 在同一幀同步提交合成
+    function onGsapTick() {
+      const now = performance.now();
       const dt = Math.min(0.05, Math.max(0.001, (now - lastTs) / 1000));
       lastTs = now;
       renderFrame(dt);
-      rafId = requestAnimationFrame(tickLoop);
     }
 
     function startRenderLoop() {
-      if (rafId !== null) return;
+      if (tickerActive) return;
       ensurePyroSprites();
+      tickerActive = true;
       lastTs = performance.now();
-      rafId = requestAnimationFrame(tickLoop);
+      gsap.ticker.add(onGsapTick);
     }
 
     function stopRenderLoop() {
-      if (rafId !== null) {
-        cancelAnimationFrame(rafId);
-        rafId = null;
+      if (tickerActive) {
+        gsap.ticker.remove(onGsapTick);
+        tickerActive = false;
       }
     }
 
@@ -919,6 +1323,7 @@ export default {
       () => {
         vfx.mode = 'intro';
         vfx.blastAge = -1;
+        invalidatePlumeCache();
       },
       null,
       0,
@@ -1024,10 +1429,16 @@ export default {
       () => {
         vfx.mode = 'finale';
         vfx.blastAge = 0.01;
+        invalidatePlumeCache();
         if (isLiveTweening()) {
-          const flashTarget = viewportRoot || container;
-          flashTarget.classList.add('sakuga-impact');
-          setTimeout(() => flashTarget.classList.remove('sakuga-impact'), 52);
+          if (PERF_FLAGS.gpuSakugaImpact) {
+            sakugaOverlay.classList.add('is-active');
+            setTimeout(() => sakugaOverlay.classList.remove('is-active'), 52);
+          } else {
+            const flashTarget = viewportRoot || container;
+            flashTarget.classList.add('sakuga-impact');
+            setTimeout(() => flashTarget.classList.remove('sakuga-impact'), 52);
+          }
           playFinalPyrotechnicBoom();
           shock(28);
         }
@@ -1067,6 +1478,7 @@ export default {
     function applyFinaleSnapshot(blastSnapAge = 1.35) {
       vfx.mode = 'finale';
       vfx.blastAge = blastSnapAge;
+      sakugaOverlay.classList.remove('is-active');
       container.classList.remove('sakuga-impact');
       viewportRoot?.classList.remove('sakuga-impact');
       gsap.set(
@@ -1130,8 +1542,10 @@ export default {
     function replayEntrance() {
       gsap.killTweensOf(tl);
       gsap.set(quoteBubble, { autoAlpha: 0 });
+      sakugaOverlay.classList.remove('is-active');
       vfx.mode = 'intro';
       vfx.blastAge = -1;
+      invalidatePlumeCache();
       tl.seek('step-0', true);
       startRenderLoop();
       tl.tweenTo('step-1', {
@@ -1155,6 +1569,7 @@ export default {
       },
       onSlideLeave() {
         stopRenderLoop();
+        sakugaOverlay.classList.remove('is-active');
         container.classList.remove('sakuga-impact');
         viewportRoot?.classList.remove('sakuga-impact');
         gsap.killTweensOf(quoteBubble);

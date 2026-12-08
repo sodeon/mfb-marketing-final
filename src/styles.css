@@ -64,6 +64,32 @@ body:fullscreen,
   background-position: var(--dot-pan-x, 0px) var(--dot-pan-y, 0px);
 }
 
+.viewport.has-gpu-grid {
+  background-image: none;
+}
+
+/* 獨立 GPU 合成點狀網格底層：以 translate3d(x % step, y % step, 0) 零重繪無限捲動，避免轉場每幀重算全螢幕 radial-gradient */
+.viewport-grid-bg {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: calc(100vw + 128px);
+  height: calc(100vh + 128px);
+  height: calc(100dvh + 128px);
+  pointer-events: none;
+  z-index: 0;
+  background-image: radial-gradient(
+    var(--dot-color) var(--dot-r, 1.5px),
+    transparent var(--dot-r, 1.5px)
+  );
+  background-size: var(--dot-size, 28px) var(--dot-size, 28px);
+  background-position: 0px 0px;
+  will-change: transform;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transform: translate3d(0px, 0px, 0px);
+}
+
 .viewport.is-zoomed {
   overflow: auto;
   align-items: flex-start;
@@ -79,6 +105,7 @@ body:fullscreen,
 /* 外層實體尺寸盒：與縮放後的 1920x1080 同寬高，確保放大超過 100% 時可完整捲動四個角落 */
 .stage-sizer {
   position: relative;
+  z-index: 1;
   flex-shrink: 0;
   margin: auto;
   overflow: visible;
@@ -123,6 +150,14 @@ body:fullscreen,
 .slide-container.is-transitioning {
   visibility: visible;
   pointer-events: none;
+}
+
+body.perf-compositing .slide-container.is-active,
+body.perf-compositing .slide-container.is-transitioning,
+body.perf-compositing .morph-overlay {
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
 }
 
 .morph-overlay {
@@ -538,6 +573,27 @@ body.is-touch .slide-overview-kbd-hint {
 .viewport.sakuga-impact,
 .slide-container.sakuga-impact {
   filter: contrast(250%) saturate(0%) invert(100%);
+}
+
+/* 零 RenderSurface 重建的 GPU 合成負片衝擊幀遮罩（可透過 PERF_FLAGS.gpuSakugaImpact 切換還原） */
+.sentai-sakuga-overlay {
+  position: absolute;
+  left: -640px;
+  top: -460px;
+  width: 3200px;
+  height: 2000px;
+  background: #ffffff;
+  mix-blend-mode: difference;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  z-index: 28;
+  will-change: opacity;
+}
+
+.sentai-sakuga-overlay.is-active {
+  opacity: 0.94;
+  visibility: visible;
 }
 
 .sentai-canvas {

@@ -2,6 +2,7 @@ import gsap from 'gsap';
 import './styles.css';
 import { slides } from './slides/index.js';
 import { SLIDE_PACING } from './pacing.js';
+import { PERF_FLAGS } from './perfConfig.js';
 import { createSpeakerNotesController } from './speakerNotes.js';
 
 const STAGE_WIDTH = 1920;
@@ -34,6 +35,18 @@ if (!stageSizerEl && viewportEl && stageEl && stageEl.parentNode === viewportEl)
   stageSizerEl.className = 'stage-sizer';
   viewportEl.insertBefore(stageSizerEl, stageEl);
   stageSizerEl.appendChild(stageEl);
+}
+
+// 動態 GPU 合成層與獨立點狀背景層（可由 PERF_FLAGS 或 ?rawfx=1 一鍵還原原始渲染）
+document.body.classList.toggle('perf-compositing', Boolean(PERF_FLAGS.dynamicSlideCompositing));
+let gridBgEl = document.getElementById('viewport-grid-bg');
+if (PERF_FLAGS.gpuGridTranslate && viewportEl && !gridBgEl) {
+  gridBgEl = document.createElement('div');
+  gridBgEl.id = 'viewport-grid-bg';
+  gridBgEl.className = 'viewport-grid-bg';
+  gridBgEl.setAttribute('aria-hidden', 'true');
+  viewportEl.insertBefore(gridBgEl, viewportEl.firstChild);
+  viewportEl.classList.add('has-gpu-grid');
 }
 
 function detectTouchDevice() {
@@ -118,8 +131,34 @@ function checkPortraitOrientationHint(layoutVw, layoutVh) {
   }
 }
 
+let lastGridScale = -1;
+
+function syncViewportGridScale() {
+  if (!viewportEl) return;
+  if (Math.abs(currentScale - lastGridScale) > 0.0001) {
+    lastGridScale = currentScale;
+    const dotSize = GRID_STEP * currentScale;
+    const dotRadius = Math.max(1, 1.5 * currentScale);
+    const target = PERF_FLAGS.gpuGridTranslate && gridBgEl ? gridBgEl : viewportEl;
+    target.style.setProperty('--dot-size', `${dotSize}px`);
+    target.style.setProperty('--dot-r', `${dotRadius}px`);
+  }
+  applyViewportGrid();
+}
+
 function applyViewportGrid() {
   if (!viewportEl) return;
+  if (PERF_FLAGS.gpuGridTranslate && gridBgEl) {
+    const step = GRID_STEP * currentScale;
+    if (step > 0.5) {
+      const rawX = bgPanState.x * currentScale;
+      const rawY = bgPanState.y * currentScale;
+      const tx = ((rawX % step) - step) % step;
+      const ty = ((rawY % step) - step) % step;
+      gridBgEl.style.transform = `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0px)`;
+    }
+    return;
+  }
   const dotSize = GRID_STEP * currentScale;
   const dotRadius = Math.max(1, 1.5 * currentScale);
   viewportEl.style.setProperty('--dot-size', `${dotSize}px`);
@@ -155,7 +194,7 @@ function scaleStage() {
     }
     stageEl.style.transform = `scale(${currentScale})`;
     viewportEl?.classList.remove('is-zoomed');
-    applyViewportGrid();
+    syncViewportGridScale();
     checkPortraitOrientationHint(layoutVw, layoutVh);
     return;
   }
@@ -196,7 +235,7 @@ function scaleStage() {
     );
   }
 
-  applyViewportGrid();
+  syncViewportGridScale();
 }
 
 window.addEventListener('resize', scaleStage);
@@ -657,8 +696,8 @@ function updateHud() {
   speakerNotes?.sync();
 }
 
-function getStageBox(el) {
-  const stageRect = stageEl.getBoundingClientRect();
+function getStageBox(el, cachedStageRect = null) {
+  const stageRect = cachedStageRect || stageEl.getBoundingClientRect();
   const rect = el.getBoundingClientRect();
   const sx = STAGE_WIDTH / (stageRect.width || STAGE_WIDTH);
   const sy = STAGE_HEIGHT / (stageRect.height || STAGE_HEIGHT);
@@ -757,9 +796,10 @@ function runSeamlessSlideTransition(
   gsap.set(prevSlide.container, { x: 0, y: 0, scale: 1, rotation: 0, opacity: 1 });
   gsap.set(targetSlide.container, { x: 0, y: 0, scale: 1, rotation: 0, opacity: 1 });
 
-  // 收集兩頁共享的 data-morph-id 物件（若正從影片離場，不抓底層被淡出的卡片做 morph）
+  // 收集兩頁共享的 data-morph-id 物件（嚴格讀寫分離：先一次讀完所有幾何與樣式，避免交錯寫入 visibility 觸發首幀 Forced Reflow）
   const matchedPairs = [];
   if (!leavingVideo) {
+    const stageRect = stageEl.getBoundingClientRect();
     const prevNodes = new Map();
     prevSlide.container.querySelectorAll('[data-morph-id]').forEach((el) => {
       if (isVisiblyShown(el)) prevNodes.set(el.dataset.morphId, el);
@@ -769,14 +809,28 @@ function runSeamlessSlideTransition(
       const id = toEl.dataset.morphId;
       const fromEl = prevNodes.get(id);
       if (fromEl && isVisiblyShown(toEl)) {
-        matchedPairs.push({
+        const type = toEl.dataset.morphType || fromEl.dataset.morphType || 'shape';
+        const pair = {
           id,
-          type: toEl.dataset.morphType || fromEl.dataset.morphType || 'shape',
+          type,
           fromEl,
           toEl,
-          fromBox: getStageBox(fromEl),
-          toBox: getStageBox(toEl),
-        });
+          fromBox: getStageBox(fromEl, stageRect),
+          toBox: getStageBox(toEl, stageRect),
+        };
+        if (type !== 'group') {
+          const fromRectEl = findPrimaryRect(fromEl);
+          const toRectEl = findPrimaryRect(toEl);
+          if (fromRectEl && toRectEl) {
+            pair.fromRectEl = fromRectEl;
+            pair.toRectEl = toRectEl;
+            pair.fromRectBox = getStageBox(fromRectEl, stageRect);
+            pair.toRectBox = getStageBox(toRectEl, stageRect);
+            pair.fromStyle = getRectVisualStyle(fromRectEl);
+            pair.toStyle = getRectVisualStyle(toRectEl);
+          }
+        }
+        matchedPairs.push(pair);
       }
     });
   }
@@ -818,7 +872,8 @@ function runSeamlessSlideTransition(
   });
 
   // 1. 共享元件於鏡頭層跨場景無縫變形（shape 支援色塊與尺寸變形＋文字交叉淡化；group 支援四色點滑移）
-  matchedPairs.forEach(({ type, fromEl, toEl, fromBox, toBox }) => {
+  matchedPairs.forEach((pair) => {
+    const { type, fromEl, toEl, fromBox, toBox } = pair;
     hiddenEls.push({ el: fromEl, prevVis: fromEl.style.visibility });
     hiddenEls.push({ el: toEl, prevVis: toEl.style.visibility });
     fromEl.style.visibility = 'hidden';
@@ -851,14 +906,8 @@ function runSeamlessSlideTransition(
       return;
     }
 
-    const fromRectEl = findPrimaryRect(fromEl);
-    const toRectEl = findPrimaryRect(toEl);
-    if (!fromRectEl || !toRectEl) return;
-
-    const fromRectBox = getStageBox(fromRectEl);
-    const toRectBox = getStageBox(toRectEl);
-    const fromStyle = getRectVisualStyle(fromRectEl);
-    const toStyle = getRectVisualStyle(toRectEl);
+    if (!pair.fromRectEl || !pair.toRectEl) return;
+    const { fromRectBox, toRectBox, fromStyle, toStyle } = pair;
 
     const proxy = document.createElementNS(SVG_NS, 'rect');
     proxy.setAttribute('x', String(fromRectBox.x));
