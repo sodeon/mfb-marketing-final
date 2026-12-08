@@ -4,6 +4,17 @@
 
 ---
 
+## 線上瀏覽網址（GitHub Pages）
+
+- **正式互動簡報（主舞台 19 頁）**：https://sodeon.github.io/mfb-marketing-final/
+- **規劃審閱與意見回饋版（`all-slides-review`）**：https://sodeon.github.io/mfb-marketing-final/planning
+  - 亦支援指定頁碼直達連結，例如跳至第 13 頁：https://sodeon.github.io/mfb-marketing-final/planning#s=13
+  - **雙向快速切換**：
+    - 在正式簡報按 `Tab` 開啟全頁縮圖總覽，點右上角 **`✎ 規劃審閱版 (/planning) ↗`** 即可直達當前頁碼的審閱版。
+    - 在 `/planning` 審閱版點頂部工具列 **`▶ 互動簡報版 ↗`** 即可切回正式簡報對應頁碼。
+
+---
+
 ## 核心特色
 
 - **1920×1080 絕對鎖定畫布（零跑版）**：禁止 RWD 流式排版，由 `src/main.js` 依視窗大小等比例 `transform: scale()` 置中縮放，確保任何投影機比例與座標完全一致。
@@ -74,11 +85,14 @@ pnpm run qa
 # 或僅檢查指定頁數（例如第 2 頁）
 node qa/snapshot.js --slide 2
 
-# 4. 打包為完全離線的單一 HTML 檔（輸出至 dist/index.html）
+# 4. 打包為完全離線的單一 HTML 檔（輸出 dist/index.html 與 dist/planning/index.html）
 pnpm run build
 
-# 5. 本機預覽打包後的成品
+# 5. 本機預覽打包後的成品（含 /planning 路由）
 pnpm run preview
+
+# 6. 一鍵部署 dist/ 至 GitHub Pages (gh-pages 分支)
+pnpm run deploy
 ```
 
 > **上台播放建議**：直接以 Chrome / Edge / Firefox 的**無痕視窗**開啟 `dist/index.html` 並全螢幕（`F` 鍵或 `F11` / `Cmd+Ctrl+F`），避免 Vimium 等瀏覽器快捷鍵外掛攔截方向鍵或空白鍵。

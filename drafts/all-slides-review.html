@@ -99,6 +99,10 @@
       cursor: pointer;
       transition: all 0.14s ease;
       white-space: nowrap;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
     }
     .btn:hover { background: #F5F3EE; border-color: #C7C1B5; }
     .btn.primary { background: var(--blue); color: #FFFFFF; border-color: var(--blue); }
@@ -1117,6 +1121,7 @@
         <button class="btn" id="btn-overview">⊞ 全頁預覽 (Tab)</button>
         <button class="btn" id="btn-notes">備忘／意見 (N)</button>
         <button class="btn warn" id="btn-export">✎ 匯出修改意見 (<span id="fb-count">0</span>)</button>
+        <a class="btn" id="btn-live-deck" href="../" title="開啟正式 1920×1080 互動簡報（同步跳至當前頁碼）">▶ 互動簡報版 ↗</a>
         <button class="btn primary" id="btn-fs">⛶ 簡報模式 (F)</button>
       </div>
     </header>
@@ -2358,6 +2363,16 @@
     const videoTitleEl = document.getElementById('video-title');
     const exportModalEl = document.getElementById('export-modal');
     const exportTextEl = document.getElementById('export-text');
+    const liveDeckBtnEl = document.getElementById('btn-live-deck');
+
+    function getLiveDeckHref(slideNum) {
+      const p = window.location.pathname || '';
+      if (window.location.protocol === 'file:') {
+        return (p.includes('/drafts/') ? '../dist/index.html' : '../index.html') + `#s=${slideNum}`;
+      }
+      const base = p.replace(/\/(planning|review)\/?(?:index\.html)?$/, '/');
+      return `${base}#s=${slideNum}`;
+    }
 
     function buildSidebar() {
       let lastSec = '';
@@ -2468,6 +2483,7 @@
       counterEl.textContent = `${String(s.num).padStart(2, '0')} / ${SLIDES.length}`;
       notesTextEl.textContent = s.notes;
       fbInputEl.value = feedbackMap[s.num] || '';
+      if (liveDeckBtnEl) liveDeckBtnEl.href = getLiveDeckHref(s.num);
 
       sidebarEl.querySelectorAll('.nav-item').forEach((el) => {
         const isCur = Number(el.dataset.idx) === currentIdx;

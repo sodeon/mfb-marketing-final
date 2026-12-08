@@ -292,6 +292,24 @@ body.is-fullscreen .deck-fs-btn {
   margin-right: 4px;
 }
 
+.slide-overview-plan-link {
+  margin-left: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background 0.16s ease, border-color 0.16s ease;
+}
+
+.slide-overview-plan-link:hover {
+  background: rgba(255, 255, 255, 0.22);
+  border-color: rgba(255, 255, 255, 0.52);
+}
+
 .slide-overview-grid {
   flex: 1;
   overflow-y: auto;

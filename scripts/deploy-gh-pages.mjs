@@ -52,6 +52,8 @@ try {
   console.log(`\n🚀 Pushing dist/ directly to ${remoteUrl} (branch: gh-pages)...`);
   run('git push --force origin gh-pages', tmpDir);
   console.log('\n✅ Deployed dist/ directly to gh-pages! Zero cloud recompile needed.');
+  console.log('   ▶ 正式互動簡報：https://sodeon.github.io/mfb-marketing-final/');
+  console.log('   ✎ 規劃審閱版本：https://sodeon.github.io/mfb-marketing-final/planning');
 } finally {
   fs.rmSync(tmpDir, { recursive: true, force: true });
 }

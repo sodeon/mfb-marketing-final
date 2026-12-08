@@ -323,6 +323,14 @@ window.addEventListener('mousemove', () => {
 });
 
 // === Tab 鍵全頁即時縮圖總覽與快速跳頁面板 ===
+function getPlanningHref(slideNum) {
+  if (window.location.protocol === 'file:') {
+    return `./planning/index.html#s=${slideNum}`;
+  }
+  const dir = (window.location.pathname || '/').replace(/\/index\.html$/, '').replace(/\/?$/, '/');
+  return `${dir}planning/#s=${slideNum}`;
+}
+
 function ensureOverviewModal() {
   if (overviewEl) return overviewEl;
   const overlay = document.createElement('div');
@@ -347,6 +355,15 @@ function ensureOverviewModal() {
         <span><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> 選擇</span>
         <span><kbd>Enter</kbd> 或點選跳頁</span>
         <span><kbd>Tab</kbd> / <kbd>Esc</kbd> 關閉</span>
+        <a
+          id="slide-overview-planning-link"
+          class="slide-overview-plan-link"
+          href="${getPlanningHref(currentSlideIdx + 1)}"
+          target="_blank"
+          rel="noopener"
+          data-interactive="true"
+          title="開啟 19 頁完整審閱與意見回饋版 (/planning)"
+        >✎ 規劃審閱版 (/planning) ↗</a>
       </div>
     </div>
     <div class="slide-overview-grid" id="slide-overview-grid"></div>
@@ -364,6 +381,8 @@ function ensureOverviewModal() {
 
 function renderOverviewThumbnails() {
   const overlay = ensureOverviewModal();
+  const planLink = overlay.querySelector('#slide-overview-planning-link');
+  if (planLink) planLink.href = getPlanningHref(currentSlideIdx + 1);
   const grid = overlay.querySelector('#slide-overview-grid');
   grid.innerHTML = '';
 
@@ -439,6 +458,8 @@ function renderOverviewThumbnails() {
 function updateOverviewSelection(newIdx) {
   overviewSelectedIdx = Math.max(0, Math.min(mountedSlides.length - 1, newIdx));
   if (!overviewEl) return;
+  const planLink = overviewEl.querySelector('#slide-overview-planning-link');
+  if (planLink) planLink.href = getPlanningHref(overviewSelectedIdx + 1);
   const cards = overviewEl.querySelectorAll('.slide-thumb-card');
   cards.forEach((c, i) => {
     c.classList.toggle('is-selected', i === overviewSelectedIdx);
