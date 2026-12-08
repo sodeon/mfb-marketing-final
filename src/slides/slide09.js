@@ -478,58 +478,58 @@ export default {
       ease: 'power3.out',
     }).addLabel('step-1');
 
-    // Step 2（按一下，提速 33% 約 1.84s，先拉開抽屜再逐列流暢浮現）：
+    // Step 2（按一下，再提速 20% 約 1.53s，先拉開抽屜再逐列流暢浮現）：
     // 1) 表格平滑上移歸位 ＋ 外框向下拉開至全高 624
     tl.to([tableWrapper, borderWrapper, bottomWrapper], {
       y: 0,
-      duration: 0.765,
+      duration: 0.638,
       ease: 'power2.inOut',
     })
       .to(
         [clipRect, shadowRect, borderRect, bgRect],
         {
           attr: { height: fullH },
-          duration: 0.81,
+          duration: 0.675,
           ease: 'power2.inOut',
         },
-        '<0.03',
+        '<0.025',
       )
       .to(
         col0BgRect,
         {
           attr: { height: fullH - headerH },
-          duration: 0.81,
+          duration: 0.675,
           ease: 'power2.inOut',
         },
         '<',
       )
-      .set(bottomWrapper, { autoAlpha: 1 }, '<0.165')
+      .set(bottomWrapper, { autoAlpha: 1 }, '<0.138')
       .to(
         bottomGridGroup,
-        { autoAlpha: 1, duration: 0.435, ease: 'power2.out' },
-        '<0.105',
+        { autoAlpha: 1, duration: 0.363, ease: 'power2.out' },
+        '<0.088',
       )
       // 2) 後三列由上而下逐列流暢浮現（損益兩平點 → 實質財務結果 → 財務績效判定）
       .to(
         row4Group,
-        { autoAlpha: 1, y: 0, duration: 0.465, ease: 'power2.out' },
-        '-=0.165',
+        { autoAlpha: 1, y: 0, duration: 0.388, ease: 'power2.out' },
+        '-=0.138',
       )
       .to(
         row5Group,
-        { autoAlpha: 1, y: 0, duration: 0.465, ease: 'power2.out' },
-        '-=0.21',
+        { autoAlpha: 1, y: 0, duration: 0.388, ease: 'power2.out' },
+        '-=0.175',
       )
       .to(
         [row6Group, row6TextGroup],
-        { autoAlpha: 1, y: 0, duration: 0.465, ease: 'power2.out' },
-        '-=0.21',
+        { autoAlpha: 1, y: 0, duration: 0.388, ease: 'power2.out' },
+        '-=0.175',
       )
       // 3) 最後點亮右下 LTV 手繪綠框與毛利基準註腳
       .to(
         [roughVerdictGroup, footnoteTxt],
-        { autoAlpha: 1, y: 0, duration: 0.39, ease: 'power2.out' },
-        '-=0.15',
+        { autoAlpha: 1, y: 0, duration: 0.325, ease: 'power2.out' },
+        '-=0.125',
       )
       .addLabel('step-2');
 
