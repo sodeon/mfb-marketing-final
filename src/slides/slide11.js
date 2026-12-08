@@ -451,74 +451,6 @@ export default {
     }
 
     // =========================================================================
-    // 爆炸音效合成器（前段靜音，僅於實況播放至最終大爆破時觸發一次）
-    // =========================================================================
-    let actx = null;
-    function getAudioCtx() {
-      if (!actx) {
-        const AC = window.AudioContext || window.webkitAudioContext;
-        if (AC) actx = new AC();
-      }
-      if (actx && actx.state === 'suspended') {
-        actx.resume().catch(() => {});
-      }
-      return actx;
-    }
-    window.addEventListener('pointerdown', () => getAudioCtx(), { once: true });
-    window.addEventListener('keydown', () => getAudioCtx(), { once: true });
-
-    function playFinalPyrotechnicBoom() {
-      const c = getAudioCtx();
-      if (!c) return;
-      const now = c.currentTime;
-
-      const sub = c.createOscillator();
-      const subG = c.createGain();
-      sub.type = 'sine';
-      sub.frequency.setValueAtTime(120, now);
-      sub.frequency.exponentialRampToValueAtTime(28, now + 0.7);
-      subG.gain.setValueAtTime(0.58, now);
-      subG.gain.exponentialRampToValueAtTime(0.001, now + 0.8);
-      sub.connect(subG).connect(c.destination);
-      sub.start(now);
-      sub.stop(now + 0.82);
-
-      const len = Math.floor(c.sampleRate * 1.7);
-      const buf = c.createBuffer(1, len, c.sampleRate);
-      const d = buf.getChannelData(0);
-      for (let i = 0; i < len; i += 1) {
-        d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (c.sampleRate * 0.45));
-      }
-      const noise = c.createBufferSource();
-      noise.buffer = buf;
-      const lp = c.createBiquadFilter();
-      lp.type = 'lowpass';
-      lp.frequency.setValueAtTime(1250, now);
-      lp.frequency.exponentialRampToValueAtTime(70, now + 1.55);
-      const nG = c.createGain();
-      nG.gain.setValueAtTime(0.45, now);
-      nG.gain.exponentialRampToValueAtTime(0.001, now + 1.65);
-      noise.connect(lp).connect(nG).connect(c.destination);
-      noise.start(now);
-
-      const cBuf = c.createBuffer(1, Math.floor(c.sampleRate * 1.35), c.sampleRate);
-      const cd = cBuf.getChannelData(0);
-      for (let i = 0; i < cd.length; i += 1) {
-        cd[i] = (Math.random() > 0.962 ? Math.random() * 2 - 1 : 0) * Math.exp(-i / (c.sampleRate * 0.55));
-      }
-      const crackle = c.createBufferSource();
-      crackle.buffer = cBuf;
-      const hp = c.createBiquadFilter();
-      hp.type = 'highpass';
-      hp.frequency.value = 1750;
-      const cG = c.createGain();
-      cG.gain.setValueAtTime(0.24, now + 0.05);
-      cG.gain.exponentialRampToValueAtTime(0.001, now + 1.35);
-      crackle.connect(hp).connect(cG).connect(c.destination);
-      crackle.start(now + 0.05);
-    }
-
-    // =========================================================================
     // 60FPS 圍巾飄動 ＋ 延遲烘焙 FBM 體積烈焰火藥大爆破引擎（非本頁 0% CPU 負載）
     // =========================================================================
     const scarvesBack = Array.from(svg.querySelectorAll('.sentai-scarf-back'));
@@ -1424,7 +1356,7 @@ export default {
       );
     });
 
-    // 10.73s：作畫反白衝擊幀 ＋ FBM 體積火山火藥大爆破 ＋ 爆破重低音音效
+    // 10.73s：作畫反白衝擊幀 ＋ FBM 體積火山火藥大爆破（純視覺無音效）
     tl.call(
       () => {
         vfx.mode = 'finale';
@@ -1439,7 +1371,6 @@ export default {
             flashTarget.classList.add('sakuga-impact');
             setTimeout(() => flashTarget.classList.remove('sakuga-impact'), 52);
           }
-          playFinalPyrotechnicBoom();
           shock(28);
         }
       },
