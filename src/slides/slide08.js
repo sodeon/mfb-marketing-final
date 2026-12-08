@@ -800,60 +800,60 @@ export default {
       ease: 'power3.out',
     }).addLabel('step-1');
 
-    // Step 2（按一下，總長約 2.05s 從容舒展，無急促彈跳或文字壓縮）：
-    // 1) Kellogg 列從容上移至頂部
+    // Step 2（按一下，提速 33% 約 1.54s，維持平滑分層無急促彈跳或文字壓縮）：
+    // 1) Kellogg 列平滑上移至頂部
     tl.to(kelloggRowGroup, {
       y: 0,
-      duration: 0.88,
+      duration: 0.66,
       ease: 'power2.inOut',
     })
       // 2) System1 外框與座標底線柔和浮現
       .to(
         system1RowGroup,
-        { autoAlpha: 1, y: 0, duration: 0.68, ease: 'power2.out' },
-        '-=0.56',
+        { autoAlpha: 1, y: 0, duration: 0.51, ease: 'power2.out' },
+        '-=0.42',
       )
       // 3) 2020 Loretta 柱體平滑長高 ＋ 摘要卡與 87% 虛線框淡入
-      .set(bar1Rect, { autoAlpha: 1 }, '-=0.26')
+      .set(bar1Rect, { autoAlpha: 1 }, '-=0.2')
       .to(
         bar1Rect,
-        { attr: { y: y22, height: h22 }, duration: 0.68, ease: 'power3.out' },
+        { attr: { y: y22, height: h22 }, duration: 0.51, ease: 'power3.out' },
         '<',
       )
       .to(
         [insight1, b1Val, bar1GhostMeta],
-        { autoAlpha: 1, y: 0, duration: 0.52, ease: 'power2.out' },
-        '<0.14',
+        { autoAlpha: 1, y: 0, duration: 0.39, ease: 'power2.out' },
+        '<0.105',
       )
       // 4) 2024 Dear Sydney 紅柱平滑長高 ＋ 摘要卡淡入
-      .set([bar2Rect, bar2HatchRect], { autoAlpha: 1 }, '-=0.46')
+      .set([bar2Rect, bar2HatchRect], { autoAlpha: 1 }, '-=0.345')
       .to(
         [bar2Rect, bar2HatchRect],
-        { attr: { y: y44, height: h44 }, duration: 0.72, ease: 'power3.out' },
+        { attr: { y: y44, height: h44 }, duration: 0.54, ease: 'power3.out' },
         '<',
       )
       .to(
         [insight2, b2Val],
-        { autoAlpha: 1, y: 0, duration: 0.52, ease: 'power2.out' },
-        '<0.16',
+        { autoAlpha: 1, y: 0, duration: 0.39, ease: 'power2.out' },
+        '<0.12',
       )
       // 5) 2026 New Home 綠柱平滑長高 ＋ 同類 2.1★ 基準與 +1.2★ 括號淡入
-      .set(bar3Rect, { autoAlpha: 1 }, '-=0.48')
+      .set(bar3Rect, { autoAlpha: 1 }, '-=0.36')
       .to(
         bar3Rect,
-        { attr: { y: y33, height: h33 }, duration: 0.7, ease: 'power3.out' },
+        { attr: { y: y33, height: h33 }, duration: 0.525, ease: 'power3.out' },
         '<',
       )
       .to(
         [insight3, bar3BenchMeta, b3Val, bar3RightAnnotations],
-        { autoAlpha: 1, y: 0, duration: 0.54, ease: 'power2.out' },
-        '<0.16',
+        { autoAlpha: 1, y: 0, duration: 0.405, ease: 'power2.out' },
+        '<0.12',
       )
       // 6) 最後收束底部 Google 內部綠燈盲點推論黑框
       .to(
         deductionGroup,
-        { autoAlpha: 1, y: 0, duration: 0.52, ease: 'power2.out' },
-        '-=0.22',
+        { autoAlpha: 1, y: 0, duration: 0.39, ease: 'power2.out' },
+        '-=0.165',
       )
       .addLabel('step-2');
 

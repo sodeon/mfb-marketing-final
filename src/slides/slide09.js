@@ -478,58 +478,58 @@ export default {
       ease: 'power3.out',
     }).addLabel('step-1');
 
-    // Step 2（按一下，總長約 2.45s 從容舒展，先拉開抽屜再逐列柔和浮現）：
-    // 1) 表格從容上移歸位 ＋ 外框平滑向下拉開至全高 624
+    // Step 2（按一下，提速 33% 約 1.84s，先拉開抽屜再逐列流暢浮現）：
+    // 1) 表格平滑上移歸位 ＋ 外框向下拉開至全高 624
     tl.to([tableWrapper, borderWrapper, bottomWrapper], {
       y: 0,
-      duration: 1.02,
+      duration: 0.765,
       ease: 'power2.inOut',
     })
       .to(
         [clipRect, shadowRect, borderRect, bgRect],
         {
           attr: { height: fullH },
-          duration: 1.08,
+          duration: 0.81,
           ease: 'power2.inOut',
         },
-        '<0.04',
+        '<0.03',
       )
       .to(
         col0BgRect,
         {
           attr: { height: fullH - headerH },
-          duration: 1.08,
+          duration: 0.81,
           ease: 'power2.inOut',
         },
         '<',
       )
-      .set(bottomWrapper, { autoAlpha: 1 }, '<0.22')
+      .set(bottomWrapper, { autoAlpha: 1 }, '<0.165')
       .to(
         bottomGridGroup,
-        { autoAlpha: 1, duration: 0.58, ease: 'power2.out' },
-        '<0.14',
+        { autoAlpha: 1, duration: 0.435, ease: 'power2.out' },
+        '<0.105',
       )
-      // 2) 後三列由上而下從容逐列浮現（損益兩平點 → 實質財務結果 → 財務績效判定）
+      // 2) 後三列由上而下逐列流暢浮現（損益兩平點 → 實質財務結果 → 財務績效判定）
       .to(
         row4Group,
-        { autoAlpha: 1, y: 0, duration: 0.62, ease: 'power2.out' },
-        '-=0.22',
+        { autoAlpha: 1, y: 0, duration: 0.465, ease: 'power2.out' },
+        '-=0.165',
       )
       .to(
         row5Group,
-        { autoAlpha: 1, y: 0, duration: 0.62, ease: 'power2.out' },
-        '-=0.28',
+        { autoAlpha: 1, y: 0, duration: 0.465, ease: 'power2.out' },
+        '-=0.21',
       )
       .to(
         [row6Group, row6TextGroup],
-        { autoAlpha: 1, y: 0, duration: 0.62, ease: 'power2.out' },
-        '-=0.28',
+        { autoAlpha: 1, y: 0, duration: 0.465, ease: 'power2.out' },
+        '-=0.21',
       )
-      // 3) 最後沉穩點亮右下 LTV 手繪綠框與毛利基準註腳
+      // 3) 最後點亮右下 LTV 手繪綠框與毛利基準註腳
       .to(
         [roughVerdictGroup, footnoteTxt],
-        { autoAlpha: 1, y: 0, duration: 0.52, ease: 'power2.out' },
-        '-=0.2',
+        { autoAlpha: 1, y: 0, duration: 0.39, ease: 'power2.out' },
+        '-=0.15',
       )
       .addLabel('step-2');
 
