@@ -41,6 +41,7 @@ try {
 const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'nthu-m5-gh-pages-'));
 try {
   fs.cpSync(DIST, tmpDir, { recursive: true });
+  fs.rmSync(path.join(tmpDir, '.DS_Store'), { force: true });
   run('git init -b gh-pages', tmpDir);
   if (sshCommand) {
     run(`git config core.sshCommand "${sshCommand}"`, tmpDir);

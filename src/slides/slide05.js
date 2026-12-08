@@ -1,6 +1,6 @@
 import gsap from 'gsap';
 import { TriangleAlert } from 'lucide';
-import dearSydneyPhoto from '../../img/dear-sydney.webp';
+import dearSydneyPhoto from '../img/dear-sydney.webp';
 import {
   THEME,
   createBrandDots,

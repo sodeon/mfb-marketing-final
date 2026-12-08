@@ -1,6 +1,6 @@
 import gsap from 'gsap';
 import { CircleDollarSign, CircleHelp, CirclePlay } from 'lucide';
-import lorettaPhoto from '../../img/loretta.jpeg';
+import lorettaPhoto from '../img/loretta.jpeg';
 import {
   THEME,
   createArrowPath,

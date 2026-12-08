@@ -15,9 +15,9 @@ function renderPlanningReviewHtml(rootDir, { videoPrefix = '../videos/' } = {}) 
   const draftPath = path.join(rootDir, 'drafts', 'all-slides-review.html');
   let html = fs.readFileSync(draftPath, 'utf8');
 
-  // 將 ../img/* 劇照內嵌為 Base64 Data URI，確保 /planning 單檔獨立且任何子路徑皆零破圖
-  html = html.replace(/src="\.\.\/img\/([^"]+)"/g, (full, relImg) => {
-    const imgPath = path.join(rootDir, 'img', relImg);
+  // 將 ../src/img/* 劇照內嵌為 Base64 Data URI，確保 /planning 單檔獨立且任何子路徑皆零破圖
+  html = html.replace(/src="\.\.\/(?:src\/)?img\/([^"]+)"/g, (full, relImg) => {
+    const imgPath = path.join(rootDir, 'src', 'img', relImg);
     if (!fs.existsSync(imgPath)) return full;
     const ext = path.extname(imgPath).toLowerCase();
     const mime = MIME_BY_EXT[ext] || 'application/octet-stream';

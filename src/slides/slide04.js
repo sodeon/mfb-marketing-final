@@ -1,6 +1,6 @@
 import gsap from 'gsap';
 import { Award, CircleHelp, Star } from 'lucide';
-import newHomePhoto from '../../img/new-home.jpg';
+import newHomePhoto from '../img/new-home.jpg';
 import {
   THEME,
   createArrowPath,

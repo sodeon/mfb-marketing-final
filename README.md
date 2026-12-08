@@ -53,16 +53,22 @@ marketing-final/
 ├── index.html              # 1920×1080 舞台容器進入點
 ├── package.json            # 專案套件與指令腳本
 ├── pnpm-workspace.yaml     # pnpm 建置腳本白名單（esbuild）
-├── vite.config.js          # Vite + vite-plugin-singlefile 離線單檔設定
+├── vite.config.js          # Vite 單檔打包與 /planning 審閱頁整合設定
+├── docs/                   # 投影片文字架構與內容定稿文件
+├── drafts/                 # 19 頁規劃審閱頁（all-slides-review.html）與特攝戰隊獨立草稿
+├── public/videos/          # 網頁執行期靜態播放之廣告影片檔（輸出至 dist/videos/）
+├── scripts/                # 本機一鍵部署 GitHub Pages 腳本（deploy-gh-pages.mjs）
 ├── src/
-│   ├── main.js             # 等比縮放引擎、簡報筆按鍵監聽、window.__DECK__ API
+│   ├── main.js             # 等比縮放引擎、簡報筆按鍵監聽、Tab 總覽、window.__DECK__ API
+│   ├── pacing.js           # 各頁自動連播與手動停頓節奏設定
 │   ├── speakerNotes.js     # 同步講者備忘錄視窗控制器（計時器 + 講稿 + 遙控翻頁）
-│   ├── styles.css          # 全域色票、點狀底紋、visibility 隱藏規則與 HUD 樣式
-│   ├── components.js       # 共用 SVG 工廠（火柴人、動態測寬膠囊、Lucide、Rough.js、互動折線圖）
+│   ├── styles.css          # 全域色票、點狀底紋、visibility 隱藏規則與閱讀版排版樣式
+│   ├── components.js       # 共用 SVG 工廠（動態測寬膠囊、Lucide、Rough.js、劇院影片層）
+│   ├── img/                # 案例劇照與戰隊角色原始圖片素材
+│   ├── videos/             # 原始未改名廣告影片素材備份
 │   └── slides/
-│       ├── index.js        # 投影片註冊表
-│       ├── slide01.js      # 範例頁 01：行銷 5.0 互動引擎 Demo（畫線 + 視角切換鈕）
-│       └── slide02.js      # 範例頁 02：互動數據圖表 Demo（Lucide + Rough.js + 時間軸滑桿）
+│       ├── index.js        # 19 頁投影片註冊表（01–11 主簡報 + 12–19 附錄）
+│       └── slide01..19.js  # 各頁獨立 SVG 模組與 GSAP Timeline
 └── qa/
     ├── snapshot.js         # Playwright 自動截圖與幾何 QA 腳本
     └── screenshots/        # QA 輸出之 1280×720 JPEG 截圖（已列入 .gitignore）
