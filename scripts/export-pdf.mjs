@@ -125,21 +125,27 @@ async function run() {
 
     // 2. 將 19 頁切換為純靜態 1920x1080 逐頁列印堆疊，隱藏操作按鈕並加上頁碼角標
     const totalPages = await page.evaluate(() => {
-      // 固化所有 <canvas> 為靜態圖片；外擴出血的 sentai-bg-canvas 自動裁切至 1920x1080 可視區，兼顧高畫質與輕巧檔案體積
+      // 固化所有 <canvas> 為靜態圖片；外擴出血的 sentai-bg-canvas 自動依實際 style 偏移裁切至 1920x1080 可視區
       document.querySelectorAll('canvas').forEach((cv) => {
         try {
           let dataUrl;
-          let extraStyle = '';
-          if (cv.classList.contains('sentai-bg-canvas') && cv.width > 1600) {
-            const scale = cv.width / 3200;
+          let extraStyle = cv.getAttribute('style') || '';
+          if (cv.classList.contains('sentai-bg-canvas') && cv.width > 0 && cv.height > 0) {
+            const cs = getComputedStyle(cv);
+            const cssLeft = parseFloat(cs.left) || 0;
+            const cssTop = parseFloat(cs.top) || 0;
+            const cssW = parseFloat(cs.width) || 1920;
+            const bleedX = Math.max(0, -cssLeft);
+            const bleedY = Math.max(0, -cssTop);
+            const scale = cv.width / cssW;
             const crop = document.createElement('canvas');
             crop.width = Math.round(1920 * scale);
             crop.height = Math.round(1080 * scale);
             const cctx = crop.getContext('2d');
             cctx.drawImage(
               cv,
-              Math.round(640 * scale),
-              Math.round(460 * scale),
+              Math.round(bleedX * scale),
+              Math.round(bleedY * scale),
               crop.width,
               crop.height,
               0,
@@ -148,7 +154,7 @@ async function run() {
               crop.height,
             );
             dataUrl = crop.toDataURL('image/png');
-            extraStyle = 'left:0;top:0;width:1920px;height:1080px;';
+            extraStyle = 'left:0px;top:0px;width:1920px;height:1080px;opacity:1;visibility:visible;transform:none;';
           } else {
             dataUrl = cv.toDataURL('image/png');
           }

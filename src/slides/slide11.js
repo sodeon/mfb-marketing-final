@@ -129,6 +129,8 @@ const RANGERS = [
   },
 ];
 
+const HERO_PAINTER_ORDER = ['andy', 'julien', 'jenny', 'kt', 'prof'];
+
 const FORMATION = {
   andy: { x: 545, y: 846, scale: 1 },
   julien: { x: 1375, y: 846, scale: 1 },
@@ -214,11 +216,29 @@ function bakePyroSprite(size, seed, colorMapper) {
 }
 
 const FINALE_DURATION = 13.8;
-const BLEED_X = 640;
-const BLEED_Y = 460;
-const BLEED_W = 1920 + BLEED_X * 2; // 3200（涵蓋 21:9 超寬螢幕）
-const BLEED_H = 1080 + BLEED_Y * 2; // 2000（涵蓋 16:10、3:2、4:3 乃至 1:1 螢幕）
-const CANVAS_SCALE = 0.75;
+const MAX_BLEED_X = 640;
+const MAX_BLEED_Y = 460;
+const BASE_CANVAS_SCALE = 0.75;
+
+function computeViewportBleed(dynamicEnabled) {
+  if (!dynamicEnabled || typeof window === 'undefined') {
+    return {
+      bx: MAX_BLEED_X,
+      by: MAX_BLEED_Y,
+      bw: 1920 + MAX_BLEED_X * 2,
+      bh: 1080 + MAX_BLEED_Y * 2,
+    };
+  }
+  const vw = Math.max(320, window.innerWidth || 1920);
+  const vh = Math.max(320, window.innerHeight || 1080);
+  const sc = Math.min(vw / 1920, vh / 1080) || 1;
+  const visW = vw / sc;
+  const visH = vh / sc;
+  // 僅針對實際非 16:9 視窗補齊所需出血＋48px 震動安全邊距（16:9 螢幕立減 63% 無效像素）
+  const bx = Math.min(MAX_BLEED_X, Math.max(48, Math.ceil((visW - 1920) / 2) + 48));
+  const by = Math.min(MAX_BLEED_Y, Math.max(48, Math.ceil((visH - 1080) / 2) + 48));
+  return { bx, by, bw: 1920 + bx * 2, bh: 1080 + by * 2 };
+}
 
 export default {
   id: 'slide-11',
@@ -231,16 +251,51 @@ export default {
   },
 
   mount(container) {
-    // 1. 外擴出血背景特效 Canvas（涵蓋非 16:9 視窗上下左右邊界，完美融入全域點狀白板無切線）
+    const useDualExplosion = Boolean(PERF_FLAGS.cacheExplosionAndSparkSprites);
+    let bleed = computeViewportBleed(useDualExplosion);
+    let fxScale = BASE_CANVAS_SCALE;
+    let qualityTier = 0; // 0: 全高畫質 (0.75x + 240 火星), 1: 自適應穩幀 (0.52x + 120 火星；底層濃煙維持全高畫質)
+
+    // 1. 雙層分離背景特效 Canvas：
+    //    - plumeBaseCanvas：前頁閒置分片預烘焙 257 層 FBM 火山濃煙，爆破時以純 GPU scale 炸開，全程 0 次現場重繪！
+    //    - bgCanvas (pyroFxCanvas)：僅繪製動態速度線、硬體 'lighter' 核心火光與預烘焙火星貼圖
+    let plumeBaseCanvas = null;
+    let plumeBaseCtx = null;
+    if (useDualExplosion) {
+      plumeBaseCanvas = document.createElement('canvas');
+      plumeBaseCanvas.className = 'sentai-canvas sentai-bg-canvas sentai-plume-base';
+      container.appendChild(plumeBaseCanvas);
+      plumeBaseCtx = plumeBaseCanvas.getContext('2d');
+    }
+
     const bgCanvas = document.createElement('canvas');
-    bgCanvas.className = 'sentai-canvas sentai-bg-canvas';
-    bgCanvas.width = Math.round(BLEED_W * CANVAS_SCALE);
-    bgCanvas.height = Math.round(BLEED_H * CANVAS_SCALE);
+    bgCanvas.className = 'sentai-canvas sentai-bg-canvas sentai-pyro-fx';
     container.appendChild(bgCanvas);
     const bgCtx = bgCanvas.getContext('2d');
     const viewportRoot = document.getElementById('viewport');
 
-    // 2. 主向量舞台 SVG（保留 .slide-svg 供 Tab 全頁預覽自動複製縮圖）
+    function syncCanvasGeometry(resizePlume = true) {
+      const originPctX = (((bleed.bx + 960) / bleed.bw) * 100).toFixed(2);
+      const originPctY = (((bleed.by + 826) / bleed.bh) * 100).toFixed(2);
+      if (plumeBaseCanvas && resizePlume) {
+        plumeBaseCanvas.width = Math.round(bleed.bw * BASE_CANVAS_SCALE);
+        plumeBaseCanvas.height = Math.round(bleed.bh * BASE_CANVAS_SCALE);
+        plumeBaseCanvas.style.left = `${-bleed.bx}px`;
+        plumeBaseCanvas.style.top = `${-bleed.by}px`;
+        plumeBaseCanvas.style.width = `${bleed.bw}px`;
+        plumeBaseCanvas.style.height = `${bleed.bh}px`;
+        plumeBaseCanvas.style.transformOrigin = `${originPctX}% ${originPctY}%`;
+      }
+      bgCanvas.width = Math.round(bleed.bw * fxScale);
+      bgCanvas.height = Math.round(bleed.bh * fxScale);
+      bgCanvas.style.left = `${-bleed.bx}px`;
+      bgCanvas.style.top = `${-bleed.by}px`;
+      bgCanvas.style.width = `${bleed.bw}px`;
+      bgCanvas.style.height = `${bleed.bh}px`;
+    }
+    syncCanvasGeometry(true);
+
+    // 2. 主向量舞台 SVG（保留 .slide-svg 與 <defs> 共用漸層／裁切定義）
     const svg = document.createElementNS(SVG_NS, 'svg');
     svg.setAttribute('class', 'slide-svg sentai-svg');
     svg.setAttribute('viewBox', '0 0 1920 1080');
@@ -249,36 +304,19 @@ export default {
     svg.innerHTML = SENTAI_STAGE_INNER_SVG;
     container.appendChild(svg);
 
-    // 3. 互動層（點擊隊員台詞氣泡，無右下重播/音效按鈕干擾畫面）
-    const interactiveLayer = document.createElement('div');
-    interactiveLayer.className = 'interactive-layer';
-
-    const quoteBubble = document.createElement('div');
-    quoteBubble.className = 'sentai-quote-bubble';
-    interactiveLayer.appendChild(quoteBubble);
-    container.appendChild(interactiveLayer);
-
-    // 獨立 GPU 合成負片衝擊幀遮罩（不觸發 .viewport CSS filter 整棵渲染樹重建）
-    const sakugaOverlay = document.createElement('div');
-    sakugaOverlay.className = 'sentai-sakuga-overlay';
-    sakugaOverlay.setAttribute('aria-hidden', 'true');
-    container.appendChild(sakugaOverlay);
-
-    const q = (sel) => svg.querySelector(sel);
-
-    // =========================================================================
-    // 非破壞性 SVG 濾鏡與網紋預烘焙（原始 sentaiStageSvg.js 100% 保留，可由 PERF_FLAGS 單項還原）
-    // =========================================================================
     const scheduleIdle = (fn, delay = 24) => {
       if (typeof window !== 'undefined' && 'requestIdleCallback' in window) {
-        window.requestIdleCallback(fn, { timeout: 1200 });
+        window.requestIdleCallback(fn, { timeout: 1400 });
       } else {
         setTimeout(fn, delay);
       }
     };
 
+    // =========================================================================
+    // Phase 1：非破壞性 SVG 濾鏡與網紋預烘焙（先於圖層拆分前執行，確保所有子圖層繼承無濾鏡幾何）
+    // =========================================================================
     if (PERF_FLAGS.disableSquadLiveDropFilter) {
-      const squadLayer = q('#squad-layer');
+      const squadLayer = svg.querySelector('#squad-layer');
       if (squadLayer && squadLayer.hasAttribute('filter')) {
         squadLayer.dataset.origFilter = squadLayer.getAttribute('filter') || '';
         squadLayer.removeAttribute('filter');
@@ -343,10 +381,10 @@ export default {
     }
 
     if (PERF_FLAGS.rasterizeSpandexPattern) {
-      const meshPat = q('#spandexMesh');
+      const meshPat = svg.querySelector('#spandexMesh');
       if (meshPat) {
         meshPat.dataset.origInner = meshPat.innerHTML;
-        const S = 4; // 4x Retina 超取樣點陣圖磚（7x7 -> 28x28px）
+        const S = 4;
         const tileCv = document.createElement('canvas');
         tileCv.width = 7 * S;
         tileCv.height = 7 * S;
@@ -375,9 +413,107 @@ export default {
       }
     }
 
+    // =========================================================================
+    // Phase 2：獨立 HTML GPU 角色槽位層、鏡頭震動層與五分割硬體滑移層（?rawfx=1 時完全跳過）
+    // =========================================================================
+    const useGpuHeroLayers = Boolean(PERF_FLAGS.gpuHeroAndCameraLayers);
+    const useGpuFiveSplit = Boolean(PERF_FLAGS.gpuFiveSplitLayers);
+
+    let cameraRigWrap = null;
+    let hudSvg = null;
+    const gpuHeroSlots = {};
+    let splitGpuRoot = null;
+    const gpuSplitSlices = [];
+
+    if (useGpuHeroLayers) {
+      cameraRigWrap = document.createElement('div');
+      cameraRigWrap.className = 'sentai-camera-rig-wrap';
+      container.appendChild(cameraRigWrap);
+
+      HERO_PAINTER_ORDER.forEach((id) => {
+        const actor = svg.querySelector(`#hero-${id}`);
+        if (!actor) return;
+        const slotDiv = document.createElement('div');
+        slotDiv.className = 'sentai-hero-gpu-slot';
+        slotDiv.id = `gpu-slot-${id}`;
+
+        const heroSvg = document.createElementNS(SVG_NS, 'svg');
+        heroSvg.setAttribute('viewBox', '-250 -510 520 580');
+        heroSvg.setAttribute('width', '520');
+        heroSvg.setAttribute('height', '580');
+        heroSvg.appendChild(actor);
+
+        slotDiv.appendChild(heroSvg);
+        cameraRigWrap.appendChild(slotDiv);
+        gpuHeroSlots[id] = slotDiv;
+      });
+
+      // 隱藏原 SVG 內已清空的 #camera-rig 空殼，避免幾何邊界檢查掃到 [0,0] 空群組
+      const emptyRig = svg.querySelector('#camera-rig');
+      if (emptyRig) {
+        emptyRig.style.visibility = 'hidden';
+        emptyRig.style.opacity = '0';
+      }
+
+      // 將前景 HUD（變身徽章、Solo 名牌、五人姓名膠囊、Q&A 橫幅、閃光層）移至獨立頂層輕量 SVG，保持正確前後遮擋順序
+      hudSvg = document.createElementNS(SVG_NS, 'svg');
+      hudSvg.setAttribute('class', 'sentai-hud-svg');
+      hudSvg.setAttribute('viewBox', '0 0 1920 1080');
+      hudSvg.setAttribute('width', '1920');
+      hudSvg.setAttribute('height', '1080');
+      ['#intro-overlay', '#solo-overlay', '#finale-names', '#finale-subtitle-wrap', '#impact-flash'].forEach((sel) => {
+        const node = svg.querySelector(sel);
+        if (node) hudSvg.appendChild(node);
+      });
+      container.appendChild(hudSvg);
+    }
+
+    if (useGpuFiveSplit) {
+      const origSplitGroup = svg.querySelector('#five-split-screen');
+      if (origSplitGroup) {
+        splitGpuRoot = document.createElement('div');
+        splitGpuRoot.className = 'sentai-split-gpu-root';
+        for (let i = 0; i < 5; i += 1) {
+          const sliceG = origSplitGroup.querySelector(`#split-slice-${i}`);
+          if (!sliceG) continue;
+          const sliceWrap = document.createElement('div');
+          sliceWrap.className = 'sentai-split-gpu-slice';
+          sliceWrap.id = `gpu-split-slice-${i}`;
+
+          const sliceSvg = document.createElementNS(SVG_NS, 'svg');
+          sliceSvg.setAttribute('viewBox', '-700 -540 3320 2160');
+          sliceSvg.setAttribute('width', '3320');
+          sliceSvg.setAttribute('height', '2160');
+          sliceSvg.appendChild(sliceG);
+
+          sliceWrap.appendChild(sliceSvg);
+          splitGpuRoot.appendChild(sliceWrap);
+          gpuSplitSlices.push(sliceWrap);
+        }
+        origSplitGroup.setAttribute('display', 'none');
+        container.appendChild(splitGpuRoot);
+      }
+    }
+
+    // 3. 負片衝擊幀遮罩與互動氣泡層（掛在最頂層）
+    const sakugaOverlay = document.createElement('div');
+    sakugaOverlay.className = 'sentai-sakuga-overlay';
+    sakugaOverlay.setAttribute('aria-hidden', 'true');
+    container.appendChild(sakugaOverlay);
+
+    const interactiveLayer = document.createElement('div');
+    interactiveLayer.className = 'interactive-layer';
+    const quoteBubble = document.createElement('div');
+    quoteBubble.className = 'sentai-quote-bubble';
+    interactiveLayer.appendChild(quoteBubble);
+    container.appendChild(interactiveLayer);
+
+    const q = (sel) => container.querySelector(sel);
+
+    // 閒置烘焙全部 10 張大頭照高斯陰影（涵蓋獨立角色層與五分割獨立層）
     if (PERF_FLAGS.bakePhotoHeadShadows) {
       scheduleIdle(() => {
-        const headImgs = Array.from(svg.querySelectorAll('image[filter="url(#photoHeadShadow)"]'));
+        const headImgs = Array.from(container.querySelectorAll('image[filter="url(#photoHeadShadow)"]'));
         const decodedCache = new Map();
         const bakedUrlCache = new Map();
         const PAD = 16;
@@ -424,7 +560,6 @@ export default {
               const dy = PAD + (origH - dh) / 2;
 
               c.scale(BAKE_SCALE, BAKE_SCALE);
-              // Canvas 2D shadowOffset/shadowBlur 為裝置像素座標，不受 scale() 影響
               c.shadowColor = 'rgba(15, 23, 42, 0.33)';
               c.shadowOffsetX = 0;
               c.shadowOffsetY = 4 * BAKE_SCALE;
@@ -451,32 +586,75 @@ export default {
     }
 
     // =========================================================================
-    // 60FPS 圍巾飄動 ＋ 延遲烘焙 FBM 體積烈焰火藥大爆破引擎（非本頁 0% CPU 負載）
+    // 圍巾飄動引擎（Phase 2 改用純 transform 矩陣擺動且自動跳過隱藏角色，零 path d 字串解析）
     // =========================================================================
-    const scarvesBack = Array.from(svg.querySelectorAll('.sentai-scarf-back'));
-    const scarvesFront = Array.from(svg.querySelectorAll('.sentai-scarf-front'));
+    const scarfEntries = HERO_PAINTER_ORDER.map((id) => {
+      const actor = q(`#hero-${id}`);
+      const back = actor?.querySelector('.sentai-scarf-back');
+      const front = actor?.querySelector('.sentai-scarf-front');
+      return {
+        id,
+        back,
+        front,
+        phBack: Number(back?.dataset.phase || 0),
+        phFront: Number(front?.dataset.phase || 0),
+      };
+    });
 
-    function updateScarves(t) {
-      scarvesBack.forEach((el) => {
-        const ph = Number(el.dataset.phase || 0);
-        const w1 = Math.sin(t * 7.2 + ph) * 13;
-        const w2 = Math.cos(t * 8.8 + ph) * 18;
-        el.setAttribute(
-          'd',
-          `M8,-6 C58,${(-18 + w1).toFixed(1)} 114,${(2 - w1).toFixed(1)} 160,${(-20 + w2).toFixed(1)} C142,${(10 + w2 * 0.6).toFixed(1)} 94,${(18 - w1 * 0.5).toFixed(1)} 12,5 Z`,
-        );
-      });
-      scarvesFront.forEach((el) => {
-        const ph = Number(el.dataset.phase || 0);
-        const w1 = Math.cos(t * 7.8 + ph) * 11;
-        const w2 = Math.sin(t * 9.4 + ph) * 16;
-        el.setAttribute(
-          'd',
-          `M5,-2 C52,${(6 + w1).toFixed(1)} 102,${(26 - w1).toFixed(1)} 144,${(12 + w2).toFixed(1)} C126,${(36 + w2 * 0.6).toFixed(1)} 80,${(34 - w1 * 0.5).toFixed(1)} 8,10 Z`,
-        );
+    const heroVisibleState = {
+      andy: false,
+      julien: false,
+      jenny: false,
+      kt: false,
+      prof: false,
+    };
+
+    function updateScarves(t, blastAge = -1) {
+      if (useGpuHeroLayers) {
+        // 爆破結束進入 Q&A 定格後（blastAge > 3.2s），平滑收斂至靜止微揚，讓 5 個角色圖層完全凍結為 0% CPU 靜態 GPU 貼圖
+        const settle = blastAge > 2.2 ? Math.max(0, 1 - (blastAge - 2.2) / 1.2) : 1;
+        if (settle <= 0.001) return;
+
+        for (let i = 0; i < scarfEntries.length; i += 1) {
+          const s = scarfEntries[i];
+          if (!heroVisibleState[s.id]) continue;
+          if (s.back) {
+            const rotB = Math.sin(t * 7.2 + s.phBack) * 6.8 * settle;
+            const skB = Math.cos(t * 8.8 + s.phBack) * 4.5 * settle;
+            s.back.setAttribute('transform', `translate(8,-4) rotate(${rotB.toFixed(2)}) skewY(${skB.toFixed(2)}) translate(-8,4)`);
+          }
+          if (s.front) {
+            const rotF = Math.cos(t * 7.8 + s.phFront) * 5.8 * settle;
+            const skF = Math.sin(t * 9.4 + s.phFront) * 4.0 * settle;
+            s.front.setAttribute('transform', `translate(6,2) rotate(${rotF.toFixed(2)}) skewY(${skF.toFixed(2)}) translate(-6,-2)`);
+          }
+        }
+        return;
+      }
+
+      scarfEntries.forEach((s) => {
+        if (s.back) {
+          const w1 = Math.sin(t * 7.2 + s.phBack) * 13;
+          const w2 = Math.cos(t * 8.8 + s.phBack) * 18;
+          s.back.setAttribute(
+            'd',
+            `M8,-6 C58,${(-18 + w1).toFixed(1)} 114,${(2 - w1).toFixed(1)} 160,${(-20 + w2).toFixed(1)} C142,${(10 + w2 * 0.6).toFixed(1)} 94,${(18 - w1 * 0.5).toFixed(1)} 12,5 Z`,
+          );
+        }
+        if (s.front) {
+          const w1 = Math.cos(t * 7.8 + s.phFront) * 11;
+          const w2 = Math.sin(t * 9.4 + s.phFront) * 16;
+          s.front.setAttribute(
+            'd',
+            `M5,-2 C52,${(6 + w1).toFixed(1)} 102,${(26 - w1).toFixed(1)} 144,${(12 + w2).toFixed(1)} C126,${(36 + w2 * 0.6).toFixed(1)} 80,${(34 - w1 * 0.5).toFixed(1)} 8,10 Z`,
+          );
+        }
       });
     }
 
+    // =========================================================================
+    // 前頁分片預烘焙雙層 FBM 火山爆破引擎（消除 216ms 現場烘焙斷崖 ＋ 硬體 'lighter' 混合 ＋ FPS 守門員）
+    // =========================================================================
     const SPRITE_SZ = 168;
     let pyroReady = false;
     const sootSprites = [null, null];
@@ -490,18 +668,18 @@ export default {
     const sootPuffs = [];
     const powderPuffs = [];
     const firePuffs = [];
-    const liveFirePuffs = [];
+    const coreFirePuffs = [];
     const additiveFirePuffs = [];
     const sparks = [];
     const embers = [];
 
-    let bakedPlumeCanvas = null;
-    let plumeBaked = false;
+    let plumeBakeQueue = [];
+    let plumeBakeCursor = 0;
+    let plumeFullyBaked = false;
 
     function bakeSparkAndGlowHelpers() {
       if (sparkSprite) return;
 
-      // 1. 預烘焙漸層發光火花貼圖（取代每幀 240 次 createLinearGradient + stroke + arc）
       const scv = document.createElement('canvas');
       scv.width = 72;
       scv.height = 18;
@@ -523,7 +701,6 @@ export default {
       sctx.fill();
       sparkSprite = scv;
 
-      // 2. 預烘焙兩種餘燼圓點貼圖
       ['#FEF08A', '#FB923C'].forEach((col) => {
         const ecv = document.createElement('canvas');
         ecv.width = 16;
@@ -536,7 +713,6 @@ export default {
         emberSprites[col] = ecv;
       });
 
-      // 3. 預烘焙背景大範圍火光與砲口高光 RadialGradient 貼圖
       const gcv = document.createElement('canvas');
       gcv.width = 512;
       gcv.height = 512;
@@ -556,9 +732,9 @@ export default {
       mcv.height = 256;
       const mctx = mcv.getContext('2d');
       const mg = mctx.createRadialGradient(128, 128, 3, 128, 128, 128);
-      mg.addColorStop(0, 'rgba(255, 255, 255, 0.98)');
-      mg.addColorStop(0.32, 'rgba(254, 240, 138, 0.85)');
-      mg.addColorStop(0.68, 'rgba(249, 115, 22, 0.35)');
+      mg.addColorStop(0, 'rgba(255, 255, 255, 0.92)');
+      mg.addColorStop(0.32, 'rgba(254, 240, 138, 0.72)');
+      mg.addColorStop(0.68, 'rgba(249, 115, 22, 0.28)');
       mg.addColorStop(1, 'rgba(249, 115, 22, 0)');
       mctx.fillStyle = mg;
       mctx.beginPath();
@@ -602,6 +778,112 @@ export default {
       }),
       () => bakeSparkAndGlowHelpers(),
     ];
+
+    function stampSinglePuff(ctx, p, age, t, alphaMul, baseScale) {
+      const prog = Math.max(0, Math.min(1, (age - p.delay) / 0.36));
+      if (prog <= 0) return;
+      const ep = prog >= 1 ? 1 : 1 - Math.pow(1 - prog, 2.7);
+      const wx = Math.sin(t * 2.1 + p.ph) * 10;
+      const wy = Math.cos(t * 1.8 + p.ph) * 8;
+      const x = p.ox + (p.tx - p.ox) * ep + wx;
+      const y = p.oy + (p.ty - p.oy) * ep + wy;
+      const sz = p.size * (0.35 + 0.65 * ep);
+      const ang = p.rot + p.vr * t;
+      const cos = Math.cos(ang) * baseScale;
+      const sin = Math.sin(ang) * baseScale;
+      const oxOff = bleed.bx * baseScale;
+      const oyOff = bleed.by * baseScale;
+
+      ctx.setTransform(cos, sin, -sin, cos, x * baseScale + oxOff, y * baseScale + oyOff);
+      ctx.globalAlpha = Math.min(1, prog * 1.4) * alphaMul;
+      ctx.drawImage(p.sprite, -sz / 2, -sz / 2, sz, sz);
+    }
+
+    function stampPuffList(ctx, list, age, t, compositeMode = 'source-over', alphaMul = 1, baseScale = fxScale, stride = 1) {
+      ctx.save();
+      ctx.globalCompositeOperation = compositeMode;
+      for (let i = 0; i < list.length; i += stride) {
+        stampSinglePuff(ctx, list[i], age, t, alphaMul, baseScale);
+      }
+      ctx.restore();
+      ctx.setTransform(baseScale, 0, 0, baseScale, bleed.bx * baseScale, bleed.by * baseScale);
+    }
+
+    function prepareProgressivePlumeBake() {
+      if (!useDualExplosion || !plumeBaseCtx) return;
+      plumeFullyBaked = false;
+      plumeBakeCursor = 0;
+      plumeBakeQueue = [];
+
+      const S = BASE_CANVAS_SCALE;
+      // Slice 0：清空畫布＋背景大範圍暖橘放射光＋42 道爆破放射線
+      plumeBakeQueue.push(() => {
+        plumeBaseCtx.setTransform(S, 0, 0, S, bleed.bx * S, bleed.by * S);
+        plumeBaseCtx.clearRect(-bleed.bx, -bleed.by, bleed.bw, bleed.bh);
+        if (bgGlowSprite) {
+          plumeBaseCtx.drawImage(bgGlowSprite, 960 - 1360, 626 - 1360, 2720, 2720);
+        }
+        plumeBaseCtx.save();
+        for (let i = 0; i < 42; i += 1) {
+          const a = -Math.PI * 1.12 + (i / 41) * Math.PI * 1.24;
+          const rIn = 220;
+          const rOut = 840 + ((i * 151) % 640);
+          const halfA = i % 3 === 0 ? 0.012 : 0.006;
+          plumeBaseCtx.fillStyle = i % 2 === 0 ? 'rgba(249, 115, 22, 0.22)' : 'rgba(24, 24, 27, 0.12)';
+          plumeBaseCtx.beginPath();
+          plumeBaseCtx.moveTo(960 + Math.cos(a - halfA) * rIn, 826 + Math.sin(a - halfA) * rIn);
+          plumeBaseCtx.lineTo(960 + Math.cos(a) * rOut, 826 + Math.sin(a) * rOut);
+          plumeBaseCtx.lineTo(960 + Math.cos(a + halfA) * rIn, 826 + Math.sin(a + halfA) * rIn);
+          plumeBaseCtx.closePath();
+          plumeBaseCtx.fill();
+        }
+        plumeBaseCtx.restore();
+      });
+
+      // 將 214 顆濃煙與火底拆成每片 26 顆的微切片（每片僅 ~3ms，前頁閒置時無感完成！）
+      const allBaseLayers = [
+        ...sootPuffs.map((p) => ({ p, alpha: 0.94, mode: 'source-over' })),
+        ...powderPuffs.map((p) => ({ p, alpha: 0.92, mode: 'source-over' })),
+        ...firePuffs.map((p) => ({ p, alpha: 0.95, mode: 'source-over' })),
+      ];
+      const CHUNK = 26;
+      for (let start = 0; start < allBaseLayers.length; start += CHUNK) {
+        const slice = allBaseLayers.slice(start, start + CHUNK);
+        plumeBakeQueue.push(() => {
+          plumeBaseCtx.save();
+          plumeBaseCtx.globalCompositeOperation = 'source-over';
+          for (let k = 0; k < slice.length; k += 1) {
+            stampSinglePuff(plumeBaseCtx, slice[k].p, 1.35, 1.35, slice[k].alpha, S);
+          }
+          plumeBaseCtx.restore();
+        });
+      }
+
+      // 最後一片：烘焙底層中心高光，讓靜態濃煙自帶厚實火光核心
+      plumeBakeQueue.push(() => {
+        plumeBaseCtx.save();
+        plumeBaseCtx.globalCompositeOperation = 'lighter';
+        for (let i = 0; i < additiveFirePuffs.length; i += 2) {
+          stampSinglePuff(plumeBaseCtx, additiveFirePuffs[i], 1.35, 1.35, 0.36, S);
+        }
+        plumeBaseCtx.restore();
+        plumeBaseCtx.setTransform(S, 0, 0, S, bleed.bx * S, bleed.by * S);
+        plumeFullyBaked = true;
+      });
+    }
+
+    function ensurePlumeFullyBaked() {
+      if (!useDualExplosion) return;
+      ensurePyroSprites();
+      if (plumeBakeQueue.length === 0) {
+        prepareProgressivePlumeBake();
+      }
+      while (plumeBakeCursor < plumeBakeQueue.length) {
+        plumeBakeQueue[plumeBakeCursor]();
+        plumeBakeCursor += 1;
+      }
+      plumeFullyBaked = true;
+    }
 
     function buildPyroDescriptors() {
       if (pyroReady) return;
@@ -663,11 +945,12 @@ export default {
           ph: i * 1.7,
         };
         firePuffs.push(puff);
-        if (puff.additive) additiveFirePuffs.push(puff);
-        if (i % 2 === 0 || dist < 240) liveFirePuffs.push(puff);
+        if (puff.additive && i % 3 === 0) additiveFirePuffs.push(puff);
+        if (i % 4 === 0) coreFirePuffs.push(puff);
       }
 
-      for (let i = 0; i < 240; i += 1) {
+      const sparkTotal = useDualExplosion ? 168 : 240;
+      for (let i = 0; i < sparkTotal; i += 1) {
         const m = MORTAR_PALETTES[i % 5];
         const a = m.ang + Math.sin(i * 12.9898) * 0.74;
         const spd = 540 + ((i * 83) % 960);
@@ -681,7 +964,8 @@ export default {
         });
       }
 
-      for (let i = 0; i < 75; i += 1) {
+      const emberTotal = useDualExplosion ? 52 : 75;
+      for (let i = 0; i < emberTotal; i += 1) {
         embers.push({
           x: 120 + ((i * 97) % 1680),
           y: -180 + ((i * 67) % 1460),
@@ -691,6 +975,8 @@ export default {
           c: i % 2 === 0 ? '#FEF08A' : '#FB923C',
         });
       }
+
+      prepareProgressivePlumeBake();
     }
 
     function ensurePyroSprites() {
@@ -701,137 +987,97 @@ export default {
       buildPyroDescriptors();
     }
 
-    // 前頁閒置時分批預烘焙 FBM 煙霧貼圖（每片僅 ~8ms，進第 11 頁時 0ms 零阻塞！）
-    if (PERF_FLAGS.cacheExplosionAndSparkSprites) {
-      let idleTaskIdx = 0;
-      const runNextBakeSlice = () => {
-        if (pyroReady) return;
-        if (idleTaskIdx < spriteBakeTasks.length) {
-          spriteBakeTasks[idleTaskIdx]();
-          idleTaskIdx += 1;
-          scheduleIdle(runNextBakeSlice, 20);
-        } else {
+    // 前頁背景閒置時自動將 11 個貼圖任務 ＋ 10 個底層火山濃煙切片全部預先算完！
+    if (useDualExplosion) {
+      let idleSpriteIdx = 0;
+      const runIdlePipeline = () => {
+        if (!pyroReady) {
+          if (idleSpriteIdx < spriteBakeTasks.length) {
+            spriteBakeTasks[idleSpriteIdx]();
+            idleSpriteIdx += 1;
+            scheduleIdle(runIdlePipeline, 18);
+            return;
+          }
           buildPyroDescriptors();
+          scheduleIdle(runIdlePipeline, 18);
+          return;
+        }
+        if (!plumeFullyBaked && plumeBakeCursor < plumeBakeQueue.length) {
+          plumeBakeQueue[plumeBakeCursor]();
+          plumeBakeCursor += 1;
+          scheduleIdle(runIdlePipeline, 18);
         }
       };
-      setTimeout(() => scheduleIdle(runNextBakeSlice, 20), 360);
-    }
+      setTimeout(() => scheduleIdle(runIdlePipeline, 20), 280);
 
-    function stampPuffList(ctx, list, age, t, compositeMode = 'source-over', alphaMul = 1, baseScale = CANVAS_SCALE) {
-      ctx.save();
-      ctx.globalCompositeOperation = compositeMode;
-      const oxOff = BLEED_X * baseScale;
-      const oyOff = BLEED_Y * baseScale;
-      for (let i = 0; i < list.length; i += 1) {
-        const p = list[i];
-        const prog = Math.max(0, Math.min(1, (age - p.delay) / 0.36));
-        if (prog <= 0) continue;
-        const ep = prog >= 1 ? 1 : 1 - Math.pow(1 - prog, 2.7);
-        const wx = Math.sin(t * 2.1 + p.ph) * 10;
-        const wy = Math.cos(t * 1.8 + p.ph) * 8;
-        const x = p.ox + (p.tx - p.ox) * ep + wx;
-        const y = p.oy + (p.ty - p.oy) * ep + wy;
-        const sz = p.size * (0.35 + 0.65 * ep);
-        const ang = p.rot + p.vr * t;
-        const cos = Math.cos(ang) * baseScale;
-        const sin = Math.sin(ang) * baseScale;
-
-        ctx.setTransform(cos, sin, -sin, cos, x * baseScale + oxOff, y * baseScale + oyOff);
-        ctx.globalAlpha = Math.min(1, prog * 1.4) * alphaMul;
-        ctx.drawImage(p.sprite, -sz / 2, -sz / 2, sz, sz);
+      // 視窗放大超過現有出血邊界時自動擴充並重繪靜態底圖
+      if (typeof window !== 'undefined') {
+        window.addEventListener('resize', () => {
+          const next = computeViewportBleed(true);
+          if (next.bx > bleed.bx + 8 || next.by > bleed.by + 8) {
+            bleed = next;
+            syncCanvasGeometry(true);
+            if (pyroReady) {
+              prepareProgressivePlumeBake();
+              if (container.classList.contains('is-active')) {
+                ensurePlumeFullyBaked();
+              }
+            }
+          }
+        });
       }
-      ctx.restore();
-      ctx.setTransform(baseScale, 0, 0, baseScale, oxOff, oyOff);
     }
 
-    function drawExplosionBaseLayers(targetCtx, age, t, easeOut) {
+    // ?rawfx=1 原始逐幀重繪路徑（保留 100% 原始對照能力）
+    function drawVolcanicExplosionRaw(bg, age, t) {
+      ensurePyroSprites();
+      const expand = Math.min(1, age / 0.36);
+      const easeOut = 1 - Math.pow(1 - expand, 3);
       const glowR = Math.max(80, 1360 * easeOut);
-      if (PERF_FLAGS.cacheExplosionAndSparkSprites && bgGlowSprite) {
-        targetCtx.drawImage(bgGlowSprite, 960 - glowR, 626 - glowR, glowR * 2, glowR * 2);
-      } else {
-        const bgGlow = targetCtx.createRadialGradient(960, 686, 40, 960, 626, glowR);
-        bgGlow.addColorStop(0, 'rgba(254, 240, 138, 0.95)');
-        bgGlow.addColorStop(0.28, 'rgba(251, 146, 60, 0.52)');
-        bgGlow.addColorStop(0.58, 'rgba(220, 38, 38, 0.18)');
-        bgGlow.addColorStop(0.84, 'rgba(249, 115, 22, 0.05)');
-        bgGlow.addColorStop(1, 'rgba(248, 247, 244, 0)');
-        targetCtx.fillStyle = bgGlow;
-        targetCtx.fillRect(-BLEED_X, -BLEED_Y, BLEED_W, BLEED_H);
-      }
 
-      targetCtx.save();
+      const bgGlow = bg.createRadialGradient(960, 686, 40, 960, 626, glowR);
+      bgGlow.addColorStop(0, 'rgba(254, 240, 138, 0.95)');
+      bgGlow.addColorStop(0.28, 'rgba(251, 146, 60, 0.52)');
+      bgGlow.addColorStop(0.58, 'rgba(220, 38, 38, 0.18)');
+      bgGlow.addColorStop(0.84, 'rgba(249, 115, 22, 0.05)');
+      bgGlow.addColorStop(1, 'rgba(248, 247, 244, 0)');
+      bg.fillStyle = bgGlow;
+      bg.fillRect(-bleed.bx, -bleed.by, bleed.bw, bleed.bh);
+
+      bg.save();
       for (let i = 0; i < 42; i += 1) {
         const a = -Math.PI * 1.12 + (i / 41) * Math.PI * 1.24;
         const rIn = 220 * easeOut;
         const rOut = (840 + ((i * 151) % 640)) * easeOut;
         const halfA = i % 3 === 0 ? 0.012 : 0.006;
-        targetCtx.fillStyle = i % 2 === 0 ? 'rgba(249, 115, 22, 0.22)' : 'rgba(24, 24, 27, 0.12)';
-        targetCtx.beginPath();
-        targetCtx.moveTo(960 + Math.cos(a - halfA) * rIn, 826 + Math.sin(a - halfA) * rIn);
-        targetCtx.lineTo(960 + Math.cos(a) * rOut, 826 + Math.sin(a) * rOut);
-        targetCtx.lineTo(960 + Math.cos(a + halfA) * rIn, 826 + Math.sin(a + halfA) * rIn);
-        targetCtx.closePath();
-        targetCtx.fill();
+        bg.fillStyle = i % 2 === 0 ? 'rgba(249, 115, 22, 0.22)' : 'rgba(24, 24, 27, 0.12)';
+        bg.beginPath();
+        bg.moveTo(960 + Math.cos(a - halfA) * rIn, 826 + Math.sin(a - halfA) * rIn);
+        bg.lineTo(960 + Math.cos(a) * rOut, 826 + Math.sin(a) * rOut);
+        bg.lineTo(960 + Math.cos(a + halfA) * rIn, 826 + Math.sin(a + halfA) * rIn);
+        bg.closePath();
+        bg.fill();
       }
-      targetCtx.restore();
+      bg.restore();
 
-      stampPuffList(targetCtx, sootPuffs, age, t, 'source-over', 0.94);
-      stampPuffList(targetCtx, powderPuffs, age, t, 'source-over', 0.92);
-      stampPuffList(targetCtx, firePuffs, age, t, 'source-over', 0.96);
-    }
-
-    function drawVolcanicExplosion(bg, age, t) {
-      ensurePyroSprites();
-      const expand = Math.min(1, age / 0.36);
-      const easeOut = 1 - Math.pow(1 - expand, 3);
-
-      // 爆破完全膨脹後（age >= 0.58s），將底層 214 顆濃煙與放射光芒一次性烘焙成靜態離屏底圖，
-      // 表層核心火團、砲口火光、240 顆火花與餘燼仍維持全動態呼吸飄浮！
-      if (PERF_FLAGS.cacheExplosionAndSparkSprites && age >= 0.58) {
-        if (!bakedPlumeCanvas) {
-          bakedPlumeCanvas = document.createElement('canvas');
-          bakedPlumeCanvas.width = bgCanvas.width;
-          bakedPlumeCanvas.height = bgCanvas.height;
-        }
-        if (!plumeBaked) {
-          const bCtx = bakedPlumeCanvas.getContext('2d');
-          bCtx.setTransform(CANVAS_SCALE, 0, 0, CANVAS_SCALE, BLEED_X * CANVAS_SCALE, BLEED_Y * CANVAS_SCALE);
-          bCtx.clearRect(-BLEED_X, -BLEED_Y, BLEED_W, BLEED_H);
-          drawExplosionBaseLayers(bCtx, age, t, 1);
-          plumeBaked = true;
-        }
-        bg.save();
-        bg.setTransform(1, 0, 0, 1, 0, 0);
-        bg.drawImage(bakedPlumeCanvas, 0, 0);
-        bg.restore();
-        bg.setTransform(CANVAS_SCALE, 0, 0, CANVAS_SCALE, BLEED_X * CANVAS_SCALE, BLEED_Y * CANVAS_SCALE);
-
-        // 疊加表層動態翻騰的核心火團（維持活生生的火焰滾動感，不死板凍結）
-        stampPuffList(bg, liveFirePuffs, age, t, 'source-over', 0.42);
-        stampPuffList(bg, additiveFirePuffs, age, t, 'screen', 0.72);
-      } else {
-        drawExplosionBaseLayers(bg, age, t, easeOut);
-        stampPuffList(bg, additiveFirePuffs, age, t, 'screen', 0.82);
-      }
+      stampPuffList(bg, sootPuffs, age, t, 'source-over', 0.94, fxScale, 1);
+      stampPuffList(bg, powderPuffs, age, t, 'source-over', 0.92, fxScale, 1);
+      stampPuffList(bg, firePuffs, age, t, 'source-over', 0.96, fxScale, 1);
+      stampPuffList(bg, firePuffs.filter((p) => p.additive), age, t, 'screen', 0.82, fxScale, 1);
 
       bg.save();
       bg.globalCompositeOperation = 'screen';
-      const pulse = age >= 0.58 ? 0.94 + 0.08 * Math.sin(t * 7.5) : 1;
       MORTAR_PALETTES.forEach((m) => {
-        const rx = Math.max(20, (m.boss ? 290 : 195) * easeOut * pulse);
-        if (PERF_FLAGS.cacheExplosionAndSparkSprites && mortarGlowSprite) {
-          bg.drawImage(mortarGlowSprite, m.ox - rx, m.oy - 25 - rx, rx * 2, rx * 2);
-        } else {
-          const fg2 = bg.createRadialGradient(m.ox, m.oy - 25, 6, m.ox, m.oy - 25, rx);
-          fg2.addColorStop(0, 'rgba(255, 255, 255, 0.98)');
-          fg2.addColorStop(0.32, 'rgba(254, 240, 138, 0.85)');
-          fg2.addColorStop(0.68, 'rgba(249, 115, 22, 0.35)');
-          fg2.addColorStop(1, 'rgba(249, 115, 22, 0)');
-          bg.fillStyle = fg2;
-          bg.beginPath();
-          bg.arc(m.ox, m.oy - 25, rx, 0, Math.PI * 2);
-          bg.fill();
-        }
+        const rx = Math.max(20, (m.boss ? 290 : 195) * easeOut);
+        const fg2 = bg.createRadialGradient(m.ox, m.oy - 25, 6, m.ox, m.oy - 25, rx);
+        fg2.addColorStop(0, 'rgba(255, 255, 255, 0.98)');
+        fg2.addColorStop(0.32, 'rgba(254, 240, 138, 0.85)');
+        fg2.addColorStop(0.68, 'rgba(249, 115, 22, 0.35)');
+        fg2.addColorStop(1, 'rgba(249, 115, 22, 0)');
+        bg.fillStyle = fg2;
+        bg.beginPath();
+        bg.arc(m.ox, m.oy - 25, rx, 0, Math.PI * 2);
+        bg.fill();
       });
       bg.restore();
 
@@ -852,81 +1098,159 @@ export default {
       if (sparkTime > 0) {
         const fade = age > 2.6 ? 0.78 : Math.max(0.55, 1 - age / 4.4);
         bg.save();
-        if (PERF_FLAGS.cacheExplosionAndSparkSprites && sparkSprite) {
-          const oxOff = BLEED_X * CANVAS_SCALE;
-          const oyOff = BLEED_Y * CANVAS_SCALE;
+        bg.lineCap = 'round';
+        sparks.forEach((sp, idx) => {
+          const st = age > 2.4 ? 0.75 + ((idx * 0.11 + t * 0.55) % 1.55) : sparkTime;
+          const sx = sp.ox + sp.vx * st;
+          const sy = sp.oy + sp.vy * st + 0.5 * 690 * st * st;
+          const prevT = Math.max(0, st - 0.055);
+          const px = sp.ox + sp.vx * prevT;
+          const py = sp.oy + sp.vy * prevT + 0.5 * 690 * prevT * prevT;
+          if (sy > 1560 || sx < -660 || sx > 2580) return;
+
+          const sg = bg.createLinearGradient(px, py, sx, sy);
+          sg.addColorStop(0, 'rgba(249, 115, 22, 0)');
+          sg.addColorStop(0.55, '#F59E0B');
+          sg.addColorStop(1, '#FFFFFF');
+          bg.strokeStyle = sg;
           bg.globalAlpha = fade;
-          for (let idx = 0; idx < sparks.length; idx += 1) {
-            const sp = sparks[idx];
-            const st = age > 2.4 ? 0.75 + ((idx * 0.11 + t * 0.55) % 1.55) : sparkTime;
-            const sx = sp.ox + sp.vx * st;
-            const sy = sp.oy + sp.vy * st + 0.5 * 690 * st * st;
-            if (sy > 1560 || sx < -660 || sx > 2580) continue;
-            const prevT = Math.max(0, st - 0.055);
-            const px = sp.ox + sp.vx * prevT;
-            const py = sp.oy + sp.vy * prevT + 0.5 * 690 * prevT * prevT;
-            const dx = sx - px;
-            const dy = sy - py;
-            const segLen = Math.hypot(dx, dy);
-            if (segLen < 0.5) continue;
+          bg.lineWidth = Math.max(1.2, sp.r * 1.15);
+          bg.beginPath();
+          bg.moveTo(px, py);
+          bg.lineTo(sx, sy);
+          bg.stroke();
 
-            const inv = CANVAS_SCALE / segLen;
-            const cos = dx * inv;
-            const sin = dy * inv;
-            const thickness = Math.max(4.5, sp.r * 4.4);
-            bg.setTransform(cos, sin, -sin, cos, px * CANVAS_SCALE + oxOff, py * CANVAS_SCALE + oyOff);
-            bg.drawImage(sparkSprite, -2, -thickness * 0.5, segLen * 1.14 + 4, thickness);
-          }
+          bg.fillStyle = '#FFFBEB';
+          bg.globalAlpha = fade;
+          bg.beginPath();
+          bg.arc(sx, sy, Math.max(1.3, sp.r * 0.85), 0, Math.PI * 2);
+          bg.fill();
+        });
 
-          bg.setTransform(CANVAS_SCALE, 0, 0, CANVAS_SCALE, oxOff, oyOff);
-          for (let i = 0; i < embers.length; i += 1) {
-            const em = embers[i];
-            const ey = (((em.y + em.vy * t) % 1460) + 1460) % 1460 - 220;
-            const ex = em.x + Math.sin(t * 2.8 + em.ph) * 26;
-            const eSprite = emberSprites[em.c];
-            bg.globalAlpha = 0.55 + 0.35 * Math.sin(t * 6 + em.ph);
-            const d = em.r * 2.3;
-            bg.drawImage(eSprite, ex - d * 0.5, ey - d * 0.5, d, d);
-          }
-        } else {
-          bg.lineCap = 'round';
-          sparks.forEach((sp, idx) => {
-            const st = age > 2.4 ? 0.75 + ((idx * 0.11 + t * 0.55) % 1.55) : sparkTime;
-            const sx = sp.ox + sp.vx * st;
-            const sy = sp.oy + sp.vy * st + 0.5 * 690 * st * st;
-            const prevT = Math.max(0, st - 0.055);
-            const px = sp.ox + sp.vx * prevT;
-            const py = sp.oy + sp.vy * prevT + 0.5 * 690 * prevT * prevT;
-            if (sy > 1560 || sx < -660 || sx > 2580) return;
+        embers.forEach((em) => {
+          const ey = (((em.y + em.vy * t) % 1460) + 1460) % 1460 - 220;
+          const ex = em.x + Math.sin(t * 2.8 + em.ph) * 26;
+          bg.fillStyle = em.c;
+          bg.globalAlpha = 0.55 + 0.35 * Math.sin(t * 6 + em.ph);
+          bg.beginPath();
+          bg.arc(ex, ey, em.r, 0, Math.PI * 2);
+          bg.fill();
+        });
+        bg.restore();
+      }
+    }
 
-            const sg = bg.createLinearGradient(px, py, sx, sy);
-            sg.addColorStop(0, 'rgba(249, 115, 22, 0)');
-            sg.addColorStop(0.55, '#F59E0B');
-            sg.addColorStop(1, '#FFFFFF');
-            bg.strokeStyle = sg;
-            bg.globalAlpha = fade;
-            bg.lineWidth = Math.max(1.2, sp.r * 1.15);
-            bg.beginPath();
-            bg.moveTo(px, py);
-            bg.lineTo(sx, sy);
-            bg.stroke();
+    // Phase 2 高速雙層爆破繪製：底層濃煙維持 visibility:visible + opacity:0 常駐 VRAM，10.73s 零貼圖上傳延遲！
+    let plumeLayerVisible = false;
+    let plumeLockedFull = false;
+    if (plumeBaseCanvas) {
+      plumeBaseCanvas.style.visibility = 'visible';
+      plumeBaseCanvas.style.opacity = '0';
+    }
 
-            bg.fillStyle = '#FFFBEB';
-            bg.globalAlpha = fade;
-            bg.beginPath();
-            bg.arc(sx, sy, Math.max(1.3, sp.r * 0.85), 0, Math.PI * 2);
-            bg.fill();
-          });
+    function hidePlumeBaseLayer() {
+      if (!plumeBaseCanvas) return;
+      if (plumeLayerVisible || plumeLockedFull) {
+        plumeBaseCanvas.style.opacity = '0';
+        plumeLayerVisible = false;
+        plumeLockedFull = false;
+      }
+    }
 
-          embers.forEach((em) => {
-            const ey = (((em.y + em.vy * t) % 1460) + 1460) % 1460 - 220;
-            const ex = em.x + Math.sin(t * 2.8 + em.ph) * 26;
-            bg.fillStyle = em.c;
-            bg.globalAlpha = 0.55 + 0.35 * Math.sin(t * 6 + em.ph);
-            bg.beginPath();
-            bg.arc(ex, ey, em.r, 0, Math.PI * 2);
-            bg.fill();
-          });
+    function drawVolcanicExplosionFast(bg, age, t) {
+      ensurePlumeFullyBaked();
+      const expand = Math.min(1, age / 0.36);
+      const easeOut = 1 - Math.pow(1 - expand, 3);
+
+      // 1. 底層 257 層預烘焙火山濃煙：僅透過 GPU Compositor transform/opacity 炸開，到位後完全鎖定不重繪！
+      if (plumeBaseCanvas) {
+        if (!plumeLayerVisible) {
+          plumeBaseCanvas.style.visibility = 'visible';
+          plumeLayerVisible = true;
+        }
+        if (age < 0.38) {
+          const sc = 0.24 + 0.76 * easeOut;
+          const op = Math.min(1, age / 0.14);
+          plumeBaseCanvas.style.opacity = op.toFixed(3);
+          plumeBaseCanvas.style.transform = `translate3d(0px, ${(1 - easeOut) * 34}px, 0px) scale(${sc.toFixed(4)})`;
+          plumeLockedFull = false;
+        } else if (!plumeLockedFull) {
+          plumeBaseCanvas.style.opacity = '1';
+          plumeBaseCanvas.style.transform = 'translate3d(0px, 0px, 0px) scale(1)';
+          plumeLockedFull = true;
+        }
+      }
+
+      // 2. 上層輕量動態核心火團與硬體 'lighter' 加法高光（零 'screen' Framebuffer Readback！）
+      const puffStride = qualityTier > 0 ? 2 : 1;
+      stampPuffList(bg, coreFirePuffs, age, t, 'source-over', 0.44, fxScale, puffStride);
+      stampPuffList(bg, additiveFirePuffs, age, t, 'lighter', 0.42, fxScale, puffStride);
+
+      bg.save();
+      bg.globalCompositeOperation = 'lighter';
+      const pulse = age >= 0.45 ? 0.92 + 0.08 * Math.sin(t * 7.5) : 1;
+      bg.globalAlpha = 0.76;
+      for (let i = 0; i < MORTAR_PALETTES.length; i += 1) {
+        const m = MORTAR_PALETTES[i];
+        const rx = Math.max(20, (m.boss ? 280 : 185) * easeOut * pulse);
+        bg.drawImage(mortarGlowSprite, m.ox - rx, m.oy - 25 - rx, rx * 2, rx * 2);
+      }
+      bg.restore();
+
+      if (age < 0.9) {
+        const sr = 140 + age * 1720;
+        bg.save();
+        bg.globalCompositeOperation = 'lighter';
+        bg.strokeStyle = 'rgba(254, 243, 199, 0.88)';
+        bg.globalAlpha = Math.max(0, 1 - age / 0.9);
+        bg.lineWidth = Math.max(2, 22 * (1 - age / 0.9));
+        bg.beginPath();
+        bg.ellipse(960, 708, sr, sr * 0.46, 0, 0, Math.PI * 2);
+        bg.stroke();
+        bg.restore();
+      }
+
+      // 3. 零 GC 預烘焙發光火星與飄浮餘燼
+      const sparkTime = Math.min(age, 2.5);
+      if (sparkTime > 0 && sparkSprite) {
+        const fade = age > 2.6 ? 0.78 : Math.max(0.55, 1 - age / 4.4);
+        const sparkStride = qualityTier > 0 ? 2 : 1;
+        const oxOff = bleed.bx * fxScale;
+        const oyOff = bleed.by * fxScale;
+
+        bg.save();
+        bg.globalAlpha = fade;
+        for (let idx = 0; idx < sparks.length; idx += sparkStride) {
+          const sp = sparks[idx];
+          const st = age > 2.4 ? 0.75 + ((idx * 0.11 + t * 0.55) % 1.55) : sparkTime;
+          const sx = sp.ox + sp.vx * st;
+          const sy = sp.oy + sp.vy * st + 0.5 * 690 * st * st;
+          if (sy > 1560 || sx < -660 || sx > 2580) continue;
+          const prevT = Math.max(0, st - 0.055);
+          const px = sp.ox + sp.vx * prevT;
+          const py = sp.oy + sp.vy * prevT + 0.5 * 690 * prevT * prevT;
+          const dx = sx - px;
+          const dy = sy - py;
+          const segLen = Math.hypot(dx, dy);
+          if (segLen < 0.5) continue;
+
+          const inv = fxScale / segLen;
+          const cos = dx * inv;
+          const sin = dy * inv;
+          const thickness = Math.max(4.5, sp.r * 4.4);
+          bg.setTransform(cos, sin, -sin, cos, px * fxScale + oxOff, py * fxScale + oyOff);
+          bg.drawImage(sparkSprite, -2, -thickness * 0.5, segLen * 1.14 + 4, thickness);
+        }
+
+        bg.setTransform(fxScale, 0, 0, fxScale, oxOff, oyOff);
+        for (let i = 0; i < embers.length; i += sparkStride) {
+          const em = embers[i];
+          const ey = (((em.y + em.vy * t) % 1460) + 1460) % 1460 - 220;
+          const ex = em.x + Math.sin(t * 2.8 + em.ph) * 26;
+          const eSprite = emberSprites[em.c];
+          bg.globalAlpha = 0.55 + 0.35 * Math.sin(t * 6 + em.ph);
+          const d = em.r * 2.3;
+          bg.drawImage(eSprite, ex - d * 0.5, ey - d * 0.5, d, d);
         }
         bg.restore();
       }
@@ -935,20 +1259,35 @@ export default {
     const vfx = { mode: 'intro', color: '#E53935', t: 0, blastAge: -1 };
     let tickerActive = false;
     let lastTs = performance.now();
+    let slowFrameStreak = 0;
+    let canvasWasDirty = true;
 
-    function invalidatePlumeCache() {
-      plumeBaked = false;
+    function downgradePyroTierIfNeeded(rawDtMs) {
+      if (!useDualExplosion || qualityTier > 0 || vfx.mode !== 'finale') return;
+      if (rawDtMs > 20.5 && rawDtMs < 180) {
+        slowFrameStreak += 1;
+        if (slowFrameStreak >= 6) {
+          qualityTier = 1;
+          fxScale = 0.52;
+          syncCanvasGeometry(false);
+        }
+      } else if (rawDtMs <= 18) {
+        slowFrameStreak = Math.max(0, slowFrameStreak - 1);
+      }
     }
 
     function renderFrame(dt) {
       vfx.t += dt;
       if (vfx.blastAge >= 0) vfx.blastAge += dt;
 
-      updateScarves(vfx.t);
-      bgCtx.setTransform(CANVAS_SCALE, 0, 0, CANVAS_SCALE, BLEED_X * CANVAS_SCALE, BLEED_Y * CANVAS_SCALE);
-      bgCtx.clearRect(-BLEED_X, -BLEED_Y, BLEED_W, BLEED_H);
+      updateScarves(vfx.t, vfx.blastAge);
 
       if (vfx.mode === 'solo') {
+        hidePlumeBaseLayer();
+        bgCtx.setTransform(fxScale, 0, 0, fxScale, bleed.bx * fxScale, bleed.by * fxScale);
+        bgCtx.clearRect(-bleed.bx, -bleed.by, bleed.bw, bleed.bh);
+        canvasWasDirty = true;
+
         bgCtx.save();
         bgCtx.strokeStyle = vfx.color;
         bgCtx.globalAlpha = 0.22;
@@ -972,15 +1311,30 @@ export default {
         bgCtx.stroke();
         bgCtx.restore();
       } else if (vfx.mode === 'finale' && vfx.blastAge >= 0) {
-        drawVolcanicExplosion(bgCtx, vfx.blastAge, vfx.t);
+        bgCtx.setTransform(fxScale, 0, 0, fxScale, bleed.bx * fxScale, bleed.by * fxScale);
+        bgCtx.clearRect(-bleed.bx, -bleed.by, bleed.bw, bleed.bh);
+        canvasWasDirty = true;
+        if (useDualExplosion) {
+          drawVolcanicExplosionFast(bgCtx, vfx.blastAge, vfx.t);
+        } else {
+          drawVolcanicExplosionRaw(bgCtx, vfx.blastAge, vfx.t);
+        }
+      } else {
+        hidePlumeBaseLayer();
+        if (canvasWasDirty) {
+          bgCtx.setTransform(fxScale, 0, 0, fxScale, bleed.bx * fxScale, bleed.by * fxScale);
+          bgCtx.clearRect(-bleed.bx, -bleed.by, bleed.bw, bleed.bh);
+          canvasWasDirty = false;
+        }
       }
     }
 
-    // 合併進單一 gsap.ticker，讓關節變換、圍巾路徑與 Canvas 2D 在同一幀同步提交合成
     function onGsapTick() {
       const now = performance.now();
-      const dt = Math.min(0.05, Math.max(0.001, (now - lastTs) / 1000));
+      const rawDtMs = now - lastTs;
+      const dt = Math.min(0.05, Math.max(0.001, rawDtMs / 1000));
       lastTs = now;
+      downgradePyroTierIfNeeded(rawDtMs);
       renderFrame(dt);
     }
 
@@ -999,8 +1353,7 @@ export default {
       }
     }
 
-    // 初始先更新一次圍巾路徑，確保縮圖幾何完整
-    updateScarves(0);
+    updateScarves(0, -1);
 
     // =========================================================================
     // 正向運動學（FK）骨架綁定與空中落地關節控制器
@@ -1009,11 +1362,14 @@ export default {
     const scales = {};
     const rigParts = {};
     RANGERS.forEach((r) => {
-      const slot = q(`#slot-${r.id}`);
-      const scaleEl = q(`#scale-${r.id}`);
       const actor = q(`#hero-${r.id}`);
-      slots[r.id] = slot;
-      scales[r.id] = scaleEl;
+      if (useGpuHeroLayers && gpuHeroSlots[r.id]) {
+        slots[r.id] = gpuHeroSlots[r.id];
+        scales[r.id] = gpuHeroSlots[r.id];
+      } else {
+        slots[r.id] = q(`#slot-${r.id}`);
+        scales[r.id] = q(`#scale-${r.id}`);
+      }
       rigParts[r.id] = {
         hipBase: Number(actor.dataset.hipBase),
         shadow: actor.querySelector('.ground-shadow'),
@@ -1054,7 +1410,7 @@ export default {
       gsap.set(pt.padR, { rotation: Math.max(-26, Math.min(20, (p.uarmR + 25) * 0.24)), svgOrigin: '0 0' });
     }
 
-    const cameraRig = q('#camera-rig');
+    const cameraTarget = useGpuHeroLayers && cameraRigWrap ? cameraRigWrap : q('#camera-rig');
     const soloCutinChrome = q('#solo-cutin-chrome');
     const cutinBand = q('#cutin-band');
     const aerialFxLayer = q('#aerial-fx-layer');
@@ -1067,11 +1423,17 @@ export default {
     const soloRoleText = q('#solo-role-text');
     const soloNameText = q('#solo-name-text');
     const soloNameCard = q('#solo-name-card');
-    const fiveSplitScreen = q('#five-split-screen');
+    const fiveSplitTarget = useGpuFiveSplit && splitGpuRoot ? splitGpuRoot : q('#five-split-screen');
     const finaleNames = q('#finale-names');
     const finaleSubtitle = q('#finale-subtitle');
     const impactFlash = q('#impact-flash');
     const allSlotEls = Object.values(slots);
+
+    function setHeroVisibilityMap(visibleIds) {
+      HERO_PAINTER_ORDER.forEach((hid) => {
+        heroVisibleState[hid] = visibleIds.includes(hid);
+      });
+    }
 
     function scheduleHumanAerialLanding(timeline, rCfg, destX, destY, destScale, fromX, fromY, fromRot, tStart, showTrail = false) {
       const id = rCfg.id;
@@ -1110,6 +1472,10 @@ export default {
       };
 
       const flyDur = 0.34;
+      timeline.call(() => {
+        heroVisibleState[id] = true;
+      }, null, tStart);
+
       timeline.fromTo(
         slots[id],
         { x: fromX, rotation: fromRot, autoAlpha: 0 },
@@ -1122,12 +1488,22 @@ export default {
         { y: destY, duration: flyDur, ease: 'power2.in', immediateRender: false },
         tStart,
       );
-      timeline.fromTo(
-        scales[id],
-        { scale: destScale * 0.84, svgOrigin: '0 0' },
-        { scale: destScale, svgOrigin: '0 0', duration: flyDur, ease: 'power1.out', immediateRender: false },
-        tStart,
-      );
+      if (useGpuHeroLayers) {
+        timeline.fromTo(
+          scales[id],
+          { scale: destScale * 0.84 },
+          { scale: destScale, duration: flyDur, ease: 'power1.out', immediateRender: false },
+          tStart,
+        );
+      } else {
+        timeline.fromTo(
+          scales[id],
+          { scale: destScale * 0.84, svgOrigin: '0 0' },
+          { scale: destScale, svgOrigin: '0 0', duration: flyDur, ease: 'power1.out', immediateRender: false },
+          tStart,
+        );
+      }
+
       const shRx = Number(pt.shadow.dataset.rx || 80);
       timeline.fromTo(
         pt.shadow,
@@ -1214,7 +1590,7 @@ export default {
         soloCutinChrome,
         aerialFxLayer,
         soloOverlay,
-        fiveSplitScreen,
+        fiveSplitTarget,
         finaleNames,
         finaleSubtitle,
         impactFlash,
@@ -1224,6 +1600,13 @@ export default {
     gsap.set(introOverlay, { autoAlpha: 1 });
     gsap.set(henshinCrest, { autoAlpha: 0, scale: 0.45, svgOrigin: '0 0' });
     RANGERS.forEach((r) => setPoseInstant(r.id, r.pose));
+    // 預熱五分割 GPU 圖層至 VRAM（維持 opacity: 0 但 visibility: visible，消除 9.87s 首幀上傳頓挫）
+    if (useGpuFiveSplit && splitGpuRoot) {
+      gsap.set(splitGpuRoot, { opacity: 0, visibility: 'visible' });
+      gpuSplitSlices.forEach((sl, idx) => {
+        gsap.set(sl, { y: idx % 2 === 0 ? -2160 : 2160, opacity: 0 });
+      });
+    }
 
     let tl = null;
     function isLiveTweening() {
@@ -1233,7 +1616,7 @@ export default {
     function shock(n = 14) {
       if (!isLiveTweening()) return;
       gsap.fromTo(
-        cameraRig,
+        cameraTarget,
         { x: -n, y: n * 0.65 },
         { x: 0, y: 0, duration: 0.36, ease: 'elastic.out(1.4,0.25)', overwrite: 'auto' },
       );
@@ -1250,12 +1633,13 @@ export default {
 
     tl.addLabel('step-0', 0);
 
-    // 0.00s - 0.98s：直接進正中央變身徽章「行銷 5.0 戰隊・變身！！」（無感謝聆聽假收尾）
+    // 0.00s - 0.98s：直接進正中央變身徽章「行銷 5.0 戰隊・變身！！」
     tl.call(
       () => {
         vfx.mode = 'intro';
         vfx.blastAge = -1;
-        invalidatePlumeCache();
+        setHeroVisibilityMap([]);
+        hidePlumeBaseLayer();
       },
       null,
       0,
@@ -1286,6 +1670,7 @@ export default {
           vfx.mode = 'solo';
           vfx.color = r.suitMain;
           vfx.blastAge = -1;
+          setHeroVisibilityMap([r.id]);
           cutinBand.setAttribute('fill', r.suitMain);
           soloRoleText.textContent = r.role;
           soloNameText.textContent = r.name;
@@ -1322,6 +1707,7 @@ export default {
       () => {
         vfx.mode = 'assemble';
         vfx.blastAge = -1;
+        setHeroVisibilityMap([]);
       },
       null,
       8.4,
@@ -1344,10 +1730,14 @@ export default {
       }
     });
 
-    // 9.87s - 10.70s：五分割斜切特寫高潮（上下出血至 ±2160，完整覆蓋 3:2 / 4:3 螢幕）
-    tl.set(aerialFxLayer, { autoAlpha: 0 }, 9.87).set(fiveSplitScreen, { autoAlpha: 1 }, 9.87);
+    // 9.87s - 10.70s：五分割斜切特寫高潮（5 片獨立 GPU 合成層高速 translate3d 滑入）
+    tl.set(aerialFxLayer, { autoAlpha: 0 }, 9.87).set(
+      fiveSplitTarget,
+      useGpuFiveSplit ? { opacity: 1 } : { autoAlpha: 1 },
+      9.87,
+    );
     [0, 1, 2, 3, 4].forEach((i) => {
-      const slice = q(`#split-slice-${i}`);
+      const slice = useGpuFiveSplit && gpuSplitSlices[i] ? gpuSplitSlices[i] : q(`#split-slice-${i}`);
       tl.fromTo(
         slice,
         { y: i % 2 === 0 ? -2160 : 2160, opacity: 0 },
@@ -1356,12 +1746,13 @@ export default {
       );
     });
 
-    // 10.73s：作畫反白衝擊幀 ＋ FBM 體積火山火藥大爆破（純視覺無音效）
+    // 10.73s：作畫反白衝擊幀 ＋ 雙層 FBM 火山火藥大爆破（0ms 預烘焙秒開，純視覺無音效）
     tl.call(
       () => {
         vfx.mode = 'finale';
         vfx.blastAge = 0.01;
-        invalidatePlumeCache();
+        plumeLockedFull = false;
+        setHeroVisibilityMap(HERO_PAINTER_ORDER);
         if (isLiveTweening()) {
           if (PERF_FLAGS.gpuSakugaImpact) {
             sakugaOverlay.classList.add('is-active');
@@ -1378,7 +1769,7 @@ export default {
       10.73,
     );
 
-    tl.set(fiveSplitScreen, { autoAlpha: 0 }, 10.75)
+    tl.set(fiveSplitTarget, useGpuFiveSplit ? { opacity: 0 } : { autoAlpha: 0 }, 10.75)
       .fromTo(
         impactFlash,
         { autoAlpha: 0.95 },
@@ -1386,7 +1777,7 @@ export default {
         10.75,
       )
       .fromTo(
-        cameraRig,
+        cameraTarget,
         { scale: 1.07 },
         { scale: 1, duration: 0.72, ease: 'power3.out', immediateRender: false },
         10.75,
@@ -1409,30 +1800,37 @@ export default {
     function applyFinaleSnapshot(blastSnapAge = 1.35) {
       vfx.mode = 'finale';
       vfx.blastAge = blastSnapAge;
+      plumeLockedFull = false;
+      setHeroVisibilityMap(HERO_PAINTER_ORDER);
       sakugaOverlay.classList.remove('is-active');
       container.classList.remove('sakuga-impact');
       viewportRoot?.classList.remove('sakuga-impact');
       gsap.set(
-        [introOverlay, soloCutinChrome, aerialFxLayer, soloOverlay, fiveSplitScreen, impactFlash],
+        [introOverlay, soloCutinChrome, aerialFxLayer, soloOverlay, impactFlash],
         { autoAlpha: 0 },
       );
-      gsap.set(cameraRig, { x: 0, y: 0, scale: 1 });
+      gsap.set(fiveSplitTarget, useGpuFiveSplit ? { opacity: 0 } : { autoAlpha: 0 });
+      gsap.set(cameraTarget, { x: 0, y: 0, scale: 1 });
       RANGERS.forEach((r) => {
         const f = FORMATION[r.id];
         gsap.set(slots[r.id], { x: f.x, y: f.y, rotation: 0, autoAlpha: 1 });
-        gsap.set(scales[r.id], { scale: f.scale, svgOrigin: '0 0' });
+        if (useGpuHeroLayers) {
+          gsap.set(scales[r.id], { scale: f.scale });
+        } else {
+          gsap.set(scales[r.id], { scale: f.scale, svgOrigin: '0 0' });
+        }
         const shRx = Number(rigParts[r.id].shadow.dataset.rx || 80);
         gsap.set(rigParts[r.id].shadow, { attr: { rx: shRx, ry: 14 }, opacity: 1 });
         setPoseInstant(r.id, r.pose);
       });
       gsap.set(finaleNames, { autoAlpha: 1 });
       gsap.set(finaleSubtitle, { y: 892, autoAlpha: 1 });
-      ensurePyroSprites();
+      ensurePlumeFullyBaked();
       renderFrame(0.016);
     }
 
     // 點擊任一隊員觸發特攝台詞氣泡
-    svg.querySelectorAll('.hero-actor').forEach((actor) => {
+    container.querySelectorAll('.hero-actor').forEach((actor) => {
       actor.addEventListener('click', (e) => {
         e.stopPropagation();
         if (tl.time() < 10.75) return;
@@ -1442,8 +1840,10 @@ export default {
         if (scEl) {
           gsap.fromTo(
             scEl,
-            { scale: baseScale * 1.07, svgOrigin: '0 0' },
-            { scale: baseScale, svgOrigin: '0 0', duration: 0.4, ease: 'elastic.out(1.2,0.4)' },
+            useGpuHeroLayers ? { scale: baseScale * 1.07 } : { scale: baseScale * 1.07, svgOrigin: '0 0' },
+            useGpuHeroLayers
+              ? { scale: baseScale, duration: 0.4, ease: 'elastic.out(1.2,0.4)' }
+              : { scale: baseScale, svgOrigin: '0 0', duration: 0.4, ease: 'elastic.out(1.2,0.4)' },
           );
         }
         const rect = container.getBoundingClientRect();
@@ -1476,7 +1876,8 @@ export default {
       sakugaOverlay.classList.remove('is-active');
       vfx.mode = 'intro';
       vfx.blastAge = -1;
-      invalidatePlumeCache();
+      slowFrameStreak = 0;
+      hidePlumeBaseLayer();
       tl.seek('step-0', true);
       startRenderLoop();
       tl.tweenTo('step-1', {

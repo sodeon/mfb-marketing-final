@@ -596,22 +596,32 @@ function renderOverviewThumbnails() {
     const stageSnapshot = document.createElement('div');
     stageSnapshot.className = 'slide-thumb-stage';
 
-    const svgEl = slide.container.querySelector('svg.slide-svg');
-    if (svgEl) {
-      const clone = svgEl.cloneNode(true);
-      clone.removeAttribute('id');
-      clone.style.opacity = '1';
-      clone.style.visibility = 'visible';
-      clone.querySelectorAll('[id]').forEach((node) => {
+    const dedupeCloneIds = (root, subIdx = 0) => {
+      root.removeAttribute('id');
+      root.querySelectorAll('[id]').forEach((node) => {
         const oldId = node.getAttribute('id');
-        const newId = `thumb-${idx}-${oldId}`;
+        const newId = `thumb-${idx}-${subIdx}-${oldId}`;
         node.setAttribute('id', newId);
-        clone.querySelectorAll(`[clip-path="url(#${oldId})"]`).forEach((ref) => {
-          ref.setAttribute('clip-path', `url(#${newId})`);
+        ['clip-path', 'fill', 'stroke', 'filter'].forEach((attr) => {
+          root.querySelectorAll(`[${attr}="url(#${oldId})"]`).forEach((ref) => {
+            ref.setAttribute(attr, `url(#${newId})`);
+          });
         });
       });
+    };
+
+    const visualLayers = slide.container.querySelectorAll(
+      'svg.slide-svg, .sentai-camera-rig-wrap, svg.sentai-hud-svg',
+    );
+    visualLayers.forEach((layerEl, lIdx) => {
+      const clone = layerEl.cloneNode(true);
+      if (clone.tagName.toLowerCase() === 'svg') {
+        clone.style.opacity = '1';
+        clone.style.visibility = 'visible';
+      }
+      dedupeCloneIds(clone, lIdx);
       stageSnapshot.appendChild(clone);
-    }
+    });
 
     preview.appendChild(stageSnapshot);
     slide.timeline.seek(origTime, false);
@@ -708,7 +718,19 @@ function isCurrentStepVideo() {
   return slide.labels[currentStepIdx] === slide.videoStepLabel;
 }
 
+function warmNearbySlideMedia(centerIdx) {
+  if (!PERF_FLAGS.lazyVideoPreload) return;
+  for (const idx of [centerIdx, centerIdx + 1]) {
+    const s = mountedSlides[idx];
+    if (!s) continue;
+    s.container.querySelectorAll('video[preload="none"]').forEach((v) => {
+      v.setAttribute('preload', 'metadata');
+    });
+  }
+}
+
 function updateHud() {
+  warmNearbySlideMedia(currentSlideIdx);
   savePosition(currentSlideIdx, currentStepIdx);
   speakerNotes?.sync();
 }

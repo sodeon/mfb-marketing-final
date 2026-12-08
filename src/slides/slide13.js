@@ -1,4 +1,5 @@
 import workoutPoster from '../img/anthropic-workout.jpg';
+import { PERF_FLAGS } from '../perfConfig.js';
 import { mountReadingSlide } from './readingSlideFrame.js';
 
 export default {
@@ -107,7 +108,7 @@ export default {
           poster="${workoutPoster}"
           controls
           playsinline
-          preload="metadata"
+          preload="${PERF_FLAGS.lazyVideoPreload ? 'none' : 'metadata'}"
           data-interactive="true"
         ></video>
       </div>

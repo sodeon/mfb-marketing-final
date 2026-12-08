@@ -1,4 +1,5 @@
 import rough from 'roughjs';
+import { PERF_FLAGS } from './perfConfig.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -816,7 +817,7 @@ export function createCinemaVideoLayer(
         src="${src}"
         poster="${poster}"
         playsinline
-        preload="metadata"
+        preload="${PERF_FLAGS.lazyVideoPreload ? 'none' : 'metadata'}"
         controls
         data-interactive="true"
         style="width: 100%; height: 100%; object-fit: cover; display: block; background: #000;"

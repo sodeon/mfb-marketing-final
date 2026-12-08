@@ -152,6 +152,10 @@ body:fullscreen,
   pointer-events: none;
 }
 
+body.perf-compositing .slide-container:not(.is-active):not(.is-transitioning) {
+  contain: layout style paint;
+}
+
 body.perf-compositing .slide-container.is-active,
 body.perf-compositing .slide-container.is-transitioning,
 body.perf-compositing .morph-overlay {
@@ -610,6 +614,20 @@ body.is-touch .slide-overview-kbd-hint {
   top: -460px;
   width: 3200px;
   height: 2000px;
+  z-index: 1;
+}
+
+.sentai-plume-base {
+  transform-origin: 50% 64%;
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.sentai-pyro-fx {
+  will-change: transform;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
 }
 
 .sentai-svg {
@@ -618,8 +636,87 @@ body.is-touch .slide-overview-kbd-hint {
   overflow: visible;
 }
 
+/* Phase 2：獨立 HTML GPU 鏡頭與五人角色合成層（飛行與震動 0 次 SVG 向量重光柵化） */
+.sentai-camera-rig-wrap {
+  position: absolute;
+  inset: 0;
+  width: 1920px;
+  height: 1080px;
+  z-index: 3;
+  pointer-events: none;
+  transform-origin: 960px 540px;
+  will-change: transform;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.sentai-hero-gpu-slot {
+  position: absolute;
+  left: -250px;
+  top: -510px;
+  width: 520px;
+  height: 580px;
+  pointer-events: none;
+  transform-origin: 250px 510px;
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.sentai-hero-gpu-slot svg {
+  display: block;
+  width: 520px;
+  height: 580px;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.sentai-hero-gpu-slot .hero-actor,
 .sentai-svg .hero-actor {
+  pointer-events: auto;
   cursor: pointer;
+}
+
+.sentai-hud-svg {
+  position: absolute;
+  inset: 0;
+  width: 1920px;
+  height: 1080px;
+  z-index: 5;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.sentai-split-gpu-root {
+  position: absolute;
+  left: -700px;
+  top: -540px;
+  width: 3320px;
+  height: 2160px;
+  background: #0a0810;
+  z-index: 6;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  overflow: hidden;
+}
+
+.sentai-split-gpu-slice {
+  position: absolute;
+  inset: 0;
+  width: 3320px;
+  height: 2160px;
+  pointer-events: none;
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.sentai-split-gpu-slice svg {
+  display: block;
+  width: 3320px;
+  height: 2160px;
+  pointer-events: none;
 }
 
 .sentai-quote-bubble {
