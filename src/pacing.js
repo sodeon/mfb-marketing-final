@@ -33,9 +33,15 @@ export const SLIDE_PACING = {
     autoPlayDuration: 1.25,
   },
   'slide-05': {
-    // 進頁自動演完事件摘要與三道界線檢核 → 按 1 下展開放映 Dear Sydney 影片
+    // 進頁自動演完事件摘要與三道界線檢核 → 按 1 下展開放映 Dear Sydney 影片 → 再按 1 下跳離影片進第 6 頁
     autoPlayFrom: 'step-0',
     stops: ['step-2', 'step-video'],
     autoPlayDuration: 1.35,
+  },
+  'slide-06': {
+    // 離開第 5 頁影片滑入後，自動一氣呵成畫完 2×2 座標軸、原點雙向標示與 2020→2024→2026 演進（頁內 0 額外點擊）
+    autoPlayFrom: 'step-0',
+    stops: ['step-2'],
+    autoPlayDuration: 1.65,
   },
 };

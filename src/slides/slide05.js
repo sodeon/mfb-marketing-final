@@ -30,7 +30,7 @@ export default {
     'step-2':
       '三道界線全踩紅線：主導權從人交給 AI、情感從本人變成 AI 代筆、AI 從檢索具象化越界去取代情感表達。按下一步直接播影片看這段爭議廣告。',
     'step-video':
-      '【影片放映中】2024 巴黎奧運 — Dear Sydney。按空白鍵可暫停/繼續，按 → 離開影片。',
+      '【影片放映中】2024 巴黎奧運 — Dear Sydney。按空白鍵可暫停/繼續，按 → 立即離開影片進入第 6 頁定性總結。',
   },
   mount(container) {
     const svg = createStageSvg('svg-slide-05');
@@ -241,7 +241,6 @@ export default {
       poster: dearSydneyPhoto,
       accentColor: THEME.red,
       badgeText: '2024 巴黎奧運 — Dear Sydney（反例）',
-      hintText: '空白鍵 暫停/播放 · 按 ← 返回投影片',
       originBox: heroCard.photoBox,
     });
 

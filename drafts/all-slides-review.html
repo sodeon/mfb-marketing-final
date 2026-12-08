@@ -1476,81 +1476,104 @@
         part: 'jenny',
         speaker: '武怡君（收尾交棒）',
         speakerCls: 'spk-jenny',
-        status: 'todo',
-        statusText: '定案 · 2×2 象限',
+        status: 'done',
+        statusText: '已做無縫',
         eyebrow: '理論檢視 · 3.0 與 5.0 定性總結',
         eyebrowClass: 'blue',
         title: '三支皆從人本出發，成敗分在「界線」與「落地」',
-        sub: '以「3.0 人本界線 × 5.0 技術無摩擦落地」四象限收束上半場定性結論，並交棒下半場檢驗量化與財務',
+        sub: '以 0 點為基準建立「Y 軸：3.0 人本界線 × X 軸：5.0 技術落地」座標系，收束上半場定性結論',
         source: '參考原版完整理論表與波蘭尼悖論：Slide 12',
-        notes: '【武怡君收尾 → 交棒郭彥鼎】以 2×2 理論象限收束上半場：三支廣告分佔三個象限——左上 2020 Loretta（有人本初心、技術未到位）、右下 2024 Dear Sydney（生成技術已流暢、卻越過 3.0 人本界線）、右上黃金區 2026 New Home（唯一雙達標），虛線弧呈現六年演進軌跡。最後一句拋球交棒給彥鼎看量化評分與財務！',
+        notes: '【武怡君收尾 → 交棒郭彥鼎 · 已做無縫（頁內 0 額外點擊自動連播）】離開第 5 頁影片後自動畫出 X/Y 十字座標軸與 0 點雙向基準箭頭，依序落點 2020 Loretta（左上）→ 2024 Dear Sydney（右下）→ 2026 New Home（右上＋手繪綠框）。講完直接交棒給彥鼎進第 7 頁：「定性上《New Home》唯一雙達標——那業界量化評分與真實財務數據怎麼看？」',
         render: () => `
-          <div style="flex:1; background:#FFFFFF; border:2.5px solid var(--ink); border-radius:18px; padding:12px 18px; box-shadow:5px 5px 0 rgba(26,26,26,0.08); display:flex; flex-direction:column; min-height:0;">
-            <svg viewBox="0 0 1120 390" style="width:100%; flex:1; min-height:0; display:block;">
+          <div style="flex:1; display:flex; flex-direction:column; min-height:0;">
+            <svg viewBox="0 0 1156 468" style="width:100%; flex:1; min-height:0; display:block;">
               <defs>
                 <marker id="qAxis" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
                   <path d="M 0 1 L 9 5 L 0 9 z" fill="#1A1A1A" />
                 </marker>
-                <marker id="qStep" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-                  <path d="M 0 1 L 9 5 L 0 9 z" fill="#8A867D" />
+                <marker id="qUpG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+                  <path d="M 0 1 L 9 5 L 0 9 z" fill="#1B8A5A" />
+                </marker>
+                <marker id="qDnR" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+                  <path d="M 0 1 L 9 5 L 0 9 z" fill="#E53935" />
+                </marker>
+                <marker id="qRtB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+                  <path d="M 0 1 L 9 5 L 0 9 z" fill="#1E64D8" />
+                </marker>
+                <marker id="qLtM" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+                  <path d="M 0 1 L 9 5 L 0 9 z" fill="#757575" />
+                </marker>
+                <marker id="qStep" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+                  <path d="M 0 1 L 9 5 L 0 9 z" fill="#757575" />
                 </marker>
               </defs>
 
-              <!-- 4 Quadrant Backgrounds -->
-              <rect x="176" y="26" width="445" height="152" rx="14" fill="#F4F8FE" />
-              <rect x="633" y="26" width="445" height="152" rx="14" fill="#EAF7F0" stroke="#1B8A5A" stroke-width="2" stroke-dasharray="6 4" />
-              <rect x="176" y="190" width="445" height="152" rx="14" fill="#F7F6F2" />
-              <rect x="633" y="190" width="445" height="152" rx="14" fill="#FEF2F2" />
+              <!-- Main Mathematical X & Y Axes directly on open dot-grid whiteboard (Origin x0=614, y0=214) -->
+              <line x1="234" y1="214" x2="1018" y2="214" stroke="#1A1A1A" stroke-width="3.2" stroke-linecap="round" marker-end="url(#qAxis)" />
+              <line x1="614" y1="392" x2="614" y2="38" stroke="#1A1A1A" stroke-width="3.2" stroke-linecap="round" marker-end="url(#qAxis)" />
 
-              <!-- Center Axes (Crosshair at x=627, y=184) -->
-              <line x1="168" y1="184" x2="1096" y2="184" stroke="#1A1A1A" stroke-width="3" marker-end="url(#qAxis)" />
-              <line x1="627" y1="352" x2="627" y2="14" stroke="#1A1A1A" stroke-width="3" marker-end="url(#qAxis)" />
+              <!-- Axis Name Badges & Origin 0 -->
+              <rect x="526" y="2" width="176" height="28" rx="14" fill="#1A1A1A" />
+              <text x="614" y="20.5" text-anchor="middle" font-size="13" font-weight="900" fill="#FFFFFF">Y 軸｜3.0 人本界線</text>
 
-              <!-- Y-Axis Left Labels (3.0 Human Spirit Boundary) -->
-              <rect x="14" y="68" width="142" height="68" rx="12" fill="#E7F5EE" stroke="#1B8A5A" stroke-width="2" />
-              <text x="85" y="96" text-anchor="middle" font-size="14" font-weight="900" fill="#1B8A5A">✓ 守住 3.0 界線</text>
-              <text x="85" y="118" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1A1A1A">人類主導真誠情感</text>
+              <rect x="1028" y="199" width="124" height="30" rx="15" fill="#1A1A1A" />
+              <text x="1090" y="218.5" text-anchor="middle" font-size="13" font-weight="900" fill="#FFFFFF">X 軸｜5.0 技術</text>
 
-              <rect x="14" y="232" width="142" height="68" rx="12" fill="#FDECEC" stroke="#E53935" stroke-width="2" />
-              <text x="85" y="260" text-anchor="middle" font-size="14" font-weight="900" fill="#E53935">✕ 越過 3.0 界線</text>
-              <text x="85" y="282" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1A1A1A">AI 代筆取代心聲</text>
+              <circle cx="614" cy="214" r="5" fill="#1A1A1A" />
+              <text x="601" y="233" text-anchor="end" font-size="15" font-weight="900" fill="#66635C">0</text>
 
-              <!-- X-Axis Bottom Labels (5.0 Frictionless Tech) -->
-              <text x="398" y="374" text-anchor="middle" font-size="14.5" font-weight="900" fill="#66635C">← ✕ 5.0 技術未到位（高摩擦／背指令）</text>
-              <text x="856" y="374" text-anchor="middle" font-size="14.5" font-weight="900" fill="#1E64D8">✓ 5.0 生成技術流暢可用（自然語意／多模態） →</text>
+              <!-- Mathematical Y=0 Reference Guides on Left (x=202) -->
+              <line x1="192" y1="214" x2="234" y2="214" stroke="#C8C3B8" stroke-width="2" stroke-dasharray="5 5" />
+              <circle cx="202" cy="214" r="4" fill="#757575" />
+              <line x1="202" y1="202" x2="202" y2="66" stroke="#1B8A5A" stroke-width="3" stroke-linecap="round" marker-end="url(#qUpG)" />
+              <text x="186" y="126" text-anchor="end" font-size="17" font-weight="900" fill="#1B8A5A">✓ 守住 3.0 界線</text>
+              <text x="186" y="150" text-anchor="end" font-size="13.5" font-weight="700" fill="#1A1A1A">人類主導真誠情感</text>
+
+              <line x1="202" y1="226" x2="202" y2="362" stroke="#E53935" stroke-width="3" stroke-linecap="round" marker-end="url(#qDnR)" />
+              <text x="186" y="290" text-anchor="end" font-size="17" font-weight="900" fill="#E53935">✕ 越過 3.0 界線</text>
+              <text x="186" y="314" text-anchor="end" font-size="13.5" font-weight="700" fill="#1A1A1A">AI 代筆取代心聲</text>
+
+              <!-- Mathematical X=0 Reference Guides on Bottom (y=418) -->
+              <line x1="614" y1="392" x2="614" y2="428" stroke="#C8C3B8" stroke-width="2" stroke-dasharray="5 5" />
+              <circle cx="614" cy="418" r="4" fill="#757575" />
+              <line x1="628" y1="418" x2="968" y2="418" stroke="#1E64D8" stroke-width="3" stroke-linecap="round" marker-end="url(#qRtB)" />
+              <text x="632" y="448" text-anchor="start" font-size="15.5" font-weight="900" fill="#1E64D8">✓ 5.0 技術流暢落地（自然語意／多模態）</text>
+
+              <line x1="600" y1="418" x2="266" y2="418" stroke="#757575" stroke-width="3" stroke-linecap="round" marker-end="url(#qLtM)" />
+              <text x="596" y="448" text-anchor="end" font-size="15.5" font-weight="900" fill="#66635C">✕ 5.0 技術未到位（高摩擦／背指令）</text>
 
               <!-- Bottom-Left Empty Quadrant Caption -->
-              <text x="398" y="272" text-anchor="middle" font-size="15" font-weight="700" fill="#A8A298">（無技術亦無人本 · 純噱頭區）</text>
+              <text x="424" y="308" text-anchor="middle" font-size="15.5" font-weight="700" fill="#A6A196">（無技術亦無人本 · 純噱頭區）</text>
 
               <!-- Top-Left Card: 2020 Loretta -->
-              <rect x="224" y="48" width="348" height="108" rx="16" fill="#FFFFFF" stroke="#1E64D8" stroke-width="3" />
-              <rect x="242" y="64" width="126" height="26" rx="13" fill="#EAF1FC" />
-              <text x="305" y="82" text-anchor="middle" font-size="13" font-weight="900" fill="#1E64D8">敘事成功 · 產品斷層</text>
-              <text x="242" y="116" font-size="22" font-weight="900" fill="#1E64D8">2020 · Loretta</text>
-              <text x="242" y="140" font-size="14" font-weight="700" fill="#66635C">有人本初心，但傳統語音助理未落地</text>
+              <rect x="256" y="64" width="324" height="120" rx="18" fill="rgba(26,26,26,0.08)" />
+              <rect x="252" y="60" width="324" height="120" rx="18" fill="#FFFFFF" stroke="#1E64D8" stroke-width="3" />
+              <rect x="272" y="76" width="136" height="26" rx="13" fill="#1E64D8" />
+              <text x="340" y="93.5" text-anchor="middle" font-size="12.5" font-weight="900" fill="#FFFFFF">敘事成功 · 產品斷層</text>
+              <text x="272" y="132" font-size="23" font-weight="900" fill="#1E64D8">2020 · Loretta</text>
+              <text x="272" y="160" font-size="14.5" font-weight="700" fill="#1A1A1A">有人本初心，但傳統語音助理未落地</text>
 
               <!-- Bottom-Right Card: 2024 Dear Sydney -->
-              <rect x="682" y="212" width="352" height="108" rx="16" fill="#FFFFFF" stroke="#E53935" stroke-width="3" />
-              <rect x="700" y="228" width="126" height="26" rx="13" fill="#FDECEC" />
-              <text x="763" y="246" text-anchor="middle" font-size="13" font-weight="900" fill="#E53935">技術到位 · 破壞 3.0</text>
-              <text x="700" y="280" font-size="22" font-weight="900" fill="#E53935">2024 · Dear Sydney</text>
-              <text x="700" y="304" font-size="14" font-weight="700" fill="#66635C">已能流暢寫信，卻越界代筆引發排斥</text>
+              <rect x="652" y="254" width="332" height="120" rx="18" fill="rgba(26,26,26,0.08)" />
+              <rect x="648" y="250" width="332" height="120" rx="18" fill="#FFFFFF" stroke="#E53935" stroke-width="3" />
+              <rect x="668" y="266" width="136" height="26" rx="13" fill="#E53935" />
+              <text x="736" y="283.5" text-anchor="middle" font-size="12.5" font-weight="900" fill="#FFFFFF">技術到位 · 破壞 3.0</text>
+              <text x="668" y="322" font-size="23" font-weight="900" fill="#E53935">2024 · Dear Sydney</text>
+              <text x="668" y="350" font-size="14.5" font-weight="700" fill="#1A1A1A">已能流暢寫信，卻越界代筆引發排斥</text>
 
-              <!-- Top-Right Card: 2026 New Home -->
-              <rect x="682" y="46" width="352" height="112" rx="16" fill="#1B8A5A" stroke="#1A1A1A" stroke-width="3" />
-              <rect x="700" y="62" width="154" height="26" rx="13" fill="rgba(255,255,255,0.22)" />
-              <text x="777" y="80" text-anchor="middle" font-size="13" font-weight="900" fill="#FFFFFF">★ 唯一滿足 3.0 ＋ 5.0</text>
-              <text x="700" y="116" font-size="24" font-weight="900" fill="#FFFFFF">2026 · New Home</text>
-              <text x="700" y="141" font-size="14" font-weight="700" fill="#D1FAE5">親子主導情感 × 串接相簿無縫共創</text>
+              <!-- Top-Right Card: 2026 New Home + Rough-style dashed highlight -->
+              <rect x="640" y="50" width="348" height="138" rx="22" fill="none" stroke="#1B8A5A" stroke-width="2.5" stroke-dasharray="8 5" />
+              <rect x="653" y="63" width="332" height="122" rx="18" fill="rgba(26,26,26,0.14)" />
+              <rect x="648" y="58" width="332" height="122" rx="18" fill="#1B8A5A" stroke="#1A1A1A" stroke-width="3" />
+              <rect x="668" y="74" width="154" height="26" rx="13" fill="#1A1A1A" />
+              <text x="745" y="91.5" text-anchor="middle" font-size="12.5" font-weight="900" fill="#FFFFFF">★ 唯一滿足 3.0 ＋ 5.0</text>
+              <text x="668" y="131" font-size="24.5" font-weight="900" fill="#FFFFFF">2026 · New Home</text>
+              <text x="668" y="160" font-size="14.5" font-weight="700" fill="#FFFFFF">親子主導情感 × 串接相簿無縫共創</text>
 
-              <!-- Subtle 6-Year Evolution Trajectory: 2020 (TL) -> 2024 (BR) -> 2026 (TR) -->
-              <path d="M 576 124 Q 636 196 676 248" fill="none" stroke="#8A867D" stroke-width="2.2" stroke-dasharray="5 4" marker-end="url(#qStep)" />
-              <path d="M 1038 246 Q 1066 184 1040 122" fill="none" stroke="#8A867D" stroke-width="2.2" stroke-dasharray="5 4" marker-end="url(#qStep)" />
+              <!-- 6-Year Evolution Trajectory: 2020 (TL) -> 2024 (BR) -> 2026 (TR) -->
+              <path d="M 580 156 C 610 186 620 246 643 278" fill="none" stroke="#757575" stroke-width="2.6" marker-end="url(#qStep)" />
+              <line x1="814" y1="246" x2="814" y2="192" stroke="#1B8A5A" stroke-width="3" marker-end="url(#qUpG)" />
             </svg>
-          </div>
-
-          <div class="banner dark" style="margin-top:11px; font-size:15.5px; padding:11px 20px;">
-            上半場定性結論：《New Home》唯一兼具人本界線與無摩擦體驗——那業界量化評分與真實財務怎麼看？（交棒下半場 →）
           </div>
         `,
       },
