@@ -158,35 +158,35 @@ body.is-fullscreen.cursor-idle * {
   cursor: none !important;
 }
 
-/* 右上角極淡全螢幕按鈕（非全螢幕時低調不搶戲，進入全螢幕後完全消失） */
+/* 右上角淡雅全螢幕按鈕（清晰可見但柔和不搶戲，進入 DOM 全螢幕後自動消失） */
 .deck-fs-btn {
   position: fixed;
-  top: 14px;
-  right: 16px;
-  z-index: 820;
+  top: 18px;
+  right: 22px;
+  z-index: 850;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px 12px;
+  gap: 7px;
+  padding: 7px 14px;
   border-radius: 999px;
-  border: 1px solid rgba(26, 26, 26, 0.11);
-  background: rgba(248, 247, 244, 0.52);
-  color: #757575;
+  border: 1.5px solid rgba(26, 26, 26, 0.2);
+  background: rgba(255, 255, 255, 0.78);
+  color: #6b6760;
   font-family: var(--font-sans);
-  font-size: 12.5px;
+  font-size: 13.5px;
   font-weight: 700;
   letter-spacing: 0.2px;
+  box-shadow: 0 2px 8px rgba(26, 26, 26, 0.05);
   cursor: pointer;
-  opacity: 0.36;
-  transition: opacity 0.2s ease, background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+  transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
 }
 
 .deck-fs-btn:hover,
 .deck-fs-btn:focus-visible {
-  opacity: 0.92;
   color: #1a1a1a;
-  background: rgba(255, 255, 255, 0.92);
-  border-color: rgba(26, 26, 26, 0.26);
+  background: #ffffff;
+  border-color: rgba(26, 26, 26, 0.48);
+  box-shadow: 0 4px 14px rgba(26, 26, 26, 0.12);
   outline: none;
 }
 
