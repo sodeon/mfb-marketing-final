@@ -2014,27 +2014,44 @@
         eyebrow: '延伸 Part I · 2026 超級盃競品影片深度對照（1 / 3）',
         eyebrowClass: 'red',
         title: 'Anthropic《Workout》解析：當 AI 變成推銷員，與代筆信同屬 3.0 信任背叛',
-        sub: '還原 2026 超級盃代表作《Can I Get a Six Pack Quickly?》（官方篇名 Violation · 2026 坎城 Film Grand Prix 大獎）',
+        sub: '還原 2026 超級盃代表作《Can I Get a Six Pack Quickly?》（官方篇名 Violation · 點擊劇照或按鈕可直接預覽影片）',
         source: '案例出處：Anthropic Super Bowl LX (2026/02) Campaign by Mother London · Cannes Lions 2026 Film Grand Prix',
-        notes: '【延伸 Part I 第一篇 · 新增影片對照】完整還原《Workout》三幕劇情，並從行銷 3.0 信任紅線與對話變現結構與本研究《Dear Sydney》、《Loretta》、《New Home》三支案例深度互證。',
+        notes: '【延伸 Part I 第一篇 · 新增影片對照】完整還原《Workout》三幕劇情（點擊劇照或「播放廣告影片」即可觀看 60 秒完整版），並從行銷 3.0 信任紅線與對話變現結構與本研究《Dear Sydney》、《Loretta》、《New Home》三支案例深度互證。',
         render: () => `
-          <div class="card" style="padding:12px 16px; margin-bottom:10px; flex-shrink:0;">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:7px;">
-              <strong style="font-size:15.5px;">🎬 30 秒《Workout》三幕劇情還原：用真人荒謬情境具象化「AI 對話被業配綁架」的瞬間</strong>
-              <span class="pill soft-red" style="font-size:12px;">劍指競品免費版對話插播廣告策略</span>
+          <div class="card" style="padding:11px 15px; margin-bottom:10px; flex-shrink:0;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:7px; gap:8px;">
+              <strong style="font-size:15px;">🎬 60 秒《Workout》三幕劇情還原：用真人荒謬情境具象化「AI 對話被業配綁架」的瞬間</strong>
+              <div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">
+                <span class="pill soft-red" style="font-size:11.5px;">劍指競品免費版對話插播廣告</span>
+                <button
+                  type="button"
+                  class="btn"
+                  style="background:var(--red); color:#FFF; border-color:var(--red); padding:4px 11px; font-size:12px;"
+                  data-video="../public/videos/anthropic-workout.mp4"
+                  data-vtitle="2026 · Anthropic Claude Super Bowl — Workout（Can I Get a Six Pack Quickly?）"
+                >▶ 播放廣告影片 (60s)</button>
+              </div>
             </div>
-            <div class="grid-3" style="gap:10px;">
-              <div style="background:#FAF9F6; border:1.5px solid #DFDBD2; border-radius:10px; padding:9px 11px; font-size:13px; line-height:1.45;">
-                <strong style="color:var(--blue); display:block; margin-bottom:2px;">ACT 1｜真實脆弱求助（0–10s）</strong>
-                公園單槓場上，身材單薄、拉單槓吃力的年輕男子誠懇向壯碩教練請教：<strong>「Can I get a six pack quickly?」</strong>
+            <div style="display:grid; grid-template-columns: 176px 1fr 1fr 1fr; gap:10px; align-items:stretch;">
+              <div
+                style="position:relative; border-radius:10px; overflow:hidden; border:2px solid #1A1A1A; background:#000; cursor:pointer; min-height:88px;"
+                data-video="../public/videos/anthropic-workout.mp4"
+                data-vtitle="2026 · Anthropic Claude Super Bowl — Workout（Can I Get a Six Pack Quickly?）"
+              >
+                <img src="../src/img/anthropic-workout.jpg" alt="Anthropic Workout 劇照" style="width:100%; height:100%; object-fit:cover; display:block;" />
+                <span style="position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); background:rgba(229,57,53,0.92); color:#FFF; font-size:11.5px; font-weight:800; padding:4px 10px; border-radius:999px; border:1.5px solid #FFF; white-space:nowrap;">▶ 預覽影片</span>
               </div>
-              <div style="background:#FEF3F2; border:1.5px solid #F3B7B4; border-radius:10px; padding:9px 11px; font-size:13px; line-height:1.45;">
-                <strong style="color:var(--red); display:block; margin-bottom:2px;">ACT 2｜機械式業配硬插（11–22s）</strong>
-                教練先以標準 AI 客服腔回應，下一秒突兀變臉狂推<strong>「Step Boost Max 增高鞋墊，讓矮個子男生自信挺胸！」</strong>男子錯愕呆立。
+              <div style="background:#FAF9F6; border:1.5px solid #DFDBD2; border-radius:10px; padding:8px 10px; font-size:12.6px; line-height:1.42;">
+                <strong style="color:var(--blue); display:block; margin-bottom:2px;">ACT 1｜真實脆弱求助（0–24s）</strong>
+                公園單槓場上，拉單槓吃力的年輕男子誠懇向壯碩教練請教：<strong>「Can I get a six pack quickly?」</strong>
               </div>
-              <div style="background:#1A1A1A; color:#F8F7F4; border-radius:10px; padding:9px 11px; font-size:13px; line-height:1.45;">
-                <strong style="color:#FDE047; display:block; margin-bottom:2px;">ACT 3｜商業純潔度宣言（23–30s）</strong>
-                畫面收束於冷峻黑底宣言：<strong>「Ads are coming to AI. But not to Claude.」</strong>（廣告正在入侵 AI，但絕不會出現在 Claude。）
+              <div style="background:#FEF3F2; border:1.5px solid #F3B7B4; border-radius:10px; padding:8px 10px; font-size:12.6px; line-height:1.42;">
+                <strong style="color:var(--red); display:block; margin-bottom:2px;">ACT 2｜機械式業配硬插（25–47s）</strong>
+                教練先以標準 AI 客服腔回應，下一秒突兀變臉狂推<strong>「Step Boost Max 增高鞋墊，讓矮個子男生自信挺胸！」</strong>
+              </div>
+              <div style="background:#1A1A1A; color:#F8F7F4; border-radius:10px; padding:8px 10px; font-size:12.6px; line-height:1.42;">
+                <strong style="color:#FDE047; display:block; margin-bottom:2px;">ACT 3｜商業純潔度宣言（48–60s）</strong>
+                畫面收束於冷峻黑底宣言：<strong>「Ads are coming to AI. But not to Claude.」</strong>
               </div>
             </div>
           </div>

@@ -1176,6 +1176,24 @@ window.addEventListener(
       return;
     }
 
+    const openInlineVideoModal = document.querySelector('.rd-video-modal.is-open');
+    if (openInlineVideoModal) {
+      if (e.code === 'Escape') {
+        e.preventDefault();
+        openInlineVideoModal.dispatchEvent(new CustomEvent('rd-close-video'));
+        return;
+      }
+      if (e.code === 'Space' && e.target?.tagName !== 'VIDEO' && e.target?.tagName !== 'BUTTON') {
+        e.preventDefault();
+        const vid = openInlineVideoModal.querySelector('video');
+        if (vid) {
+          if (vid.paused) vid.play().catch(() => {});
+          else vid.pause();
+        }
+        return;
+      }
+    }
+
     // 放行所有瀏覽器原生 Cmd / Ctrl 快捷鍵（Cmd+/Cmd-/Cmd+0 縮放、Cmd+R 重整、Cmd+W 等）
     if (e.metaKey || e.ctrlKey) return;
 
