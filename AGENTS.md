@@ -70,12 +70,32 @@
 
 ---
 
+## 4.5 效能與 60fps 硬體加速鐵律（跨平板／整合顯卡筆電必守）
+- **事前評估與主動告知（Zero Silent Trade-off）**：
+  - 效能是架構設計的一等公民。任何可能顯著增加 GPU 像素填充率（Fill-rate，例如擴大畫布尺寸或出血範圍）、VRAM 圖層數、常駐 DOM／影音緩衝，或涉及視覺品質與效能取捨的修改，**實作前必須先量化評估並主動向使用者說明 Trade-off**，嚴禁先埋入效能債等手動測試才發現。
+- **純 GPU 合成動畫原則（Transform & Opacity Only）**：
+  - 跨頁轉場與高頻動畫僅允許驅動 `transform`（`translate3d` / `scale` / `rotate`）與 `opacity`，並嚴格讀寫分離（先一次讀完 `getBoundingClientRect` / `getComputedStyle`，再批次寫入 DOM，防止首幀 Forced Reflow）。
+  - **嚴禁**在轉場 `onUpdate` 每幀修改根容器（如 `.viewport`）的繼承型 CSS Custom Properties 或 `background-position` 重繪全螢幕漸層；點狀網格無限平移必須透過獨立背景圖層以 `translate3d(x % step, y % step, 0)` 實作。
+- **禁止動態即時 SVG 濾鏡與每幀路徑字串重解析**：
+  - **嚴禁**在任何會位移、旋轉、縮放或內部節點變動的 SVG 元素／群組上掛載即時 `<filter>`（如 `feDropShadow`、`feGaussianBlur`），亦**嚴禁**於動畫期間對 `.viewport` 動態掛拔 CSS `filter`（會導致 WebKit / Blink 銷毀重建整棵 RenderSurface 造成大卡頓）。立體陰影與細微網紋必須於背景閒置時**離屏預烘焙（Offscreen Pre-baking）**為點陣貼圖或改用無濾鏡向量偏移底影。
+  - **嚴禁**在 60fps 迴圈內反覆呼叫 `setAttribute('d', ...)` 改寫路徑字串，或將數百個高頻運動節點塞在同一張巨型共享 `<svg>` 內迫使整張向量重光柵化；大範圍飛行動態角色與多分割特寫應拆分為緊湊的獨立 HTML GPU 合成層（`will-change: transform, opacity`）。
+- **Canvas 2D 零 GC、硬體加法混合與按需長寬比出血**：
+  - **嚴禁**在每幀繪圖迴圈內呼叫 `createLinearGradient` / `createRadialGradient`（必須預烘焙為離屏 Sprite），亦**嚴禁**在動畫播放中途同步執行耗時貼圖烘焙（必須於前頁閒置時透過 `requestIdleCallback` 微切片預先完成）。
+  - 避免在大型 Canvas 2D 疊加非硬體固定管線的 `'screen'` 混合模式（觸發 Framebuffer Readback），高光特效優先使用硬體原生加法混合 `'lighter'`，並將靜態背景煙霧底圖與輕量動態粒子拆為上下雙層畫布。
+  - 非 16:9 出血畫布必須**依視窗實際長寬比動態計算所需最小出血**，禁止在 16:9 螢幕無條件建立超大螢幕外畫布浪費像素頻寬。
+- **非當前頁渲染隔離與影音延遲預載**：
+  - 非當前且非轉場中的隱藏投影片（維持 `visibility: hidden`，禁設 `display: none`）必須套用 `contain: layout style paint` 隔離渲染樹，且僅對 `.is-active` 與 `.is-transitioning` 動態掛載 `will-change`（防止撐爆平板 VRAM）。
+  - 所有 `<video>` 預設必須設為 `preload="none"`，僅在進入該頁或前一頁時才背景預熱 `metadata`。
+
+---
+
 ## 5. 內容到程式的標準工作流（5 階段）
 1. **研究與講稿（`script.md`）**：從 Gemini Notebook `清大 - 金融行銷報告` 萃取論點與案例，撰寫口說講稿並標註每頁的 `Step 0 / Step 1 / ...` 畫面分鏡。
 2. **審核分鏡**：先確認文字分鏡與視覺隱喻邏輯，再開始寫投影片程式碼。
 3. **模組化實作**：於 `src/slides/slideXX.js` 實作該頁 SVG 與單一 GSAP Timeline，並在 `src/slides/index.js` 註冊。
-4. **視覺自動 QA 迴圈（必跑）**：
-   - 執行 `pnpm run qa`（或針對單頁 `node qa/snapshot.js --slide 1`）產生 `1280x720` JPEG（品質 80%）截圖於 `qa/screenshots/`。
+4. **視覺與動態效能自動 QA 迴圈（必跑）**：
+   - 執行 `pnpm run qa`（或針對單頁 `node qa/snapshot.js --slide 1`）產生 `1280x720` JPEG（品質 80%）截圖於 `qa/screenshots/`，並自動掃描靜態渲染反模式（殘留即時 SVG `<filter>`、未隔離隱藏頁、過早解碼 `<video>`）。
+   - 若修改涉及跨頁轉場、Canvas 特效或複雜多物件動畫，**必須執行 `pnpm run qa:perf`**（啟動 4x CPU 限流 ＋ `3840x2160` 緩衝區動態幀率守門測試），確認無掉幀與單幀峰值超標。
    - **逐張檢視截圖**，確認無以下缺陷才算完成：
      - 繁體中文字串超出膠囊框或方框。
      - 不同 `<g>` 物件發生非預期重疊或遮擋。

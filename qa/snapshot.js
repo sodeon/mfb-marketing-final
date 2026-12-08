@@ -56,6 +56,29 @@ async function run() {
     await page.goto(targetUrl, { waitUntil: 'networkidle' });
     await page.waitForFunction(() => Boolean(window.__DECK__));
     await page.evaluate(() => document.fonts?.ready);
+    await page.waitForTimeout(380); // 讓背景 requestIdleCallback 濾鏡預烘焙完成
+
+    // 靜態效能反模式檢查（攔截即時 SVG <filter>、首頁過早解碼影片、缺失 GPU 網格層）
+    const perfAntiPatterns = await page.evaluate(() => {
+      const issues = [];
+      if (!document.getElementById('viewport-grid-bg')) {
+        issues.push('Missing #viewport-grid-bg GPU-translated dot grid layer');
+      }
+      document.querySelectorAll('.slide-container').forEach((sec) => {
+        const sid = sec.dataset.slideId || sec.id || 'unknown';
+        const liveFilters = sec.querySelectorAll('[filter]');
+        if (liveFilters.length > 0) {
+          issues.push(`${sid} still has ${liveFilters.length} live SVG [filter] attribute(s) (must pre-bake offscreen)`);
+        }
+      });
+      document.querySelectorAll('.slide-container:not(.is-active) video').forEach((v) => {
+        const sid = v.closest('.slide-container')?.dataset.slideId || 'unknown';
+        if (v.getAttribute('preload') !== 'none' && sid !== 'slide-02') {
+          issues.push(`${sid} <video> has eager preload="${v.getAttribute('preload')}" instead of "none"`);
+        }
+      });
+      return issues;
+    });
 
     const slidesMeta = await page.evaluate(() => window.__DECK__.slidesMeta());
     const targets =
@@ -143,6 +166,14 @@ async function run() {
       for (const w of warnings) console.warn(`  ! ${w}`);
     } else {
       console.log('\nGeometry QA: PASS (no pill overflow or safe-area violations)');
+    }
+
+    if (perfAntiPatterns.length > 0) {
+      console.warn('\nPerformance Anti-Pattern Warnings:');
+      for (const p of perfAntiPatterns) console.warn(`  ! ${p}`);
+      process.exitCode = 1;
+    } else {
+      console.log('Performance Static Audit: PASS (0 live SVG filters, lazy video preload & GPU grid active)');
     }
   } finally {
     if (browser) await browser.close();

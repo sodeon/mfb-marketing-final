@@ -11,7 +11,8 @@
     "pdf": "node scripts/export-pdf.mjs",
     "deploy": "node scripts/deploy-gh-pages.mjs",
     "preview": "vite preview",
-    "qa": "node qa/snapshot.js"
+    "qa": "node qa/snapshot.js",
+    "qa:perf": "node qa/perf.js"
   },
   "dependencies": {
     "gsap": "^3.12.7",
