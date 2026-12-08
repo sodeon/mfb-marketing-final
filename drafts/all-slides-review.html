@@ -1,0 +1,2796 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="only light" />
+  <meta name="supported-color-schemes" content="light" />
+  <meta name="darkreader-lock" />
+  <title>清大金融行銷報告｜成功的行銷 5.0 有多困難（重整版 19 頁審閱 Draft）</title>
+  <style>
+    :root {
+      color-scheme: only light;
+      forced-color-adjust: none;
+      --bg: #F8F7F4;
+      --dot: #D4D0C8;
+      --surface: #FFFFFF;
+      --sidebar-bg: #F1EFEA;
+      --border: #E2DED5;
+      --ink: #1A1A1A;
+      --muted: #66635C;
+      --blue: #1E64D8;
+      --blue-soft: #EAF1FC;
+      --red: #E53935;
+      --red-soft: #FDECEC;
+      --green: #1B8A5A;
+      --green-soft: #E7F5EE;
+      --yellow: #E6A800;
+      --yellow-soft: #FEF7E0;
+      --purple: #5B53E8;
+      --purple-soft: #F1F0FF;
+      --gray-soft: #EFECE6;
+      --font: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      width: 100%;
+      color-scheme: only light;
+      forced-color-adjust: none;
+      font-family: var(--font);
+      background-color: #F8F7F4 !important;
+      color: #1A1A1A;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    html:fullscreen, body:fullscreen, :fullscreen::backdrop, :-webkit-full-screen::backdrop {
+      background-color: #F8F7F4 !important;
+      color-scheme: only light;
+    }
+
+    /* App Layout */
+    .app {
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      grid-template-rows: 54px 1fr;
+      height: 100vh;
+      width: 100vw;
+    }
+    .app.sidebar-hidden { grid-template-columns: 0 1fr; }
+    .app.present-mode {
+      grid-template-columns: 0 1fr;
+      grid-template-rows: 0 1fr;
+    }
+    .app.present-mode .topbar,
+    .app.present-mode .sidebar,
+    .app.present-mode .notes-drawer { display: none !important; }
+
+    /* Topbar */
+    .topbar {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      background: #FFFFFF;
+      border-bottom: 1px solid var(--border);
+      z-index: 40;
+      gap: 10px;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 11px; min-width: 0; }
+    .brand { display: flex; align-items: center; gap: 9px; font-weight: 800; font-size: 14.5px; white-space: nowrap; }
+    .brand-dots-mini { display: inline-flex; gap: 4px; align-items: center; }
+    .brand-dots-mini i { width: 8px; height: 8px; border-radius: 50%; display: block; }
+    .brand span { color: var(--muted); font-weight: 600; font-size: 12.5px; }
+    .topbar-right { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      white-space: nowrap;
+    }
+    .btn:hover { background: #F5F3EE; border-color: #C7C1B5; }
+    .btn.primary { background: var(--blue); color: #FFFFFF; border-color: var(--blue); }
+    .btn.primary:hover { background: #1752B5; }
+    .btn.warn { background: var(--yellow-soft); color: #7C5800; border-color: #E7C96B; }
+    .btn.warn:hover { background: #FCEEB8; }
+
+    .counter-pill {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--ink);
+      background: #F3F1EC;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      background: var(--sidebar-bg);
+      border-right: 1px solid var(--border);
+      overflow-y: auto;
+      padding: 10px 10px 28px;
+    }
+    .app.sidebar-hidden .sidebar { display: none; }
+    .sidebar-filter {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      padding: 2px 2px 10px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 6px;
+    }
+    .filter-chip {
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      color: var(--muted);
+      border-radius: 7px;
+      padding: 5px 4px;
+      font-size: 11px;
+      font-weight: 800;
+      font-family: inherit;
+      cursor: pointer;
+      text-align: center;
+    }
+    .filter-chip.active { background: var(--ink); color: #FFFFFF; border-color: var(--ink); }
+
+    .nav-section {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--muted);
+      letter-spacing: 0.4px;
+      padding: 10px 8px 5px;
+    }
+    .handoff-divider {
+      margin: 8px 4px 6px;
+      padding: 6px 10px;
+      background: var(--purple-soft);
+      border: 1.5px dashed var(--purple);
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--purple);
+      text-align: center;
+    }
+    .nav-item {
+      width: 100%;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      text-align: left;
+      background: transparent;
+      border: 1.5px solid transparent;
+      border-radius: 10px;
+      padding: 7px 9px;
+      margin-bottom: 4px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.14s ease;
+    }
+    .nav-item:hover { background: #E9E6DE; }
+    .nav-item.active {
+      background: #FFFFFF;
+      border-color: var(--blue);
+      box-shadow: 0 3px 10px rgba(30, 100, 216, 0.1);
+    }
+    .nav-num {
+      flex-shrink: 0;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #E2DED5;
+      color: var(--ink);
+      margin-top: 1px;
+    }
+    .nav-item.active .nav-num { background: var(--blue); color: #FFFFFF; }
+    .nav-content { flex: 1; min-width: 0; }
+    .nav-title { font-size: 12.5px; font-weight: 700; color: var(--ink); line-height: 1.35; }
+    .nav-meta-row { display: flex; align-items: center; gap: 5px; margin-top: 4px; flex-wrap: wrap; }
+    .status-dot {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+    .status-dot.done { background: var(--green-soft); color: var(--green); }
+    .status-dot.todo { background: var(--yellow-soft); color: #8A5E00; }
+    .status-dot.appx { background: #E6E3DC; color: #57544D; }
+    .status-dot.spk-jenny { background: var(--blue-soft); color: var(--blue); }
+    .status-dot.spk-andy { background: var(--purple-soft); color: var(--purple); }
+    .status-dot.has-fb { background: var(--red-soft); color: var(--red); }
+
+    /* Main Stage Area */
+    .main-area {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      background: #ECEAE4;
+      overflow: hidden;
+      min-width: 0;
+    }
+    .app.present-mode .main-area { background: var(--bg); }
+
+    .stage-viewport {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow: hidden;
+      min-height: 0;
+    }
+    .app.present-mode .stage-viewport { padding: 0; }
+
+    /* 16:9 Scaled Slide Canvas */
+    .slide-canvas {
+      position: relative;
+      width: 1280px;
+      height: 720px;
+      flex-shrink: 0;
+      background-color: var(--bg);
+      background-image: radial-gradient(var(--dot) 1.25px, transparent 1.25px);
+      background-size: 24px 24px;
+      border-radius: 16px;
+      box-shadow: 0 18px 50px rgba(26, 26, 26, 0.12);
+      overflow: hidden;
+      padding: 38px 62px 54px;
+      display: flex;
+      flex-direction: column;
+      transform-origin: center center;
+    }
+    .app.present-mode .slide-canvas {
+      border-radius: 0;
+      box-shadow: none;
+    }
+
+    /* Slide Header */
+    .s-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 9px;
+      flex-shrink: 0;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 15px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+      color: #FFFFFF;
+      background: var(--blue);
+    }
+    .eyebrow.red { background: var(--red); }
+    .eyebrow.green { background: var(--green); }
+    .eyebrow.blue { background: var(--blue); }
+    .eyebrow.yellow { background: var(--yellow); color: var(--ink); }
+    .eyebrow.ink { background: var(--ink); }
+    .eyebrow.outline { background: #FFFFFF; color: var(--ink); border: 2px solid var(--ink); }
+
+    .header-right-badges { display: flex; align-items: center; gap: 7px; }
+    .stage-badge {
+      font-size: 12px;
+      font-weight: 800;
+      padding: 3.5px 11px;
+      border-radius: 999px;
+      border: 2px solid var(--ink);
+      background: #FFFFFF;
+      color: var(--ink);
+    }
+    .stage-badge.done { border-color: var(--green); background: var(--green-soft); color: var(--green); }
+    .stage-badge.todo { border-color: var(--yellow); background: var(--yellow-soft); color: #7C5800; }
+    .stage-badge.appx { border-color: #8A867D; background: #EFECE6; color: #4A4842; }
+    .stage-badge.spk-jenny { border-color: var(--blue); background: var(--blue-soft); color: var(--blue); }
+    .stage-badge.spk-andy { border-color: var(--purple); background: var(--purple-soft); color: var(--purple); }
+
+    .s-title {
+      font-size: 31.5px;
+      font-weight: 900;
+      line-height: 1.2;
+      margin: 0 0 5px;
+      letter-spacing: -0.4px;
+      color: var(--ink);
+      flex-shrink: 0;
+    }
+    .s-sub {
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--muted);
+      margin: 0 0 14px;
+      line-height: 1.4;
+      flex-shrink: 0;
+    }
+    .s-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    /* Slide Footer */
+    .s-footer {
+      position: absolute;
+      left: 62px;
+      right: 62px;
+      bottom: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .g-dots { display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .g-dots i { display: block; width: 10px; height: 10px; border-radius: 50%; }
+    .d-blue { background: var(--blue); }
+    .d-red { background: var(--red); }
+    .d-yellow { background: var(--yellow); }
+    .d-green { background: var(--green); }
+    .footer-source {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted);
+      text-align: right;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Reusable Layout Primitives */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; flex: 1; min-height: 0; }
+    .grid-case { display: grid; grid-template-columns: 1.38fr 0.92fr; gap: 24px; flex: 1; min-height: 0; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; flex: 1; min-height: 0; }
+    .grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; }
+
+    .card {
+      background: #FFFFFF;
+      border: 2.5px solid var(--ink);
+      border-radius: 18px;
+      padding: 18px 22px;
+      box-shadow: 5px 5px 0 rgba(26, 26, 26, 0.08);
+      display: flex;
+      flex-direction: column;
+    }
+    .card.top-blue { border-top: 9px solid var(--blue); }
+    .card.top-red { border-top: 9px solid var(--red); }
+    .card.top-green { border-top: 9px solid var(--green); }
+    .card.top-yellow { border-top: 9px solid var(--yellow); }
+    .card.top-gray { border-top: 9px solid #757575; }
+
+    .card h3 { margin: 0 0 10px; font-size: 21px; font-weight: 800; line-height: 1.3; }
+    .card p, .card li { font-size: 15.8px; line-height: 1.54; margin: 0; font-weight: 500; }
+    .card ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 9px; }
+
+    .banner {
+      margin-top: 13px;
+      border-radius: 14px;
+      padding: 12px 20px;
+      font-size: 16px;
+      font-weight: 800;
+      text-align: center;
+      flex-shrink: 0;
+    }
+    .banner.blue { background: var(--blue-soft); color: var(--blue); border: 2.5px solid var(--blue); }
+    .banner.dark { background: var(--ink); color: #FFFFFF; border: 2.5px solid var(--ink); }
+    .banner.yellow { background: var(--yellow-soft); color: var(--ink); border: 2.5px solid var(--yellow); }
+    .banner.red { background: var(--red-soft); color: var(--red); border: 2.5px solid var(--red); }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 800;
+    }
+    .pill.blue { background: var(--blue); color: #FFFFFF; }
+    .pill.green { background: var(--green); color: #FFFFFF; }
+    .pill.red { background: var(--red); color: #FFFFFF; }
+    .pill.yellow { background: var(--yellow); color: var(--ink); }
+    .pill.ink { background: var(--ink); color: #FFFFFF; }
+    .pill.soft-blue { background: var(--blue-soft); color: var(--blue); }
+    .pill.soft-green { background: var(--green-soft); color: var(--green); }
+    .pill.soft-red { background: var(--red-soft); color: var(--red); }
+    .pill.soft-yellow { background: var(--yellow-soft); color: #7C5800; }
+    .pill.outline { background: #FFFFFF; color: var(--ink); border: 2px solid var(--ink); }
+
+    /* Slide 01 Timeline */
+    .cover-title { font-size: 50px; font-weight: 900; margin: 2px 0 8px; letter-spacing: -1px; line-height: 1.15; }
+    .cover-sub { font-size: 19.5px; font-weight: 500; color: var(--muted); line-height: 1.48; margin: 0 0 16px; }
+    .cover-rule { width: 170px; height: 4px; background: var(--ink); border-radius: 999px; margin-bottom: 22px; }
+    .timeline-box { position: relative; flex: 1; display: flex; flex-direction: column; justify-content: center; }
+    .tl-axis-wrap { position: relative; height: 62px; margin-bottom: 10px; }
+    .tl-line { position: absolute; left: 10px; right: 14px; top: 42px; height: 3.5px; background: var(--ink); border-radius: 999px; }
+    .tl-line::after {
+      content: "";
+      position: absolute;
+      right: -2px;
+      top: -6px;
+      width: 13px;
+      height: 13px;
+      border-top: 3.5px solid var(--ink);
+      border-right: 3.5px solid var(--ink);
+      transform: rotate(45deg);
+    }
+    .tl-gap-tag {
+      position: absolute;
+      top: 3px;
+      transform: translateX(-50%);
+      background: #FFFFFF;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      padding: 3px 12px;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+    .tl-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+    .tl-card {
+      border-radius: 18px;
+      border: 2.5px solid var(--ink);
+      padding: 18px 20px;
+      color: #FFFFFF;
+      box-shadow: 5px 5px 0 rgba(26, 26, 26, 0.14);
+    }
+    .tl-card.blue { background: var(--blue); }
+    .tl-card.red { background: var(--red); }
+    .tl-card.green { background: var(--green); }
+    .tl-year-chip {
+      display: inline-block;
+      font-size: 14px;
+      font-weight: 900;
+      background: rgba(255, 255, 255, 0.22);
+      padding: 3px 11px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+    .tl-era { font-size: 13px; font-weight: 600; opacity: 0.9; margin-bottom: 4px; }
+    .tl-name { font-size: 28px; font-weight: 900; margin: 0 0 10px; line-height: 1.15; }
+    .tl-divider { height: 1.5px; background: rgba(255, 255, 255, 0.35); margin-bottom: 10px; }
+    .tl-tag { font-size: 15px; font-weight: 800; }
+
+    /* Slide 02 Era Cards */
+    .era-card {
+      border-radius: 18px;
+      border: 2.5px solid var(--ink);
+      padding: 20px 14px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+    .era-card:hover { transform: translateY(-3px); }
+    .era-card.selected { box-shadow: 0 0 0 4px rgba(30, 100, 216, 0.28); }
+    .era-card.focus-red { outline: 3px dashed var(--red); outline-offset: 5px; }
+    .era-card.focus-blue { outline: 3px dashed var(--blue); outline-offset: 5px; }
+    .era-ver { font-size: 40px; font-weight: 900; line-height: 1.1; margin: 8px 0 6px; }
+    .era-lbl { font-size: 18px; font-weight: 800; }
+
+    /* Case Hero Photo Card (Slides 03-05) */
+    .hero-photo-card {
+      border-radius: 20px;
+      border: 2.5px solid var(--ink);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 6px 6px 0 rgba(26, 26, 26, 0.12);
+      background: #FFFFFF;
+    }
+    .hero-photo-wrap {
+      position: relative;
+      height: 270px;
+      background: #141414;
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .hero-photo-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.25s ease;
+    }
+    .hero-photo-wrap:hover img { transform: scale(1.03); }
+    .hero-play-badge {
+      position: absolute;
+      right: 14px;
+      bottom: 14px;
+      background: rgba(26, 26, 26, 0.85);
+      color: #FFFFFF;
+      border: 2px solid #FFFFFF;
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 13px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .hero-meta-panel {
+      flex: 1;
+      padding: 18px 22px;
+      color: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .hero-meta-panel.blue { background: var(--blue); }
+    .hero-meta-panel.green { background: var(--green); }
+    .hero-meta-panel.red { background: var(--red); }
+    .hero-year { font-size: 15px; font-weight: 800; opacity: 0.9; }
+    .hero-name { font-size: 33px; font-weight: 900; line-height: 1.12; margin: 2px 0 8px; }
+    .hero-role {
+      display: inline-block;
+      align-self: flex-start;
+      background: rgba(255, 255, 255, 0.2);
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 15px;
+      font-weight: 800;
+    }
+    .hero-credit { font-size: 12.5px; opacity: 0.88; font-weight: 600; margin-top: 10px; }
+
+    .qa-box {
+      border-radius: 16px;
+      padding: 15px 20px;
+      border: 2.5px solid var(--blue);
+      background: var(--blue-soft);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .qa-box.green { border-color: var(--green); background: var(--green-soft); }
+    .qa-box.red { border-color: var(--red); background: var(--red-soft); }
+    .qa-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      color: #FFFFFF;
+      font-weight: 900;
+      font-size: 19px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .qa-q { font-size: 23px; font-weight: 900; color: var(--ink); line-height: 1.25; }
+    .answer-row { display: flex; align-items: center; gap: 14px; margin: 15px 0; }
+    .answer-txt { font-size: 20.5px; font-weight: 800; color: var(--ink); }
+    .kpi-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; flex: 1; }
+    .kpi-card {
+      background: #FFFFFF;
+      border: 2.5px solid var(--ink);
+      border-radius: 18px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .kpi-card.red { background: var(--red-soft); border-color: var(--red); }
+    .kpi-card.green { background: var(--green-soft); border-color: var(--green); }
+    .kpi-kicker { font-size: 14.5px; font-weight: 800; color: var(--muted); }
+    .kpi-card.red .kpi-kicker { color: var(--red); }
+    .kpi-card.green .kpi-kicker { color: var(--green); }
+    .kpi-big { font-size: 45px; font-weight: 900; line-height: 1.08; letter-spacing: -1px; margin: 6px 0; }
+    .kpi-sub { font-size: 16px; font-weight: 700; color: var(--ink); }
+
+    /* Slide 05 Boundary Check Rows */
+    .check-row {
+      background: #FFFFFF;
+      border: 2.5px solid var(--ink);
+      border-radius: 16px;
+      padding: 11px 18px;
+      display: grid;
+      grid-template-columns: 42px 185px 1fr;
+      align-items: center;
+      gap: 14px;
+    }
+    .check-num {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--red);
+      color: #FFFFFF;
+      font-size: 18px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .check-q { font-size: 20.5px; font-weight: 900; }
+    .check-vals {
+      border-left: 2px solid var(--border);
+      padding-left: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .check-good { font-size: 16.5px; font-weight: 800; color: var(--green); }
+    .check-bad {
+      display: inline-block;
+      align-self: flex-start;
+      background: var(--red);
+      color: #FFFFFF;
+      font-size: 14.5px;
+      font-weight: 800;
+      padding: 2.5px 12px;
+      border-radius: 999px;
+    }
+
+    /* Slide 07 Dual Ruler Intro (Scannable 40s Layout) */
+    .ruler-card {
+      background: #FFFFFF;
+      border: 2.5px solid var(--ink);
+      border-radius: 18px;
+      padding: 20px 24px;
+      box-shadow: 5px 5px 0 rgba(26, 26, 26, 0.08);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .ruler-card.blue { border-top: 9px solid var(--blue); }
+    .ruler-card.green { border-top: 9px solid var(--green); }
+    .ruler-subnote {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--muted);
+      background: #F5F3EE;
+      border-radius: 7px;
+      padding: 4px 10px;
+      display: inline-block;
+    }
+    .ruler-kv {
+      border-radius: 13px;
+      padding: 12px 16px;
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .ruler-kv.warn-red { background: var(--red-soft); border: 2px solid #F3B7B5; }
+    .ruler-kv-lbl {
+      font-size: 13.5px;
+      font-weight: 900;
+      color: var(--muted);
+      width: 68px;
+      flex-shrink: 0;
+    }
+    .ruler-kv.warn-red .ruler-kv-lbl { color: var(--red); }
+    .ruler-kv-txt { font-size: 19px; font-weight: 800; line-height: 1.35; color: var(--ink); }
+
+    /* Comparison Tables */
+    .cmp-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      background: #FFFFFF;
+      border: 2.5px solid var(--ink);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 5px 5px 0 rgba(26, 26, 26, 0.08);
+    }
+    .cmp-table th {
+      padding: 13px 16px;
+      font-size: 16px;
+      font-weight: 900;
+      text-align: left;
+      border-bottom: 2.5px solid var(--ink);
+      background: #FAF9F6;
+    }
+    .cmp-table th.col-blue { background: var(--blue); color: #FFFFFF; }
+    .cmp-table th.col-red { background: var(--red); color: #FFFFFF; }
+    .cmp-table th.col-green { background: var(--green); color: #FFFFFF; }
+    .cmp-table th.col-yellow { background: var(--yellow); color: var(--ink); }
+    .cmp-table td {
+      padding: 13px 16px;
+      font-size: 15.5px;
+      font-weight: 600;
+      line-height: 1.44;
+      border-bottom: 1.5px solid var(--border);
+      vertical-align: middle;
+    }
+    .cmp-table tr:last-child td { border-bottom: none; }
+    .cmp-table td.dim-cell { font-weight: 900; color: var(--ink); background: #F7F5F0; width: 17%; }
+    .cmp-table tr.verdict-row td { background: #EFECE6; font-weight: 900; border-top: 2px solid var(--ink); }
+    .cmp-table.compact th { padding: 9.5px 14px; font-size: 15px; }
+    .cmp-table.compact td { padding: 9.5px 14px; font-size: 13.8px; line-height: 1.38; }
+
+    .cmp-table td.merged-cell {
+      text-align: center;
+      font-weight: 800;
+      background: #FAF9F5;
+      border-left: 1.5px solid var(--border);
+    }
+    .ok-txt { color: var(--green); font-weight: 800; }
+    .no-txt { color: var(--red); font-weight: 800; }
+
+    /* Slide 08 Symmetrical STEP 1 (ADPLAN) + STEP 2 (System1 Vertical Score Chart) */
+    .eval-row-top {
+      display: grid;
+      grid-template-columns: 214px 1fr;
+      gap: 14px;
+      align-items: stretch;
+      margin-bottom: 12px;
+      flex-shrink: 0;
+    }
+    .eval-row-bot {
+      display: grid;
+      grid-template-columns: 214px 1fr;
+      gap: 14px;
+      align-items: stretch;
+      flex: 1;
+      min-height: 0;
+    }
+    .step-pillar {
+      background: var(--ink);
+      color: #FFFFFF;
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      border: 2.5px solid var(--ink);
+      box-shadow: 4px 4px 0 rgba(26, 26, 26, 0.1);
+    }
+    .step-pillar.step1 { border-top: 9px solid var(--blue); }
+    .step-pillar.step2 { border-top: 9px solid var(--green); justify-content: space-between; }
+    .step-kicker {
+      display: inline-block;
+      align-self: flex-start;
+      font-size: 15.5px;
+      font-weight: 900;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+      letter-spacing: 0.3px;
+    }
+    .step-kicker.blue { background: var(--blue); color: #FFFFFF; }
+    .step-kicker.green { background: var(--green); color: #FFFFFF; }
+    .step-sysname {
+      font-size: 21.5px;
+      font-weight: 900;
+      line-height: 1.2;
+      color: #FFFFFF;
+    }
+    .step-syssub {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #D4D0C8;
+      margin-top: 4px;
+    }
+    .step-legend {
+      border-top: 1px solid rgba(255, 255, 255, 0.16);
+      padding-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #E5E7EB;
+    }
+    .adplan-cols {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+    .adplan-card {
+      background: #FFFFFF;
+      border: 2.5px solid var(--ink);
+      border-radius: 16px;
+      padding: 11px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 4px;
+      box-shadow: 4px 4px 0 rgba(26, 26, 26, 0.06);
+    }
+    .adplan-card.blue { border-color: var(--blue); background: var(--blue-soft); }
+    .adplan-card.gray { border-color: #A8A298; border-style: dashed; background: #F3F1EC; box-shadow: none; }
+    .adplan-card.green { border-color: var(--green); background: var(--green-soft); }
+    .adplan-grade { font-size: 20.5px; font-weight: 900; line-height: 1.15; white-space: nowrap; }
+    .s1-chart-card {
+      background: #FFFFFF;
+      border: 2.5px solid var(--ink);
+      border-radius: 16px;
+      padding: 8px 0 4px;
+      box-shadow: 5px 5px 0 rgba(26, 26, 26, 0.08);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    /* Slide 10 Horizontal Ranking Bars */
+    .s1-bar-col { display: flex; align-items: center; gap: 10px; }
+    .s1-track {
+      position: relative;
+      flex: 1;
+      height: 24px;
+      background: #FFFFFF;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .s1-fill { height: 100%; border-radius: 999px; }
+    .s1-threshold-line {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50.85%;
+      border-left: 2.5px dashed var(--red);
+      z-index: 2;
+    }
+    .rank-list { display: flex; flex-direction: column; gap: 10px; flex: 1; justify-content: center; }
+    .rank-row {
+      background: #FFFFFF;
+      border: 2px solid var(--border);
+      border-radius: 13px;
+      padding: 8.5px 16px;
+      display: grid;
+      grid-template-columns: 255px 315px 1fr;
+      align-items: center;
+      gap: 16px;
+    }
+    .rank-row.hi-blue { background: var(--blue-soft); border-color: var(--blue); border-width: 2.5px; }
+    .rank-row.hi-red { background: var(--red-soft); border-color: var(--red); border-width: 2.5px; }
+    .rank-name { font-size: 15px; font-weight: 800; }
+    .rank-note { font-size: 13.5px; font-weight: 600; color: var(--muted); }
+    .rank-row.hi-blue .rank-note, .rank-row.hi-red .rank-note { color: var(--ink); }
+
+    /* Slide 09 Dual Break-even Box */
+    .dual-be-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 11px;
+    }
+    .be-tile {
+      background: #FFFFFF;
+      border: 2px solid var(--ink);
+      border-radius: 13px;
+      padding: 10px 15px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .be-tile.green { background: var(--green-soft); border-color: var(--green); }
+    .be-tile.blue { background: var(--blue-soft); border-color: var(--blue); }
+
+    /* Slide 11 Summary & A/B Variant Switcher */
+    .num-circle {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      color: #FFFFFF;
+      font-size: 18px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 10px;
+    }
+    .ab-switcher {
+      display: inline-flex;
+      background: #EAE6DC;
+      padding: 3px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      gap: 3px;
+    }
+    .ab-btn {
+      border: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 5px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+      color: var(--muted);
+    }
+    .ab-btn.active { background: var(--ink); color: #FFFFFF; }
+
+    /* Slide 12 Appendix TOC */
+    .toc-list { display: flex; flex-direction: column; gap: 11px; flex: 1; justify-content: center; }
+    .toc-item {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      background: #FFFFFF;
+      border: 2.5px solid var(--ink);
+      border-radius: 15px;
+      padding: 13px 20px;
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+      transition: transform 0.14s ease, border-color 0.14s ease;
+      box-shadow: 4px 4px 0 rgba(26, 26, 26, 0.07);
+    }
+    .toc-item:hover { transform: translateX(4px); border-color: var(--blue); }
+    .toc-num {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--ink);
+      color: #FFFFFF;
+      font-size: 15.5px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .toc-text { flex: 1; font-size: 16.5px; font-weight: 800; color: var(--ink); }
+    .toc-jump { font-size: 13px; font-weight: 800; color: var(--blue); white-space: nowrap; }
+
+    /* Bottom Drawer: Speaker Notes + Per-Slide Review Feedback */
+    .notes-drawer {
+      background: #FFFFFF;
+      border-top: 1px solid var(--border);
+      padding: 10px 20px;
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 16px;
+      align-items: start;
+      max-height: 112px;
+      flex-shrink: 0;
+    }
+    .notes-drawer.hidden { display: none; }
+    .notes-col { display: flex; gap: 10px; align-items: flex-start; min-width: 0; max-height: 90px; overflow-y: auto; }
+    .notes-tag {
+      flex-shrink: 0;
+      background: var(--blue);
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 6px;
+      margin-top: 2px;
+    }
+    .notes-tag.fb { background: var(--red); }
+    .notes-text { font-size: 13px; line-height: 1.52; color: #333; }
+    .fb-col { display: flex; gap: 8px; align-items: flex-start; }
+    .fb-input {
+      flex: 1;
+      height: 68px;
+      resize: none;
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      padding: 7px 10px;
+      font-family: inherit;
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: var(--ink);
+      background: #FAF9F6;
+    }
+    .fb-input:focus { outline: none; border-color: var(--blue); background: #FFFFFF; }
+
+    /* Modals */
+    .video-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 15, 18, 0.88);
+      backdrop-filter: blur(8px);
+      z-index: 950;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 28px;
+    }
+    .video-modal.open { display: flex; }
+    .video-box {
+      width: min(1040px, 92vw);
+      background: #141416;
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+    }
+    .video-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 18px;
+      color: #FFFFFF;
+      font-size: 14.5px;
+      font-weight: 800;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    .video-box video { width: 100%; max-height: 76vh; display: block; background: #000; }
+
+    .overview-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(24, 24, 27, 0.9);
+      backdrop-filter: blur(12px);
+      z-index: 900;
+      display: none;
+      flex-direction: column;
+    }
+    .overview-modal.open { display: flex; }
+    .ov-header {
+      padding: 15px 28px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+      color: #FFFFFF;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .ov-header-left { display: flex; align-items: center; gap: 12px; font-size: 16.5px; font-weight: 800; }
+    .ov-grid {
+      flex: 1;
+      overflow-y: auto;
+      padding: 22px 28px 40px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+      gap: 15px;
+      align-content: start;
+    }
+    .ov-card {
+      background: #27272A;
+      border: 2px solid rgba(255, 255, 255, 0.14);
+      border-radius: 14px;
+      padding: 13px 15px;
+      color: #FFFFFF;
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+      transition: all 0.14s ease;
+    }
+    .ov-card:hover { transform: translateY(-2px); border-color: var(--yellow); }
+    .ov-card.current { border-color: #60A5FA; background: #1E293B; }
+    .ov-card.selected { border-color: var(--yellow); box-shadow: 0 0 0 3px rgba(230, 168, 0, 0.45); }
+    .ov-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 7px; font-size: 11.5px; color: #A1A1AA; font-weight: 700; }
+    .ov-badge { background: var(--blue); color: #FFFFFF; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 800; }
+    .ov-card.current .ov-badge { background: var(--red); }
+    .ov-title { font-size: 14.5px; font-weight: 800; line-height: 1.38; margin-bottom: 5px; }
+    .ov-sub { font-size: 12px; color: #D4D4D8; line-height: 1.4; }
+    .ov-fb { margin-top: 7px; font-size: 11.5px; color: #FCA5A5; background: rgba(229, 57, 53, 0.16); padding: 4px 8px; border-radius: 6px; }
+
+    .export-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(24, 24, 27, 0.78);
+      backdrop-filter: blur(8px);
+      z-index: 960;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .export-modal.open { display: flex; }
+    .export-card {
+      width: min(760px, 94vw);
+      background: #FFFFFF;
+      border-radius: 16px;
+      border: 2px solid var(--ink);
+      padding: 20px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .export-card textarea {
+      width: 100%;
+      height: 320px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13px;
+      line-height: 1.55;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: #FAF9F6;
+    }
+
+    body.is-fs.cursor-idle, body.is-fs.cursor-idle * { cursor: none !important; }
+  </style>
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="btn" id="btn-sidebar">☰ 目錄</button>
+        <div class="brand">
+          <span class="brand-dots-mini">
+            <i class="d-blue"></i><i class="d-red"></i><i class="d-yellow"></i><i class="d-green"></i>
+          </span>
+          清大金融行銷報告 <span>成功的行銷 5.0 有多困難（重整版 19 頁審閱 Draft）</span>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <span class="counter-pill" id="counter">01 / 19</span>
+        <button class="btn" id="btn-prev">← 上一頁</button>
+        <button class="btn" id="btn-next">下一頁 →</button>
+        <button class="btn" id="btn-overview">⊞ 全頁預覽 (Tab)</button>
+        <button class="btn" id="btn-notes">備忘／意見 (N)</button>
+        <button class="btn warn" id="btn-export">✎ 匯出修改意見 (<span id="fb-count">0</span>)</button>
+        <button class="btn primary" id="btn-fs">⛶ 簡報模式 (F)</button>
+      </div>
+    </header>
+
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <main class="main-area">
+      <div class="stage-viewport" id="stage-viewport">
+        <div class="slide-canvas" id="slide-canvas"></div>
+      </div>
+      <div class="notes-drawer" id="notes-drawer">
+        <div class="notes-col">
+          <span class="notes-tag">講者備忘</span>
+          <div class="notes-text" id="notes-text"></div>
+        </div>
+        <div class="fb-col">
+          <span class="notes-tag fb">本頁修改意見</span>
+          <textarea class="fb-input" id="fb-input" placeholder="在這裡隨手記下本頁想微調的字句、圖表或動畫（自動存檔，點右上「匯出修改意見」可一鍵複製整份回饋）..."></textarea>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Tab Overview Modal -->
+  <div class="overview-modal" id="overview-modal">
+    <div class="ov-header">
+      <div class="ov-header-left">
+        <span class="brand-dots-mini">
+          <i class="d-blue"></i><i class="d-red"></i><i class="d-yellow"></i><i class="d-green"></i>
+        </span>
+        全 19 頁重整結構總覽（01–06 武怡君 · 07–10 郭彥鼎 · 11–19 附錄）
+      </div>
+      <button class="btn" id="btn-close-ov">✕ 關閉</button>
+    </div>
+    <div class="ov-grid" id="ov-grid"></div>
+  </div>
+
+  <!-- Video Preview Modal -->
+  <div class="video-modal" id="video-modal">
+    <div class="video-box">
+      <div class="video-bar">
+        <span id="video-title">廣告影片預覽</span>
+        <button class="btn" id="btn-close-video">✕ 關閉影片 (Esc)</button>
+      </div>
+      <video id="video-player" controls playsinline></video>
+    </div>
+  </div>
+
+  <!-- Feedback Export Modal -->
+  <div class="export-modal" id="export-modal">
+    <div class="export-card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <strong style="font-size:17px;">✎ 全部修改意見彙整（Markdown）</strong>
+        <button class="btn" id="btn-close-export">✕ 關閉</button>
+      </div>
+      <textarea id="export-text" readonly></textarea>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+        <button class="btn" id="btn-clear-fb" style="color:var(--red);">清空全部意見</button>
+        <div style="display:flex; gap:8px;">
+          <button class="btn primary" id="btn-copy-fb">複製到剪貼簿</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_FB_KEY = 'nthu_m5_draft_feedback_v2';
+    const STORAGE_SLIDE_KEY = 'nthu_m5_draft_slide_v2';
+    let slide06Variant = 'A'; // 'A' = 兩道關卡篩選圖, 'B' = 2x2 理論象限矩陣
+
+    const ERAS_DATA = [
+      { ver: '1.0', label: '產品導向', bg: '#E6A800', fg: '#1A1A1A', detail: '行銷 1.0（產品導向）：核心焦點在於製造標準化產品與壓低成本，滿足基本功能需求。' },
+      { ver: '2.0', label: '顧客中心', bg: '#1B8A5A', fg: '#FFFFFF', detail: '行銷 2.0（顧客中心）：透過 STP 分群與差異化定位，滿足消費者的理性與個人情感體驗。' },
+      { ver: '3.0', label: '以人為本', bg: '#E53935', fg: '#FFFFFF', focus: 'focus-red', detail: '行銷 3.0（以人為本）：把顧客視為完整的人類精神主體，強調使命、信任與社會共好。' },
+      { ver: '4.0', label: '數位轉型', bg: '#1E64D8', fg: '#FFFFFF', detail: '行銷 4.0（數位轉型）：串聯線上與線下顧客旅程，善用社群口碑與全通路互動。' },
+      { ver: '5.0', label: '科技造福人類', bg: '#1A1A1A', fg: '#FFFFFF', focus: 'focus-blue', detail: '無摩擦：顧客不用學、不用背，就能自然使用（以 AI 擴增 3.0 的人本價值）。' },
+    ];
+
+    const SLIDES = [
+      // ==================== PART 1A: 武怡君 (01-06) ====================
+      {
+        num: 1,
+        section: '上半場｜案例與基本結論（01–06 武怡君）',
+        part: 'jenny',
+        speaker: '武怡君',
+        speakerCls: 'spk-jenny',
+        status: 'done',
+        statusText: '已做無縫',
+        eyebrow: '國立清華大學 · 金融行銷期末報告',
+        eyebrowClass: 'blue',
+        title: '成功的行銷 5.0 有多困難',
+        sub: '從超級盃 Google Assistant 到 Gemini 廣告，檢視人本核心（3.0）、科技賦能（5.0）與現金流變現',
+        source: '國立清華大學 金融行銷期末報告 · 2020–2026 Google 案例研究',
+        notes: '【武怡君 · 已做無縫 Step 0→1】開場停在乾淨標題與組員膠囊，按一下展開 2020 → 2024 → 2026 時間軸（+4 年 Assistant→Gemini、+2 年），依序浮現三支代表性廣告案例卡。',
+        render: () => `
+          <div class="cover-rule"></div>
+          <div class="timeline-box">
+            <div class="tl-axis-wrap">
+              <div class="tl-gap-tag" style="left:33%;">+4 年 · Assistant → Gemini</div>
+              <div class="tl-gap-tag" style="left:67%;">+2 年</div>
+              <div class="tl-line"></div>
+            </div>
+            <div class="tl-cards">
+              <div class="tl-card blue">
+                <span class="tl-year-chip">2020</span>
+                <div class="tl-era">Google Assistant 時期</div>
+                <div class="tl-name">Loretta</div>
+                <div class="tl-divider"></div>
+                <div class="tl-tag">正例一 · 守護過往記憶</div>
+              </div>
+              <div class="tl-card red">
+                <span class="tl-year-chip">2024</span>
+                <div class="tl-era">Gemini 奧運推廣期</div>
+                <div class="tl-name">Dear Sydney</div>
+                <div class="tl-divider"></div>
+                <div class="tl-tag">反例警示 · 情感與道德界線</div>
+              </div>
+              <div class="tl-card green">
+                <span class="tl-year-chip">2026</span>
+                <div class="tl-era">Gemini 多模態生態期</div>
+                <div class="tl-name">New Home</div>
+                <div class="tl-divider"></div>
+                <div class="tl-tag">正例二 · 創造未來空間</div>
+              </div>
+            </div>
+          </div>
+          <div style="margin-top:16px; display:flex; align-items:center; justify-content:space-between;">
+            <span class="pill outline" style="font-size:15px; padding:7px 18px;">武怡君、郭彥鼎、鄭學駿、李坤澤</span>
+            <span style="font-size:13.5px; font-weight:700; color:var(--muted);">上半場（01–06）：廣告敘事與定性結論 · 下半場（07–10）：評分盲點、財務與總結</span>
+          </div>
+        `,
+      },
+      {
+        num: 2,
+        section: '上半場｜案例與基本結論（01–06 武怡君）',
+        part: 'jenny',
+        speaker: '武怡君',
+        speakerCls: 'spk-jenny',
+        status: 'done',
+        statusText: '已做無縫',
+        eyebrow: '行銷理論背景 · Kotler 1.0 → 5.0',
+        eyebrowClass: 'outline',
+        title: '行銷 5.0：用科技擴增 3.0 的人本價值',
+        sub: '回顧 Kotler 五世代演進，聚焦「人本核心」與「無摩擦科技體驗」的交會點（點擊任一世代方塊可切換說明）',
+        source: '理論基礎：Philip Kotler《Marketing 3.0》(2010) &《Marketing 5.0》(2021)',
+        notes: '【武怡君 · 已做無縫 自動連播】進頁自動依序點亮 1.0 → 5.0 方塊與連線，手繪框聚焦 3.0 與 5.0，匯聚彈出「5.0 ＝ 3.0 人本核心 × 前瞻科技」公式橫幅與無摩擦定義。',
+        render: () => `
+          <div class="grid-5" style="margin-top:6px;">
+            ${ERAS_DATA.map((e, i) => `
+              <div class="era-card ${e.focus || ''} ${i === 4 ? 'selected' : ''}" data-era-idx="${i}" style="background:${e.bg}; color:${e.fg};">
+                <div style="font-size:12.5px; font-weight:800; opacity:0.85;">Marketing</div>
+                <div class="era-ver">${e.ver}</div>
+                <div class="era-lbl">${e.label}</div>
+              </div>
+            `).join('')}
+          </div>
+          <div class="banner blue" style="margin-top:26px; font-size:25px; padding:17px 22px;">
+            5.0 ＝ 3.0 人本核心 × 前瞻科技
+          </div>
+          <div class="card" style="margin-top:15px; flex-direction:row; align-items:center; gap:16px; padding:14px 20px; box-shadow:none;">
+            <span class="pill red" id="era-detail-pill" style="font-size:14px; flex-shrink:0;">5.0 核心標準</span>
+            <div id="era-detail-text" style="font-size:16.8px; font-weight:700; color:var(--ink);">${ERAS_DATA[4].detail}</div>
+          </div>
+        `,
+        onMount: (root) => {
+          const cards = root.querySelectorAll('.era-card');
+          const pill = root.querySelector('#era-detail-pill');
+          const txt = root.querySelector('#era-detail-text');
+          cards.forEach((c) => {
+            c.addEventListener('click', () => {
+              const idx = Number(c.dataset.eraIdx);
+              const target = ERAS_DATA[idx];
+              cards.forEach((x, j) => x.classList.toggle('selected', j === idx));
+              pill.textContent = idx === 4 ? '5.0 核心標準' : `行銷 ${target.ver}`;
+              pill.style.background = idx === 4 ? 'var(--red)' : target.bg;
+              pill.style.color = idx === 0 ? 'var(--ink)' : '#FFFFFF';
+              txt.textContent = target.detail;
+            });
+          });
+        },
+      },
+      {
+        num: 3,
+        section: '上半場｜案例與基本結論（01–06 武怡君）',
+        part: 'jenny',
+        speaker: '武怡君',
+        speakerCls: 'spk-jenny',
+        status: 'done',
+        statusText: '已做無縫',
+        eyebrow: '正例一 · 守護過往記憶',
+        eyebrowClass: 'blue',
+        title: 'Loretta（2020）：敘事成功，技術未成熟而強推',
+        sub: '人類主導思念、AI 退居幕後的經典催淚敘事——但亮眼聲量背後卻面臨零直接變現的斷層',
+        source: 'Google Super Bowl 2020 — Loretta（點擊右側劇照可預覽廣告影片）',
+        notes: '【武怡君 · 已做無縫 Step 1→2→Video】進頁顯示記憶助理角色定位，按一下揭曉「1,040 萬 vs $0」反差，再按一下由右側劇照無縫放大放映 loretta.mp4。',
+        render: () => `
+          <div class="grid-case">
+            <div style="display:flex; flex-direction:column;">
+              <div class="qa-box">
+                <div class="qa-icon" style="background:var(--blue);">?</div>
+                <div class="qa-q">AI 的功能角色是什麼？</div>
+              </div>
+              <div class="answer-row">
+                <span class="pill ink" style="font-size:16.5px; padding:6px 18px;">記憶助理</span>
+                <div class="answer-txt">人類主導思念，AI 退居幕後</div>
+              </div>
+              <div class="kpi-pair">
+                <div class="kpi-card">
+                  <div class="kpi-kicker">▶ 品牌聲量爆發</div>
+                  <div class="kpi-big" style="color:var(--blue);">1,040 萬</div>
+                  <div class="kpi-sub">首晚 YouTube 觀看</div>
+                </div>
+                <div class="kpi-card red">
+                  <div class="kpi-kicker">✕ 商業變現斷層</div>
+                  <div class="kpi-big" style="color:var(--red);">$0</div>
+                  <div class="kpi-sub">直接產品現金流</div>
+                </div>
+              </div>
+            </div>
+            <div class="hero-photo-card">
+              <div class="hero-photo-wrap" data-video="../public/videos/loretta.mp4" data-vtitle="2020 · Google Super Bowl — Loretta">
+                <img src="../img/loretta.jpeg" alt="Loretta 劇照" />
+                <span class="hero-play-badge">▶ 預覽影片</span>
+              </div>
+              <div class="hero-meta-panel blue">
+                <div>
+                  <div class="hero-year">2020</div>
+                  <div class="hero-name">Loretta</div>
+                  <span class="hero-role">AI ＝ 記憶助理</span>
+                </div>
+                <div class="hero-credit">Google Super Bowl 2020 — Loretta</div>
+              </div>
+            </div>
+          </div>
+        `,
+      },
+      {
+        num: 4,
+        section: '上半場｜案例與基本結論（01–06 武怡君）',
+        part: 'jenny',
+        speaker: '武怡君',
+        speakerCls: 'spk-jenny',
+        status: 'done',
+        statusText: '已做無縫',
+        eyebrow: '正例二 · 創造未來空間',
+        eyebrowClass: 'green',
+        title: 'New Home（2026）：Kellogg 第 1 名',
+        sub: 'Gemini 串接個人相簿與多模態空間生成，陪伴親子共創搬家後的歸屬感，實現雙指標達標',
+        source: 'Google Gemini Super Bowl 2026 — New Home（點擊右側劇照可預覽廣告影片）',
+        notes: '【武怡君 · 已做無縫 自動至 Step 2→Video】進頁連播展開「空間共創夥伴」與 Kellogg A 級第 1 / System1 3.3 星雙指標，按一下放大放映 new-home.webm。',
+        render: () => `
+          <div class="grid-case">
+            <div style="display:flex; flex-direction:column;">
+              <div class="qa-box green">
+                <div class="qa-icon" style="background:var(--green);">?</div>
+                <div class="qa-q">AI 展現什麼協作能力？</div>
+              </div>
+              <div class="answer-row">
+                <span class="pill ink" style="font-size:16.5px; padding:6px 18px;">空間共創夥伴</span>
+                <div class="answer-txt">串接個人相簿，想像新家</div>
+              </div>
+              <div class="kpi-pair">
+                <div class="kpi-card">
+                  <div class="kpi-kicker">★ 策略評比冠軍</div>
+                  <div class="kpi-big" style="color:var(--green);">A 級 第 1</div>
+                  <div class="kpi-sub">Kellogg 2026 評比</div>
+                </div>
+                <div class="kpi-card green">
+                  <div class="kpi-kicker">✓ 超越 3.0 回本門檻</div>
+                  <div class="kpi-big" style="color:var(--green);">3.3 星</div>
+                  <div class="kpi-sub">System1 星級</div>
+                </div>
+              </div>
+            </div>
+            <div class="hero-photo-card">
+              <div class="hero-photo-wrap" data-video="../public/videos/new-home.webm" data-vtitle="2026 · Google Gemini Super Bowl — New Home">
+                <img src="../img/new-home.jpg" alt="New Home 劇照" />
+                <span class="hero-play-badge">▶ 預覽影片</span>
+              </div>
+              <div class="hero-meta-panel green">
+                <div>
+                  <div class="hero-year">2026</div>
+                  <div class="hero-name">New Home</div>
+                  <span class="hero-role">AI ＝ 空間共創夥伴</span>
+                </div>
+                <div class="hero-credit">Google Gemini Super Bowl 2026 — New Home</div>
+              </div>
+            </div>
+          </div>
+        `,
+      },
+      {
+        num: 5,
+        section: '上半場｜案例與基本結論（01–06 武怡君）',
+        part: 'jenny',
+        speaker: '武怡君',
+        speakerCls: 'spk-jenny',
+        status: 'done',
+        statusText: '已做無縫',
+        eyebrow: '反例警示 · 情感與道德界線',
+        eyebrowClass: 'red',
+        title: 'Dear Sydney（2024）：AI 代筆，越過界線',
+        sub: '父親請 Gemini 代寫女兒給偶像的粉絲信，引發強烈信任反彈，播映約一週後撤出奧運輪播',
+        source: '2024 巴黎奧運 — Dear Sydney（點擊右側劇照可預覽廣告影片）',
+        notes: '【武怡君 · 已做無縫 自動至 Step 2→Video】依序展開事件摘要與三道界線檢核（誰主導？誰說出情感？AI 做什麼？），按一下展開放映 dear-sydney.webm。',
+        render: () => `
+          <div class="grid-case">
+            <div style="display:flex; flex-direction:column; gap:11px;">
+              <div class="qa-box red" style="padding:11px 18px;">
+                <div class="qa-icon" style="background:var(--red); width:36px; height:36px; font-size:18px;">!</div>
+                <div style="font-size:18px; font-weight:800; color:var(--ink);">父親請 Gemini 代寫粉絲信，約一週後撤出奧運輪播</div>
+              </div>
+              <div class="check-row">
+                <div class="check-num">1</div>
+                <div class="check-q">誰主導？</div>
+                <div class="check-vals">
+                  <div class="check-good">✓ 人</div>
+                  <span class="check-bad">✕ AI</span>
+                </div>
+              </div>
+              <div class="check-row">
+                <div class="check-num">2</div>
+                <div class="check-q">誰說出情感？</div>
+                <div class="check-vals">
+                  <div class="check-good">✓ 本人</div>
+                  <span class="check-bad">✕ AI 代筆</span>
+                </div>
+              </div>
+              <div class="check-row">
+                <div class="check-num">3</div>
+                <div class="check-q">AI 做什麼？</div>
+                <div class="check-vals">
+                  <div class="check-good">✓ 檢索與具象化</div>
+                  <span class="check-bad">✕ 取代情感表達</span>
+                </div>
+              </div>
+            </div>
+            <div class="hero-photo-card">
+              <div class="hero-photo-wrap" data-video="../public/videos/dear-sydney.webm" data-vtitle="2024 巴黎奧運 — Dear Sydney（反例）">
+                <img src="../img/dear-sydney.webp" alt="Dear Sydney 劇照" />
+                <span class="hero-play-badge">▶ 播前 30 秒 / 預覽</span>
+              </div>
+              <div class="hero-meta-panel red">
+                <div>
+                  <div class="hero-year">2024</div>
+                  <div class="hero-name">Dear Sydney</div>
+                  <span class="hero-role">反例：越過界線</span>
+                </div>
+                <div class="hero-credit">2024 巴黎奧運 — Dear Sydney</div>
+              </div>
+            </div>
+          </div>
+        `,
+      },
+      {
+        num: 6,
+        section: '上半場｜案例與基本結論（01–06 武怡君）',
+        part: 'jenny',
+        speaker: '武怡君（收尾交棒）',
+        speakerCls: 'spk-jenny',
+        status: 'todo',
+        statusText: '內建 A/B 雙版預覽',
+        eyebrow: '理論檢視 · 3.0 與 5.0 定性總結',
+        eyebrowClass: 'blue',
+        title: '三支皆從人本出發，成敗分在「界線」與「落地」',
+        sub: '不看量化分數收束上半場定性結論（右上可切換「版型 A：兩關篩選圖」與「版型 B：2×2 理論象限」比較）',
+        source: '參考原版完整理論表與波蘭尼悖論：Slide 12',
+        notes: '【武怡君收尾 → 交棒郭彥鼎 · 內建 A/B 雙版型切換】① 版型 A（兩關篩選）：三支都從親情出發 → 第一關「3.0 情感界線」刷掉 AI 代筆的 Sydney → 第二關「5.0 無摩擦落地」刷掉指令僵硬的 Loretta → 唯 New Home 通關。② 版型 B（2×2 象限）：三支剛好分佔左上（缺技術）、右下（技術順但越界）、右上（雙達標）三象限，並畫出 2020→2024→2026 演進軌跡！講完最後一句拋球給彥鼎看量化與財務。',
+        render: () => {
+          const isB = slide06Variant === 'B';
+          return `
+            <div style="display:flex; justify-content:flex-end; margin-top:-8px; margin-bottom:8px; flex-shrink:0;">
+              <div class="ab-switcher">
+                <button class="ab-btn ${!isB ? 'active' : ''}" data-s6ab="A">版型 A：兩道關卡篩選圖</button>
+                <button class="ab-btn ${isB ? 'active' : ''}" data-s6ab="B">版型 B：2 × 2 理論象限矩陣</button>
+              </div>
+            </div>
+
+            ${!isB ? `
+              <div style="flex:1; background:#FFFFFF; border:2.5px solid var(--ink); border-radius:18px; padding:10px 16px; box-shadow:5px 5px 0 rgba(26,26,26,0.08); display:flex; flex-direction:column; min-height:0;">
+                <svg viewBox="0 0 1120 390" style="width:100%; flex:1; min-height:0; display:block;">
+                  <defs>
+                    <marker id="arrInk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                      <path d="M 0 1 L 9 5 L 0 9 z" fill="#1A1A1A" />
+                    </marker>
+                    <marker id="arrRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                      <path d="M 0 1 L 9 5 L 0 9 z" fill="#E53935" />
+                    </marker>
+                    <marker id="arrBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                      <path d="M 0 1 L 9 5 L 0 9 z" fill="#1E64D8" />
+                    </marker>
+                    <marker id="arrGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                      <path d="M 0 1 L 9 5 L 0 9 z" fill="#1B8A5A" />
+                    </marker>
+                  </defs>
+
+                  <!-- STAGE 0: Common Starting Point (x=18..230) -->
+                  <rect x="18" y="34" width="212" height="196" rx="16" fill="#FAF9F5" stroke="#1A1A1A" stroke-width="2.5" />
+                  <text x="124" y="64" text-anchor="middle" font-size="14" font-weight="900" fill="#66635C">共同起點 · 親情題材</text>
+                  <rect x="36" y="80" width="176" height="38" rx="19" fill="#EAF1FC" stroke="#1E64D8" stroke-width="2" />
+                  <text x="124" y="104" text-anchor="middle" font-size="15" font-weight="900" fill="#1E64D8">2020 · Loretta</text>
+                  <rect x="36" y="128" width="176" height="38" rx="19" fill="#FDECEC" stroke="#E53935" stroke-width="2" />
+                  <text x="124" y="152" text-anchor="middle" font-size="15" font-weight="900" fill="#E53935">2024 · Dear Sydney</text>
+                  <rect x="36" y="176" width="176" height="38" rx="19" fill="#E7F5EE" stroke="#1B8A5A" stroke-width="2" />
+                  <text x="124" y="200" text-anchor="middle" font-size="15" font-weight="900" fill="#1B8A5A">2026 · New Home</text>
+
+                  <!-- Arrow 0 -> Gate 1 -->
+                  <line x1="234" y1="132" x2="286" y2="132" stroke="#1A1A1A" stroke-width="3.2" marker-end="url(#arrInk)" />
+
+                  <!-- GATE 1: 3.0 Human Boundary (x=294..544) -->
+                  <rect x="294" y="54" width="250" height="156" rx="18" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="3" />
+                  <rect x="314" y="72" width="128" height="28" rx="14" fill="#E53935" />
+                  <text x="378" y="91" text-anchor="middle" font-size="13.5" font-weight="900" fill="#FFFFFF">關卡 ① · 3.0 核心</text>
+                  <text x="314" y="134" font-size="22" font-weight="900" fill="#1A1A1A">守住情感界線？</text>
+                  <text x="314" y="164" font-size="15" font-weight="700" fill="#66635C">人類主導，AI 不越界代筆</text>
+
+                  <!-- Drop-out 1: Dear Sydney (Downward from Gate 1) -->
+                  <line x1="419" y1="212" x2="419" y2="266" stroke="#E53935" stroke-width="3" stroke-dasharray="6 4" marker-end="url(#arrRed)" />
+                  <rect x="294" y="274" width="250" height="94" rx="15" fill="#FDECEC" stroke="#E53935" stroke-width="2.5" />
+                  <text x="314" y="308" font-size="18" font-weight="900" fill="#E53935">✕ Dear Sydney 出局</text>
+                  <text x="314" y="336" font-size="14.5" font-weight="800" fill="#1A1A1A">外包孩童心聲 · 破壞 3.0</text>
+
+                  <!-- Arrow Gate 1 -> Gate 2 -->
+                  <line x1="548" y1="132" x2="604" y2="132" stroke="#1A1A1A" stroke-width="3.2" marker-end="url(#arrInk)" />
+                  <text x="576" y="116" text-anchor="middle" font-size="12.5" font-weight="800" fill="#1B8A5A">✓ 通過</text>
+
+                  <!-- GATE 2: 5.0 Frictionless CX (x=612..862) -->
+                  <rect x="612" y="54" width="250" height="156" rx="18" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="3" />
+                  <rect x="632" y="72" width="128" height="28" rx="14" fill="#1E64D8" />
+                  <text x="696" y="91" text-anchor="middle" font-size="13.5" font-weight="900" fill="#FFFFFF">關卡 ② · 5.0 落地</text>
+                  <text x="632" y="134" font-size="22" font-weight="900" fill="#1A1A1A">無摩擦產品體驗？</text>
+                  <text x="632" y="164" font-size="15" font-weight="700" fill="#66635C">自然可用，不必背僵硬指令</text>
+
+                  <!-- Drop-out 2: Loretta (Downward from Gate 2) -->
+                  <line x1="737" y1="212" x2="737" y2="266" stroke="#1E64D8" stroke-width="3" stroke-dasharray="6 4" marker-end="url(#arrBlue)" />
+                  <rect x="612" y="274" width="250" height="94" rx="15" fill="#EAF1FC" stroke="#1E64D8" stroke-width="2.5" />
+                  <text x="632" y="308" font-size="18" font-weight="900" fill="#1E64D8">✕ Loretta 止步</text>
+                  <text x="632" y="336" font-size="14.5" font-weight="800" fill="#1A1A1A">敘事成功 · 產品體驗斷層</text>
+
+                  <!-- Arrow Gate 2 -> Winner -->
+                  <line x1="866" y1="132" x2="914" y2="132" stroke="#1B8A5A" stroke-width="3.6" marker-end="url(#arrGreen)" />
+                  <text x="890" y="116" text-anchor="middle" font-size="12.5" font-weight="800" fill="#1B8A5A">✓ 通過</text>
+
+                  <!-- FINAL WINNER: New Home (x=922..1104) -->
+                  <rect x="922" y="42" width="182" height="184" rx="20" fill="#1B8A5A" stroke="#1A1A1A" stroke-width="3" />
+                  <rect x="942" y="64" width="142" height="28" rx="14" fill="rgba(255,255,255,0.22)" />
+                  <text x="1013" y="83" text-anchor="middle" font-size="13" font-weight="900" fill="#FFFFFF">★ 完整滿足 3.0+5.0</text>
+                  <text x="1013" y="128" text-anchor="middle" font-size="16" font-weight="800" fill="#D1FAE5">2026</text>
+                  <text x="1013" y="160" text-anchor="middle" font-size="27" font-weight="900" fill="#FFFFFF">New Home</text>
+                  <text x="1013" y="196" text-anchor="middle" font-size="14" font-weight="800" fill="#FFFFFF">人本主導 × 相簿共創</text>
+                </svg>
+              </div>
+            ` : `
+              <div style="flex:1; background:#FFFFFF; border:2.5px solid var(--ink); border-radius:18px; padding:10px 18px; box-shadow:5px 5px 0 rgba(26,26,26,0.08); display:flex; flex-direction:column; min-height:0;">
+                <svg viewBox="0 0 1120 390" style="width:100%; flex:1; min-height:0; display:block;">
+                  <defs>
+                    <marker id="qAxis" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                      <path d="M 0 1 L 9 5 L 0 9 z" fill="#1A1A1A" />
+                    </marker>
+                    <marker id="qStep" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                      <path d="M 0 1 L 9 5 L 0 9 z" fill="#8A867D" />
+                    </marker>
+                  </defs>
+
+                  <!-- 4 Quadrant Backgrounds (Plot area x=170..1084 [w=914, mid=627], y=24..344 [h=320, mid=184]) -->
+                  <!-- Top-Left: Loretta -->
+                  <rect x="176" y="26" width="445" height="152" rx="14" fill="#F4F8FE" />
+                  <!-- Top-Right: Golden 5.0 Zone (New Home) -->
+                  <rect x="633" y="26" width="445" height="152" rx="14" fill="#EAF7F0" stroke="#1B8A5A" stroke-width="2" stroke-dasharray="6 4" />
+                  <!-- Bottom-Left: Empty -->
+                  <rect x="176" y="190" width="445" height="152" rx="14" fill="#F7F6F2" />
+                  <!-- Bottom-Right: Dear Sydney -->
+                  <rect x="633" y="190" width="445" height="152" rx="14" fill="#FEF2F2" />
+
+                  <!-- Center Axes (Crosshair at x=627, y=184) -->
+                  <line x1="168" y1="184" x2="1096" y2="184" stroke="#1A1A1A" stroke-width="3" marker-end="url(#qAxis)" />
+                  <line x1="627" y1="352" x2="627" y2="14" stroke="#1A1A1A" stroke-width="3" marker-end="url(#qAxis)" />
+
+                  <!-- Y-Axis Left Labels (3.0 Human Spirit Boundary) -->
+                  <rect x="14" y="68" width="142" height="68" rx="12" fill="#E7F5EE" stroke="#1B8A5A" stroke-width="2" />
+                  <text x="85" y="96" text-anchor="middle" font-size="14" font-weight="900" fill="#1B8A5A">✓ 守住 3.0 界線</text>
+                  <text x="85" y="118" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1A1A1A">人類主導真誠情感</text>
+
+                  <rect x="14" y="232" width="142" height="68" rx="12" fill="#FDECEC" stroke="#E53935" stroke-width="2" />
+                  <text x="85" y="260" text-anchor="middle" font-size="14" font-weight="900" fill="#E53935">✕ 越過 3.0 界線</text>
+                  <text x="85" y="282" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1A1A1A">AI 代筆取代心聲</text>
+
+                  <!-- X-Axis Bottom Labels (5.0 Frictionless Tech) -->
+                  <text x="398" y="374" text-anchor="middle" font-size="14.5" font-weight="900" fill="#66635C">← ✕ 5.0 技術未到位（高摩擦／背指令）</text>
+                  <text x="856" y="374" text-anchor="middle" font-size="14.5" font-weight="900" fill="#1E64D8">✓ 5.0 生成技術流暢可用（自然語意／多模態） →</text>
+
+                  <!-- Bottom-Left Empty Quadrant Caption -->
+                  <text x="398" y="272" text-anchor="middle" font-size="15" font-weight="700" fill="#A8A298">（無技術亦無人本 · 純噱頭區）</text>
+
+                  <!-- Top-Left Card: 2020 Loretta -->
+                  <rect x="224" y="48" width="348" height="108" rx="16" fill="#FFFFFF" stroke="#1E64D8" stroke-width="3" />
+                  <rect x="242" y="64" width="126" height="26" rx="13" fill="#EAF1FC" />
+                  <text x="305" y="82" text-anchor="middle" font-size="13" font-weight="900" fill="#1E64D8">敘事成功 · 產品斷層</text>
+                  <text x="242" y="116" font-size="22" font-weight="900" fill="#1E64D8">2020 · Loretta</text>
+                  <text x="242" y="140" font-size="14" font-weight="700" fill="#66635C">有人本初心，但傳統語音助理未落地</text>
+
+                  <!-- Bottom-Right Card: 2024 Dear Sydney -->
+                  <rect x="682" y="212" width="352" height="108" rx="16" fill="#FFFFFF" stroke="#E53935" stroke-width="3" />
+                  <rect x="700" y="228" width="126" height="26" rx="13" fill="#FDECEC" />
+                  <text x="763" y="246" text-anchor="middle" font-size="13" font-weight="900" fill="#E53935">技術到位 · 破壞 3.0</text>
+                  <text x="700" y="280" font-size="22" font-weight="900" fill="#E53935">2024 · Dear Sydney</text>
+                  <text x="700" y="304" font-size="14" font-weight="700" fill="#66635C">已能流暢寫信，卻越界代筆引發排斥</text>
+
+                  <!-- Top-Right Card: 2026 New Home -->
+                  <rect x="682" y="46" width="352" height="112" rx="16" fill="#1B8A5A" stroke="#1A1A1A" stroke-width="3" />
+                  <rect x="700" y="62" width="154" height="26" rx="13" fill="rgba(255,255,255,0.22)" />
+                  <text x="777" y="80" text-anchor="middle" font-size="13" font-weight="900" fill="#FFFFFF">★ 唯一滿足 3.0 ＋ 5.0</text>
+                  <text x="700" y="116" font-size="24" font-weight="900" fill="#FFFFFF">2026 · New Home</text>
+                  <text x="700" y="141" font-size="14" font-weight="700" fill="#D1FAE5">親子主導情感 × 串接相簿無縫共創</text>
+
+                  <!-- Subtle 6-Year Evolution Trajectory: 2020 (TL) -> 2024 (BR) -> 2026 (TR) -->
+                  <path d="M 576 124 Q 636 196 676 248" fill="none" stroke="#8A867D" stroke-width="2.2" stroke-dasharray="5 4" marker-end="url(#qStep)" />
+                  <path d="M 1038 246 Q 1066 184 1040 122" fill="none" stroke="#8A867D" stroke-width="2.2" stroke-dasharray="5 4" marker-end="url(#qStep)" />
+                </svg>
+              </div>
+            `}
+
+            <div class="banner dark" style="margin-top:10px; font-size:15px; padding:10px 20px;">
+              上半場定性結論：《New Home》唯一兼具人本界線與無摩擦體驗——那業界量化評分與真實財務怎麼看？（交棒下半場 →）
+            </div>
+          `;
+        },
+        onMount: (root) => {
+          root.querySelectorAll('[data-s6ab]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              slide06Variant = btn.dataset.s6ab;
+              goTo(currentIdx);
+            });
+          });
+        },
+      },
+
+      // ==================== PART 1B: 郭彥鼎 (07-11) ====================
+      {
+        num: 7,
+        section: '下半場｜評分盲點、財務與總結（07–10 郭彥鼎）',
+        part: 'andy',
+        speaker: '郭彥鼎（接棒）',
+        speakerCls: 'spk-andy',
+        status: 'todo',
+        statusText: '新增頁 · 待做無縫',
+        eyebrow: '業界評估方法論 · 各 20 秒速覽',
+        eyebrowClass: 'ink',
+        title: '業界如何衡量好廣告？ADPLAN × System1 雙軌尺規',
+        sub: '商學院理性策略（慢想）搭配行為經濟學直覺情感（快思），5 秒掃完兩套尺規的強項與缺口',
+        source: '出處：Northwestern Kellogg School Super Bowl Ad Review & System1 Test Your Ad',
+        notes: '【郭彥鼎接棒 · 40 秒內講完雙尺規】① ADPLAN（20 秒）：Kellogg 商學院從商業角度給 A–D 級，強在抓品牌連結，但偏理性、第一印象情感力道不足，要配 System1 一起看。② System1（20 秒）：測觀眾第一秒直覺情緒給 1–5.9 星（3.0 回本線），很棒但有「正向歡樂偏好」與「只看大眾均值」的盲點，解讀時要放在心上！',
+        render: () => `
+          <div class="grid-2">
+            <div class="ruler-card blue">
+              <div>
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+                  <span class="pill blue" style="font-size:14px; padding:5px 14px;">尺規一 · 理性策略（慢想）</span>
+                  <span class="pill soft-blue" style="font-size:17.5px; padding:6px 16px; border:2px solid var(--blue);">評級：A ～ D 級</span>
+                </div>
+                <h3 style="color:var(--blue); font-size:26px; margin:0 0 8px;">Kellogg ADPLAN</h3>
+                <span class="ruler-subnote">A·D·P·L·A·N 六維度 · 專家商業策略檢核</span>
+              </div>
+
+              <div class="ruler-kv">
+                <div class="ruler-kv-lbl">評什麼</div>
+                <div class="ruler-kv-txt">商學院專家看<strong>商業定位</strong></div>
+              </div>
+
+              <div class="ruler-kv">
+                <div class="ruler-kv-lbl" style="color:var(--blue);">✓ 強項</div>
+                <div class="ruler-kv-txt">嚴抓<strong>品牌連結</strong>（防笑話蓋過品牌）</div>
+              </div>
+
+              <div class="ruler-kv warn-red">
+                <div class="ruler-kv-lbl">⚠️ 缺口</div>
+                <div class="ruler-kv-txt"><strong>第一印象情感力道不足</strong></div>
+              </div>
+            </div>
+
+            <div class="ruler-card green">
+              <div>
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+                  <span class="pill green" style="font-size:14px; padding:5px 14px;">尺規二 · 直覺情感（快思）</span>
+                  <span class="pill soft-green" style="font-size:17.5px; padding:6px 16px; border:2px solid var(--green);">1.0–5.9 星（3.0 回本）</span>
+                </div>
+                <h3 style="color:var(--green); font-size:26px; margin:0 0 8px;">System1 情感前測</h3>
+                <span class="ruler-subnote">快思慢想直覺系統 · 長期市佔相關 r = 0.85</span>
+              </div>
+
+              <div class="ruler-kv">
+                <div class="ruler-kv-lbl">評什麼</div>
+                <div class="ruler-kv-txt">觀眾第一秒<strong>直覺情緒</strong></div>
+              </div>
+
+              <div class="ruler-kv">
+                <div class="ruler-kv-lbl" style="color:var(--green);">✓ 強項</div>
+                <div class="ruler-kv-txt">量化情感張力、預測長期市佔</div>
+              </div>
+
+              <div class="ruler-kv warn-red">
+                <div class="ruler-kv-lbl">⚠️ 缺口</div>
+                <div class="ruler-kv-txt"><strong>偏好正向歡樂</strong>、只看<strong>大眾均值</strong></div>
+              </div>
+            </div>
+          </div>
+          <div class="banner dark" style="font-size:18px; padding:13px 20px;">
+            策略（慢想）× 情感（快思）→ 雙軌並看，同時留心系統偏好
+          </div>
+        `,
+      },
+      {
+        num: 8,
+        section: '下半場｜評分盲點、財務與總結（07–10 郭彥鼎）',
+        part: 'andy',
+        speaker: '郭彥鼎',
+        speakerCls: 'spk-andy',
+        status: 'todo',
+        statusText: '重整 · 雙軌評分圖',
+        eyebrow: '外部實證評估 · 依時間序對照 ADPLAN 評級與 System1 星級量表',
+        eyebrowClass: 'blue',
+        title: '實證評分對照：高分可能撤播，低分也可能是系統偏誤',
+        sub: '依 2020 → 2024 → 2026 時間順序對齊雙軌評分，看穿為何連 Google 內部前測機制都可能誤亮綠燈',
+        source: '基準：System1 滿分 5.9 星 · 右欄 2.1 星基準僅適用於 2026 超級盃 AI 廣告同類均值',
+        notes: '【郭彥鼎 · 核心洞見】依時間排序 2020 → 2024 → 2026：① 2020 Loretta 拿 ADPLAN A 級第 1 名，System1 卻因悲傷題材被壓到 2.2★（其實 87% 觀眾強烈有感）。② 2024 Dear Sydney 雖非超級盃無官方 ADPLAN 分數，但照其品牌與產品連結標準推估應也會拿高分，且 System1 高達 4.4★——我們推想 Google 內部亮綠燈前正是用了類似評分機制並高分通過，卻完全沒看到均值掩蓋核心群體反感的盲點！③ 2026 New Home 3.3★ 表面不高，但對比同年 2026 AI 同類均值 2.1★ 足足高出 +1.2★！',
+        render: () => `
+          <div class="eval-row-top">
+            <div class="step-pillar step1">
+              <span class="step-kicker blue">STEP 1 · 理性策略</span>
+              <div class="step-sysname">Kellogg ADPLAN</div>
+              <div class="step-syssub">商學院評級（A ～ D 級）</div>
+            </div>
+            <div class="adplan-cols">
+              <div class="adplan-card blue">
+                <div style="display:flex; justify-content:space-between; align-items:baseline; gap:6px;">
+                  <span style="font-size:15px; font-weight:900; color:var(--blue); white-space:nowrap;">2020 · Loretta</span>
+                  <span class="adplan-grade" style="color:var(--blue);">A 級 · 第 1 名</span>
+                </div>
+                <div style="font-size:12.5px; font-weight:700; color:var(--muted);">策略連結強，但看不出產品零變現</div>
+              </div>
+              <div class="adplan-card gray">
+                <div style="display:flex; justify-content:space-between; align-items:baseline; gap:6px;">
+                  <span style="font-size:15px; font-weight:900; color:#57544D; white-space:nowrap;">2024 · Dear Sydney</span>
+                  <span class="adplan-grade" style="color:#757575;">無評分</span>
+                </div>
+                <div style="font-size:12.5px; font-weight:800; color:var(--red);">非超級盃（依標準推估亦會拿高分）</div>
+              </div>
+              <div class="adplan-card green">
+                <div style="display:flex; justify-content:space-between; align-items:baseline; gap:6px;">
+                  <span style="font-size:15px; font-weight:900; color:var(--green); white-space:nowrap;">2026 · New Home</span>
+                  <span class="adplan-grade" style="color:var(--green);">A 級 · 第 1 名</span>
+                </div>
+                <div style="font-size:12.5px; font-weight:700; color:var(--muted);">相簿介面與品牌連結度極高</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="eval-row-bot">
+            <div class="step-pillar step2">
+              <div>
+                <span class="step-kicker green">STEP 2 · 直覺情感</span>
+                <div class="step-sysname">System1 星級</div>
+                <div class="step-syssub">情緒前測（滿分 5.9 星）</div>
+              </div>
+              <div class="step-legend">
+                <div style="font-size:11.5px; color:#A1A1AA; font-weight:800;">同類對照基準（僅 2026）：</div>
+                <div style="display:flex; align-items:center; gap:7px;">
+                  <span style="width:18px; border-top:2.5px dashed #A1A1AA; display:inline-block;"></span>
+                  <span>2.1★ 2026 AI 同類均值</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="s1-chart-card">
+              <svg viewBox="0 0 928 292" style="width:100%; flex:1; min-height:0; display:block;">
+                <defs>
+                  <pattern id="warnHatch" width="10" height="10" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+                    <line x1="0" y1="0" x2="0" y2="10" stroke="#FFFFFF" stroke-width="2.5" stroke-opacity="0.28" />
+                  </pattern>
+                </defs>
+
+                <!-- Vertical column dividers aligning 1:1 with the 3 chronological ADPLAN cards above -->
+                <line x1="307" y1="8" x2="307" y2="278" stroke="#E8E4DC" stroke-width="1.5" />
+                <line x1="621" y1="8" x2="621" y2="278" stroke="#E8E4DC" stroke-width="1.5" />
+
+                <!-- Score Y-Axis Scale: baseline 0.0★ at y=274, max 5.9★ at y=104 (height = 170px -> 28.81px per star) -->
+                <line x1="46" y1="104" x2="908" y2="104" stroke="#EFECE6" stroke-width="1.5" />
+                <text x="38" y="108" text-anchor="end" font-size="11.5" font-weight="800" fill="#8A867D">5.9★</text>
+
+                <!-- Subtle mid-scale reference ticks (4.0★ y=158.7, 2.0★ y=216.4) -->
+                <line x1="46" y1="158.7" x2="908" y2="158.7" stroke="#F4F2ED" stroke-width="1.5" />
+                <text x="38" y="162.5" text-anchor="end" font-size="11.5" font-weight="700" fill="#A8A298">4.0★</text>
+                <line x1="46" y1="216.4" x2="621" y2="216.4" stroke="#F4F2ED" stroke-width="1.5" />
+                <text x="38" y="220" text-anchor="end" font-size="11.5" font-weight="700" fill="#A8A298">2.0★</text>
+
+                <!-- 0.0★ Baseline (y=274) -->
+                <line x1="46" y1="274" x2="908" y2="274" stroke="#1A1A1A" stroke-width="3" stroke-linecap="round" />
+                <text x="38" y="278" text-anchor="end" font-size="11.5" font-weight="800" fill="#8A867D">0★</text>
+
+                <!-- ================= COL 1: 2020 LORETTA (2.2★ -> y=210.6, h=63.4) ================= -->
+                <rect x="16" y="6" width="278" height="84" rx="13" fill="#EAF1FC" stroke="#1E64D8" stroke-width="2" />
+                <text x="30" y="33" font-size="21" font-weight="900" fill="#1E64D8">2.2 星</text>
+                <rect x="102" y="15" width="112" height="24" rx="12" fill="#1E64D8" />
+                <text x="158" y="31" text-anchor="middle" font-size="12" font-weight="800" fill="#FFFFFF">↑ 被系統壓低</text>
+                <text x="30" y="58" font-size="14.5" font-weight="800" fill="#1A1A1A">悲傷遭折價（87% 強烈情緒）</text>
+                <text x="30" y="78" font-size="12" font-weight="700" fill="#66635C">系統偏好正向歡樂，解讀須放心中</text>
+
+                <rect x="102" y="140" width="108" height="71" rx="10" fill="#EAF1FC" stroke="#1E64D8" stroke-width="2" stroke-dasharray="5 4" />
+                <text x="156" y="166" text-anchor="middle" font-size="11.5" font-weight="800" fill="#1E64D8">↑ 87% 強烈有感</text>
+                <text x="156" y="183" text-anchor="middle" font-size="11" font-weight="700" fill="#1E64D8">遭悲傷扣分壓制</text>
+                <rect x="102" y="210.6" width="108" height="63.4" rx="8" fill="#1E64D8" stroke="#1A1A1A" stroke-width="2.5" />
+                <text x="156" y="248" text-anchor="middle" font-size="18" font-weight="900" fill="#FFFFFF">2.2★</text>
+
+                <!-- ================= COL 2: 2024 DEAR SYDNEY (4.4★ -> y=147.2, h=126.8) ================= -->
+                <rect x="325" y="6" width="278" height="84" rx="13" fill="#FDECEC" stroke="#E53935" stroke-width="2" />
+                <text x="339" y="33" font-size="21" font-weight="900" fill="#E53935">4.4 星</text>
+                <rect x="411" y="15" width="108" height="24" rx="12" fill="#E53935" />
+                <text x="465" y="31" text-anchor="middle" font-size="12" font-weight="800" fill="#FFFFFF">✕ 假高分撤播</text>
+                <text x="339" y="58" font-size="14.5" font-weight="800" fill="#1A1A1A">大眾均值掩蓋少數強烈反彈</text>
+                <text x="339" y="78" font-size="12" font-weight="700" fill="#66635C">5–10% 創作者與媒體抵制致下架</text>
+
+                <rect x="410" y="147.2" width="108" height="126.8" rx="10" fill="#E53935" stroke="#1A1A1A" stroke-width="2.5" />
+                <rect x="410" y="147.2" width="108" height="126.8" rx="10" fill="url(#warnHatch)" />
+                <text x="464" y="216" text-anchor="middle" font-size="18.5" font-weight="900" fill="#FFFFFF">4.4★</text>
+
+                <!-- ================= COL 3: 2026 NEW HOME (3.3★ -> y=178.9, h=95.1) + 2026-ONLY 2.1★ LINE ================= -->
+                <rect x="634" y="6" width="278" height="84" rx="13" fill="#E7F5EE" stroke="#1B8A5A" stroke-width="2" />
+                <text x="648" y="33" font-size="21" font-weight="900" fill="#1B8A5A">3.3 星</text>
+                <rect x="720" y="15" width="98" height="24" rx="12" fill="#1B8A5A" />
+                <text x="769" y="31" text-anchor="middle" font-size="12" font-weight="800" fill="#FFFFFF">✓ 同類突圍</text>
+                <text x="648" y="58" font-size="14.5" font-weight="800" fill="#1A1A1A">勝 2026 AI 同類均值 +1.2★</text>
+                <text x="648" y="78" font-size="12" font-weight="700" fill="#66635C">表面看似普通，對比同類 2.1★ 顯著領先</text>
+
+                <!-- 2.1★ AI Category Average dashed line ONLY inside 2026 Column (x=634..912, y=213.5) -->
+                <line x1="634" y1="213.5" x2="910" y2="213.5" stroke="#57544D" stroke-width="2.4" stroke-dasharray="6 4" />
+                <rect x="802" y="219" width="110" height="22" rx="11" fill="#EFECE6" stroke="#757575" stroke-width="1.5" />
+                <text x="857" y="234" text-anchor="middle" font-size="11.5" font-weight="800" fill="#4A4842">2.1★ AI 同類均值</text>
+
+                <!-- 3.3★ Green Bar -->
+                <rect x="676" y="178.9" width="108" height="95.1" rx="10" fill="#1B8A5A" stroke="#1A1A1A" stroke-width="2.5" />
+                <text x="730" y="233" text-anchor="middle" font-size="18.5" font-weight="900" fill="#FFFFFF">3.3★</text>
+
+                <!-- Vertical delta bracket from 3.3★ (y=178.9) to 2.1★ (y=213.5) inside 2026 column -->
+                <path d="M 790 178.9 L 800 178.9 L 800 213.5 L 790 213.5" stroke="#1B8A5A" stroke-width="2.5" fill="none" stroke-linecap="round" />
+                <rect x="806" y="184" width="100" height="24" rx="12" fill="#1B8A5A" />
+                <text x="856" y="200" text-anchor="middle" font-size="12.5" font-weight="900" fill="#FFFFFF">+1.2★ 勝同類</text>
+              </svg>
+            </div>
+          </div>
+
+          <div class="banner dark" style="margin-top:10px; font-size:15px; padding:10px 20px;">
+            推論：依標準《Sydney》在 ADPLAN 亦應拿高分——Google 內部亮綠燈前應也通過類似評分機制，卻因系統盲點未能預警！
+          </div>
+        `,
+      },
+      {
+        num: 9,
+        section: '下半場｜評分盲點、財務與總結（07–10 郭彥鼎）',
+        part: 'andy',
+        speaker: '郭彥鼎',
+        speakerCls: 'spk-andy',
+        status: 'todo',
+        statusText: '含損益兩平列 · 待做無縫',
+        eyebrow: '財務視角評估 · 媒體資本支出、損益兩平與商業變現對照',
+        eyebrowClass: 'green',
+        title: '財務與策略檢視：好廣告不等於好投資',
+        sub: '2024 與 2026 策略目標與訂閱商模相同，但用戶規模放大 8 倍使毛利回本門檻降至 0.04%，成敗終歸人本界線',
+        source: '毛利兩平基準（假設扣算力成本後毛利率 60%）：2024 年化 $240／月活 9,000 萬（DOJ 庭審）；2026 年繳 $200／月活 7.5 億（Alphabet 財報）',
+        notes: '【郭彥鼎 · 完整財務與損益兩平剖析】① 策略與載體合併格：一眼看出 2024 與 2026 目標都是「推廣 Gemini 生成 · 鞏固生態」、商模都是「免費引流＋Google AI 訂閱生態」。② 損益兩平點（扣算力 60% 毛利口徑，不把營收當純利潤）：2024 當時年化 $240（單客毛利 $144）、支出中位數 $20M 需約 14 萬訂戶，但當時 Gemini 月活僅 9,000 萬（DOJ 反壟斷庭審文件揭露），回本門檻佔月活 0.16%，且一週撤播直接斷流；2026 年繳優惠 $200（單客毛利 $120）、支出 $35M 需約 29 萬訂戶，但因月活達 7.5 億，僅需轉化或防流失 0.04% 月活即可首年毛利回本！',
+        render: () => `
+          <div style="flex:1; display:flex; flex-direction:column; justify-content:center;">
+            <table class="cmp-table" style="font-size:15px;">
+              <thead>
+                <tr>
+                  <th style="width:17%; padding:11px 15px;">評估維度</th>
+                  <th class="col-blue" style="width:27%; padding:11px 15px;">2020 · Loretta</th>
+                  <th class="col-red" style="width:28%; padding:11px 15px;">2024 · Dear Sydney</th>
+                  <th class="col-green" style="width:28%; padding:11px 15px;">2026 · New Home</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="dim-cell" style="padding:10.5px 15px;">預估總行銷支出</td>
+                  <td style="padding:10.5px 15px;"><strong>$15M – $18M</strong></td>
+                  <td style="padding:10.5px 15px;"><strong>$15M – $25M</strong></td>
+                  <td style="padding:10.5px 15px;"><strong>$30M – $40M</strong></td>
+                </tr>
+                <tr>
+                  <td class="dim-cell" style="padding:10.5px 15px;">Google 策略目標</td>
+                  <td style="padding:10.5px 15px;">推動語音助理普及與品牌形象</td>
+                  <td class="merged-cell" colspan="2" style="padding:10.5px 15px;">推廣 Gemini 生成 · 鞏固生態</td>
+                </tr>
+                <tr>
+                  <td class="dim-cell" style="padding:10.5px 15px;">產品變現載體</td>
+                  <td style="padding:10.5px 15px;">無收費機制（純免費助理）</td>
+                  <td class="merged-cell" colspan="2" style="padding:10.5px 15px;">免費引流 ＋ Google AI 訂閱生態</td>
+                </tr>
+                <tr>
+                  <td class="dim-cell" style="padding:10.5px 15px;">
+                    損益兩平點
+                    <div style="font-size:11.5px; font-weight:700; color:var(--muted); margin-top:2px;">扣算力 60% 毛利</div>
+                  </td>
+                  <td style="padding:10.5px 15px;">
+                    <strong style="color:var(--red);">無損益兩平點</strong>
+                    <div style="font-size:12.5px; color:var(--muted); margin-top:2px;">單客收入 $0，無法回本</div>
+                  </td>
+                  <td style="padding:10.5px 15px;">
+                    <strong>約 14 萬訂戶｜佔月活 <span style="color:var(--red);">0.16%</span></strong>
+                    <div style="font-size:12.5px; color:var(--muted); margin-top:2px;">9,000 萬月活 · 年化 $240（毛利 $144）</div>
+                  </td>
+                  <td style="padding:10.5px 15px;">
+                    <strong>約 29 萬訂戶｜佔月活 <span style="color:var(--green);">0.04%</span></strong>
+                    <div style="font-size:12.5px; color:var(--muted); margin-top:2px;">7.5 億月活 · 年繳 $200（毛利 $120）</div>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="dim-cell" style="padding:10.5px 15px;">實質財務結果</td>
+                  <td style="padding:10.5px 15px;"><strong style="color:var(--red);">$0 直接收入</strong>（難插廣告 → 2026 停用）</td>
+                  <td style="padding:10.5px 15px;">一週撤播傷品牌，未達兩平即斷流</td>
+                  <td style="padding:10.5px 15px;">跨過極低門檻，挹注毛利與留存 LTV</td>
+                </tr>
+                <tr class="verdict-row">
+                  <td class="dim-cell" style="padding:11px 15px;">財務績效判定</td>
+                  <td style="padding:11px 15px;"><span class="no-txt">✕ 有聲量、無收入</span></td>
+                  <td style="padding:11px 15px;"><span class="no-txt">✕ 資本配置減損</span></td>
+                  <td style="padding:11px 15px; background:var(--green-soft);"><span class="ok-txt">✓ 留存終身價值（LTV）變現</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        `,
+      },
+      {
+        num: 10,
+        section: '下半場｜評分盲點、財務與總結（07–10 郭彥鼎）',
+        part: 'andy',
+        speaker: '郭彥鼎（全場收尾）',
+        speakerCls: 'spk-andy',
+        status: 'todo',
+        statusText: '定案 · 待做無縫',
+        eyebrow: '總結與策略啟示',
+        eyebrowClass: 'ink',
+        title: '成功的 5.0 ＝ 人本 × 體驗 × 變現',
+        sub: '缺一不可的三重乘法：任一維度歸零，再動人的 AI 廣告都無法轉化為可持續的商業價值',
+        source: '核心簡報收尾（延伸參考與備詢附錄見下一頁 Slide 11）',
+        notes: '【郭彥鼎全場收尾】以三大支柱「01 堅守人本核心 × 02 落實無摩擦體驗 × 03 建構變現閉環」收斂全場，並以底部碳黑框「未來自問：誰主導？誰說出情感？有沒有揭露？」作結，導引進入 Q&A。',
+        render: () => `
+          <div class="grid-3">
+            <div class="card top-blue" style="justify-content:space-between;">
+              <div>
+                <div class="num-circle" style="background:var(--blue);">01</div>
+                <h3 style="font-size:23px; margin-bottom:10px;">堅守人本核心</h3>
+                <p style="font-size:18px; color:var(--muted); font-weight:700;">AI 輔助，人類主導情感</p>
+              </div>
+              <div style="margin-top:16px; display:flex; gap:6px; flex-wrap:wrap;">
+                <span class="pill soft-green">✓ New Home</span>
+                <span class="pill soft-red">✕ Dear Sydney</span>
+              </div>
+            </div>
+            <div class="card top-yellow" style="justify-content:space-between;">
+              <div>
+                <div class="num-circle" style="background:var(--yellow); color:var(--ink);">02</div>
+                <h3 style="font-size:23px; margin-bottom:10px;">落實無摩擦體驗</h3>
+                <p style="font-size:18px; color:var(--muted); font-weight:700;">消除指令門檻</p>
+              </div>
+              <div style="margin-top:16px; display:flex; gap:6px; flex-wrap:wrap;">
+                <span class="pill soft-green">✓ Gemini 相簿</span>
+                <span class="pill soft-red">✕ Loretta 指令</span>
+              </div>
+            </div>
+            <div class="card top-green" style="justify-content:space-between;">
+              <div>
+                <div class="num-circle" style="background:var(--green);">03</div>
+                <h3 style="font-size:23px; margin-bottom:10px;">建構變現閉環</h3>
+                <p style="font-size:18px; color:var(--muted); font-weight:700;">綁定訂閱或生態系</p>
+              </div>
+              <div style="margin-top:16px; display:flex; gap:6px; flex-wrap:wrap;">
+                <span class="pill soft-green">✓ AI Pro 訂閱生態</span>
+                <span class="pill soft-red">✕ 免費助理 $0</span>
+              </div>
+            </div>
+          </div>
+          <div class="banner dark" style="text-align:left; padding:18px 26px; display:flex; align-items:center; justify-content:space-between; gap:18px;">
+            <div>
+              <div style="font-size:13px; font-weight:800; color:#93C5FD; margin-bottom:4px;">未來自問（延伸觀點）</div>
+              <div style="font-size:26px; font-weight:900; letter-spacing:0.3px;">誰主導？誰說出情感？有沒有揭露？</div>
+            </div>
+            <span class="pill outline" style="font-size:13px;">Q&amp;A 互動討論</span>
+          </div>
+        `,
+      },
+
+      // ==================== PART 2: 延伸參考與附錄 (11-19) ====================
+      {
+        num: 11,
+        section: '附錄｜延伸參考與教授備詢（11–19）',
+        part: 'appendix',
+        status: 'appx',
+        statusText: '附錄目錄',
+        eyebrow: '延伸參考資料 · 教授問答備詢目錄',
+        eyebrowClass: 'ink',
+        title: '延伸參考資料',
+        sub: '供課後審閱與問答討論使用 · 點擊任一條目可直接跳轉至對應附錄頁',
+        source: '包含原版完整理論與 Loretta 剖析（Slide 12–13）及六大專題附錄（Slide 14–19）',
+        notes: '【附錄章節目錄】Q&A 階段若教授追問：波蘭尼悖論（12）、Loretta 技術細節（13）、2026 AI 廣告疲勞全場數據（14）、三層計量歸因 MMM（15）、Claude 競品對比（16）、2025 Dream Job 變現實證（17）、Gemini 記憶隱私議題（18）或 Kotler 原典（19），可一鍵直達。',
+        render: () => `
+          <div class="toc-list">
+            <button class="toc-item" data-jump="12">
+              <span class="toc-num">1</span>
+              <span class="toc-text">原版完整頁：Kotler 3.0 與 5.0 系統性對照（波蘭尼悖論）與 Loretta 深度剖析</span>
+              <span class="toc-jump">Slide 12–13 →</span>
+            </button>
+            <button class="toc-item" data-jump="14">
+              <span class="toc-num" style="background:var(--blue);">2</span>
+              <span class="toc-text">附錄一：2026 超級盃 AI 廣告疲勞現象與 System1 前五名案例對照（Budweiser／NFL）</span>
+              <span class="toc-jump">Slide 14 →</span>
+            </button>
+            <button class="toc-item" data-jump="15">
+              <span class="toc-num" style="background:var(--green);">3</span>
+              <span class="toc-text">附錄二：克服單一評分盲點的企業解方——三層實證歸因架構（System1、Geo-Holdout 與 MMM）</span>
+              <span class="toc-jump">Slide 15 →</span>
+            </button>
+            <button class="toc-item" data-jump="16">
+              <span class="toc-num" style="background:var(--red);">4</span>
+              <span class="toc-text">附錄三：2026 超級盃雙雄策略對照（Google Gemini 生態防禦 vs. Anthropic Claude 純潔度定位）</span>
+              <span class="toc-jump">Slide 16 →</span>
+            </button>
+            <button class="toc-item" data-jump="17">
+              <span class="toc-num" style="background:var(--yellow); color:var(--ink);">5</span>
+              <span class="toc-text">附錄四至六：2025《Dream Job》雙軌變現實證、Gemini 記憶架構演進與 Kotler 原典分類表</span>
+              <span class="toc-jump">Slide 17–19 →</span>
+            </button>
+          </div>
+        `,
+        onMount: (root) => {
+          root.querySelectorAll('.toc-item').forEach((btn) => {
+            btn.addEventListener('click', () => goTo(Number(btn.dataset.jump) - 1));
+          });
+        },
+      },
+      {
+        num: 12,
+        section: '附錄｜延伸參考與教授備詢（11–19）',
+        part: 'appendix',
+        status: 'appx',
+        statusText: '附錄 · 原版完整',
+        eyebrow: '原版完整頁 · Kotler 3.0 與 5.0 系統性對照',
+        eyebrowClass: 'blue',
+        title: '為何 Loretta 與 New Home 滿足 5.0，而 Dear Sydney 違背核心？',
+        sub: '補齊「5.0 擴增行銷」維度與波蘭尼悖論（Polanyi’s Paradox）人機分工準則',
+        source: '對應精簡主簡報：Slide 06',
+        notes: '【備詢頁 · 對應 Slide 06】若教授追問行銷 5.0 中的擴增行銷（Augmented Marketing）與波蘭尼悖論，可切至此頁完整呈現四列系統性對照。',
+        render: () => `
+          <div style="flex:1; display:flex; flex-direction:column; justify-content:center;">
+            <table class="cmp-table compact">
+              <thead>
+                <tr>
+                  <th style="width:17%;">檢視維度</th>
+                  <th class="col-blue" style="width:27%;">Loretta · 2020</th>
+                  <th class="col-green" style="width:28%;">New Home · 2026</th>
+                  <th class="col-red" style="width:28%;">Dear Sydney · 2024</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="dim-cell">3.0 人本精神</td>
+                  <td><span class="ok-txt">✓</span> 關懷高齡喪偶與記憶尊嚴</td>
+                  <td><span class="ok-txt">✓</span> 安撫親子搬家焦慮與歸屬感</td>
+                  <td><span class="no-txt">✕</span> 外包孩童心聲掏空人類精神主體</td>
+                </tr>
+                <tr>
+                  <td class="dim-cell">5.0 擴增行銷</td>
+                  <td><span class="ok-txt">✓</span> 語音 NLP 檢索輔助人類回憶</td>
+                  <td><span class="ok-txt">✓</span> 多模態空間模擬輔助親情溝通</td>
+                  <td><span class="no-txt">✕</span> 違反人機互補試圖自動化同理心</td>
+                </tr>
+                <tr>
+                  <td class="dim-cell">5.0 無摩擦體驗</td>
+                  <td><span class="no-txt">✕</span> 實務語法僵化未落地日常留存</td>
+                  <td><span class="ok-txt">✓</span> 串接個人相簿實現單一個體客製</td>
+                  <td><span class="no-txt">✕</span> 牴觸社會價值規範引發信任排斥</td>
+                </tr>
+                <tr class="verdict-row">
+                  <td class="dim-cell">判定</td>
+                  <td style="color:var(--blue);">廣告敘事符合 5.0，產品體驗斷層</td>
+                  <td style="color:var(--green); background:var(--green-soft);">完整滿足 3.0 人本與 5.0 體驗架構</td>
+                  <td style="color:var(--red);">於 5.0 應用中破壞 3.0 核心而失效</td>
+                </tr>
+              </tbody>
+            </table>
+            <div class="banner blue" style="font-size:14.5px; text-align:left; padding:12px 18px;">
+              <strong>理論準則（波蘭尼悖論）：</strong>機器負責資料檢索與模擬（5.0），人類專注情境智慧與真誠連結（3.0）；科技不可越界取代人類精神。
+            </div>
+          </div>
+        `,
+      },
+      {
+        num: 13,
+        section: '附錄｜延伸參考與教授備詢（11–19）',
+        part: 'appendix',
+        status: 'appx',
+        statusText: '附錄 · Loretta備詢',
+        eyebrow: '原版完整頁 · 行銷 5.0 體驗斷層與商業模式缺失',
+        eyebrowClass: 'red',
+        title: '為何 Loretta 未能落地行銷 5.0 且無法產生現金流？',
+        sub: '完整保留供 Q&A 備詢：對照真實產品線結局（2020 獲獎 → 2024 移除 17 功能 → 2026/09 停用傳統 Assistant）',
+        source: '對應主簡報 Slide 03 與 Slide 09 之深度技術／商模補充',
+        notes: '【備詢保留 · Loretta 完整剖析】從主簡報抽離後完整保留於此，若問答被問到為什麼傳統語音助理無法變現或技術卡在哪，可立刻展示。',
+        render: () => `
+          <div class="banner red" style="margin-top:0; margin-bottom:15px; text-align:left; font-size:14.8px; padding:11px 18px;">
+            <strong>產品線實證結局：</strong>2020 廣告獲獎但零變現 → 2024 年初移除 17 項低頻功能 → 2026 年 9 月正式停用傳統 Assistant 並轉移至 Gemini。
+          </div>
+          <div class="grid-2">
+            <div class="card top-blue">
+              <div class="pill soft-blue" style="align-self:flex-start; margin-bottom:8px;">維度一 · 行銷 5.0 顧客體驗面失敗</div>
+              <h3 style="color:var(--blue); font-size:19px;">僵化指令語法違反無摩擦體驗（New CX）</h3>
+              <ul style="gap:11px;">
+                <li><strong>指令驅動限制：</strong>傳統助理仰賴嚴格意圖分類與槽位填充，缺乏語意推論能力。</li>
+                <li><strong>脆弱檢索機制：</strong>後續查詢措辭若與當初輸入不符即告失敗，產生負向使用回饋。</li>
+                <li><strong>留存轉化斷裂：</strong>用戶迅速退回計時器等單步指令，無法達成 5.0 持續性價值交付。</li>
+              </ul>
+            </div>
+            <div class="card top-red">
+              <div class="pill soft-red" style="align-self:flex-start; margin-bottom:8px;">維度二 · 財務與商業策略面失敗</div>
+              <h3 style="color:var(--red); font-size:19px;">缺乏變現載體導致零產品現金流</h3>
+              <ul style="gap:11px;">
+                <li><strong>零訂閱與硬體綁定：</strong>免費語音軟體無 SaaS 訂閱費，亦未綁定專屬硬體銷售溢價。</li>
+                <li><strong>交易與廣告雙失靈：</strong>純語音回應無法置入搜尋廣告，且語音電商導購轉換失敗。</li>
+                <li><strong>投資報酬失衡：</strong>高昂研發與算力成本無產品端自由現金流支撐，迫使組織重構。</li>
+              </ul>
+            </div>
+          </div>
+        `,
+      },
+      {
+        num: 14,
+        section: '附錄｜延伸參考與教授備詢（11–19）',
+        part: 'appendix',
+        status: 'appx',
+        statusText: '附錄一 · AI疲勞',
+        eyebrow: '附錄一 · 2026 超級盃產業趨勢與觀眾 AI 疲勞（Viewer Fatigue）',
+        eyebrowClass: 'blue',
+        title: '逾 23% 廣告主打 AI 卻低於回本門檻，傳統 2.0／3.0 敘事包辦前五名',
+        sub: 'System1 星級排名對照（紅虛線 ＝ 3.0 星商業回本門檻；滿分 5.9 星）',
+        source: '數據來源：System1 2026 Super Bowl 全場評測 & USA Today Ad Meter',
+        notes: '【附錄一 · 2026 AI 廣告疲勞】Q&A 若追問「2.1★ AI 同類均值從何而來、當年全場表現如何」，可直接翻到此頁展示 6 列橫條對照。',
+        render: () => {
+          const rows = [
+            { name: '#1 NFL《You Are Special》', score: 5.9, color: '#1B8A5A', note: '純 3.0 社會價值共鳴，零科技噱頭' },
+            { name: '#3 Budweiser《American Icon》', score: 5.6, color: '#1B8A5A', note: '2.0／3.0 文化傳承，Ad Meter 民調第 1' },
+            { name: '#4 Universal《Lil’ Bro》', score: 5.3, color: '#1B8A5A', note: '高階 2.0 家庭旅遊消費情感體驗' },
+            { name: 'Google《New Home》', score: 3.3, color: '#1E64D8', cls: 'hi-blue', note: '固守 3.0 親情核心跨過 3.0 星回本線；Ad Meter 排第 23' },
+            { name: '2026 超級盃全場平均', score: 2.7, color: '#757575', note: '較 2025 年全場均值 3.0 星下滑' },
+            { name: '2026 AI 廣告類別平均', score: 2.1, color: '#E53935', cls: 'hi-red', note: '觀眾 AI 疲勞顯著；Svedka 純 AI 生成廣告互動僅 57' },
+          ];
+          return `
+            <div class="rank-list">
+              ${rows.map((r) => `
+                <div class="rank-row ${r.cls || ''}">
+                  <div class="rank-name" style="color:${r.cls === 'hi-blue' ? 'var(--blue)' : r.cls === 'hi-red' ? 'var(--red)' : 'var(--ink)'};">${r.name}</div>
+                  <div class="s1-bar-col">
+                    <div class="s1-track" style="height:20px;">
+                      <div class="s1-threshold-line"></div>
+                      <div class="s1-fill" style="width:${(r.score/5.9*100).toFixed(1)}%; background:${r.color};"></div>
+                    </div>
+                    <div style="font-size:17px; font-weight:900; width:58px; text-align:right; flex-shrink:0; color:${r.color};">${r.score.toFixed(1)} 星</div>
+                  </div>
+                  <div class="rank-note">${r.note}</div>
+                </div>
+              `).join('')}
+            </div>
+            <div class="banner blue" style="font-size:13.8px; text-align:left; padding:10px 18px; margin-top:10px;">
+              <strong>數據意涵：</strong>大眾即時民調（USA Today Ad Meter）普遍懲罰科技題材；Google 藉由固守 3.0 親情核心，於 AI 類別低迷中維持正向商業回本星級。
+            </div>
+          `;
+        },
+      },
+      {
+        num: 15,
+        section: '附錄｜延伸參考與教授備詢（11–19）',
+        part: 'appendix',
+        status: 'appx',
+        statusText: '附錄二 · 計量歸因',
+        eyebrow: '附錄二 · 行銷計量方法論（克服評分盲點之企業解方）',
+        eyebrowClass: 'blue',
+        title: '為何 ADPLAN 非財務預測黃金標準？企業三層實證歸因架構',
+        sub: '回應主簡報第 7–8 頁評分盲點：企業實務如何串聯前測、地理因果實驗與行銷組合模型（MMM）算真實 ROAS',
+        source: '方法論：Kellogg ADPLAN × System1 / Kantar LINK+ × Geo-Holdout × Google Meridian MMM',
+        notes: '【教授最愛問的計量備詢頁】若教授問：「既然 ADPLAN 跟 System1 都有盲點，那 Google 內部到底怎麼衡量超級盃真實財務報酬？」直接翻到這頁講三層實證歸因！',
+        render: () => `
+          <div class="banner blue" style="margin-top:0; margin-bottom:18px; text-align:left; font-size:15px; padding:12px 18px;">
+            <strong>方法論分野：</strong>ADPLAN 屬於低成本「質化策略檢核表」（防範笑話掩蓋品牌的吸血鬼創意），惟缺乏獲客成本（CAC）與價格彈性參數。
+          </div>
+          <div class="grid-3">
+            <div class="card top-blue">
+              <span class="pill soft-blue" style="align-self:flex-start; margin-bottom:10px;">第一層 · 播映前常模前測</span>
+              <h3 style="color:var(--blue); font-size:22px;">System1／Kantar LINK+</h3>
+              <p style="margin-top:8px;">對標逾 12 萬支歷史廣告常模，以超額聲量（ESOV）乘數預測 12–24 個月市佔成長。</p>
+            </div>
+            <div class="card top-green">
+              <span class="pill soft-green" style="align-self:flex-start; margin-bottom:10px;">第二層 · 投放期因果實驗</span>
+              <h3 style="color:var(--green); font-size:22px;">地理保留增量測試</h3>
+              <p style="margin-top:8px;">設定對照組市場（Geo-Holdout）隔離自然需求，驗證廣告真實創造之增量轉換。</p>
+            </div>
+            <div class="card top-red">
+              <span class="pill soft-red" style="align-self:flex-start; margin-bottom:10px;">第三層 · 投組財務報酬</span>
+              <h3 style="color:var(--red); font-size:22px;">行銷組合模型（MMM）</h3>
+              <p style="margin-top:8px;">運用 Google Meridian 等多變量時間序列迴歸，控制季節與定價以計算邊際 ROAS。</p>
+            </div>
+          </div>
+        `,
+      },
+      {
+        num: 16,
+        section: '附錄｜延伸參考與教授備詢（11–19）',
+        part: 'appendix',
+        status: 'appx',
+        statusText: '附錄三 · 競品對照',
+        eyebrow: '附錄三 · 2026 超級盃競品策略對照',
+        eyebrowClass: 'green',
+        title: '同獲 Kellogg A 級之相反路徑：生態系防禦對比商業模式純潔度',
+        sub: '比較領導者 Google Gemini 與挑戰者 Anthropic Claude 在同一賽場上的截然不同策略任務',
+        source: '2026 超級盃 Kellogg ADPLAN 評比 & 2026 坎城創意節',
+        notes: '【附錄二 · 競品對比】展示領導者（展示 AI 能做什麼）與挑戰者（承諾 AI 絕不在對話插廣告）都能拿下 A 級，關鍵在於是否精準對準商業任務。',
+        render: () => `
+          <div class="grid-2">
+            <div class="card top-green">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <h3 style="margin:0; color:var(--green); font-size:21px;">Google Gemini —《New Home》</h3>
+                <span class="pill green">Kellogg A 級（總冠軍）</span>
+              </div>
+              <ul style="gap:11px; margin-top:6px;">
+                <li><strong>市場定位：</strong>既有生態系領導者（7.5 億月活用戶防禦）</li>
+                <li><strong>價值主張：</strong>展示 AI「能做什麼」（相簿跨模態空間規劃）</li>
+                <li><strong>ADPLAN 優勢：</strong>極致介面連結度（Linkage）與品牌延續性</li>
+              </ul>
+            </div>
+            <div class="card top-red">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <h3 style="margin:0; color:var(--red); font-size:21px;">Anthropic Claude —《Six Pack Quickly?》</h3>
+                <span class="pill red">Kellogg A 級 · 坎城大獎</span>
+              </div>
+              <ul style="gap:11px; margin-top:6px;">
+                <li><strong>市場定位：</strong>挑戰者品牌（切入無廣告誘因對齊區隔）</li>
+                <li><strong>價值主張：</strong>承諾 AI「不做什麼」（絕不於對話插播贊助廣告）</li>
+                <li><strong>策略意涵：</strong>直指廣告營收導向科技巨頭介入私密對話之結構矛盾</li>
+              </ul>
+            </div>
+          </div>
+          <div class="banner blue" style="font-size:15px; text-align:left; padding:13px 20px;">
+            <strong>策略洞察：</strong>ADPLAN 不預設單一創意風格，而是檢視廣告執行是否精準對應品牌當前之核心商業任務（生態系日常化 vs. 差異化切入）。
+          </div>
+        `,
+      },
+      {
+        num: 17,
+        section: '附錄｜延伸參考與教授備詢（11–19）',
+        part: 'appendix',
+        status: 'appx',
+        statusText: '附錄四 · 2025實證',
+        eyebrow: '附錄四 · 修正 Loretta 零變現缺失之實證（2025 超級盃）',
+        eyebrowClass: 'blue',
+        title: 'Dream Job 與 50 States 雙軌漏斗：直接綁定硬體與企業 SaaS 訂閱',
+        sub: 'Google 在 2025 年如何先以 Pixel 9 硬體與 Workspace 企業席次補齊商業變現閉環',
+        source: '資料來源：WPP Media 官方成效案例與 FOX 超級盃媒體費率估算（全國 60 秒版位約 $1,600 萬美元）',
+        notes: '【附錄三 · 2025 過渡實證】佐證 Google 如何從 2020 Loretta 的零變現教訓中，先在 2025 用硬體＋B2B SaaS 完成變現驗證，再到 2026 擴展至大眾生態系。',
+        render: () => `
+          <div class="grid-3">
+            <div class="card top-blue" style="justify-content:space-between;">
+              <div>
+                <div style="font-size:50px; font-weight:900; color:var(--blue); line-height:1.08;">20 倍</div>
+                <h3 style="margin-top:10px; font-size:19px;">Workspace 試用轉換率提升</h3>
+              </div>
+              <p style="color:var(--muted); font-size:15px; margin-top:10px;">搭配 50 州在地中小企業廣告，帶動付費企業席次（$144–$264／年）實質增長。</p>
+            </div>
+            <div class="card top-green" style="justify-content:space-between;">
+              <div>
+                <div style="font-size:50px; font-weight:900; color:var(--green); line-height:1.08;">10 倍</div>
+                <h3 style="margin-top:10px; font-size:19px;">目標企業客群互動率成長</h3>
+              </div>
+              <p style="color:var(--muted); font-size:15px; margin-top:10px;">WPP 結案報告驗證累積 9,130 萬次在地曝光與逾 24.9 萬名獨立活動造訪者。</p>
+            </div>
+            <div class="card top-red" style="justify-content:space-between;">
+              <div>
+                <div style="font-size:50px; font-weight:900; color:var(--red); line-height:1.08;">4.5 萬支</div>
+                <h3 style="margin-top:10px; font-size:19px;">Pixel 9 損益兩平增量門檻</h3>
+              </div>
+              <p style="color:var(--muted); font-size:15px; margin-top:10px;">全國版《Dream Job》錨定高單價硬體（$800–$1,100），確立清晰單位經濟效益。</p>
+            </div>
+          </div>
+          <div class="banner yellow" style="font-size:14.5px; text-align:left; padding:12px 18px;">
+            <strong>變現對照啟示：</strong>2025 年先證明「高單價硬體 ＋ B2B SaaS 訂閱」的可行性，2026《New Home》再進一步把變現漏斗擴展至大眾生態系留存。
+          </div>
+        `,
+      },
+      {
+        num: 18,
+        section: '附錄｜延伸參考與教授備詢（11–19）',
+        part: 'appendix',
+        status: 'appx',
+        statusText: '附錄五 · 記憶架構',
+        eyebrow: '附錄五 · 產品技術演進與行銷 5.0 落地',
+        eyebrowClass: 'green',
+        title: '從 Assistant 主動指令記憶走向 Gemini 被動語意萃取',
+        sub: '技術底層如何消除使用摩擦、讓 2020 年做不到的記憶願景在 2026 年成為日常體驗',
+        source: '技術演進對照（2020 Google Assistant → 2026 Gemini Memory & Summary）',
+        notes: '【附錄四 · 技術與隱私治理】左灰舊架構演進至右綠新架構，並點出零摩擦體驗帶來的新權衡：自動化個人剖析（Automated Profiling）與隱私揭露治理。',
+        render: () => `
+          <div class="grid-2">
+            <div class="card top-gray" style="background:#FAF9F6;">
+              <span class="pill outline" style="align-self:flex-start; margin-bottom:10px;">2020 架構 · 已於 2026/09 正式停用</span>
+              <h3 style="font-size:21px; color:#555;">傳統 Google Assistant（指令驅動）</h3>
+              <ul style="gap:12px; margin-top:6px;">
+                <li><strong>主動語法負擔：</strong>強迫使用者背誦特定句型（「Remember that...」）。</li>
+                <li><strong>槽位比對限制：</strong>關鍵字稍有出入即無法調閱過往紀錄。</li>
+                <li><strong>孤島式資料庫：</strong>難以跨應用程式進行模糊情境推論。</li>
+              </ul>
+            </div>
+            <div class="card top-green">
+              <span class="pill soft-green" style="align-self:flex-start; margin-bottom:10px;">2026 架構 · 實現行銷 5.0 New CX</span>
+              <h3 style="font-size:21px; color:var(--green);">新一代 Gemini 記憶系統（語意推論）</h3>
+              <ul style="gap:12px; margin-top:6px;">
+                <li><strong>被動背景萃取（Memory）：</strong>於日常對話自動提取偏好與人際脈絡。</li>
+                <li><strong>視覺化摘要（2026/11 上線）：</strong>提供分類記憶清單支援自然語言編修。</li>
+                <li><strong>跨應用語意檢索：</strong>串聯 Photos、Gmail 與 Drive 理解模糊查詢。</li>
+              </ul>
+            </div>
+          </div>
+          <div class="banner yellow" style="font-size:14.5px; text-align:left; padding:12px 18px;">
+            <strong>新興權衡議題：</strong>2026 年 11 月 Memory Summary 上線後引發「自動化個人剖析（Automated Profiling）」討論，顯示零摩擦體驗仍須兼顧隱私治理。
+          </div>
+        `,
+      },
+      {
+        num: 19,
+        section: '附錄｜延伸參考與教授備詢（11–19）',
+        part: 'appendix',
+        status: 'appx',
+        statusText: '附錄六 · 原典對照',
+        eyebrow: '附錄六 · Kotler《Marketing 3.0》與《Marketing 5.0》原典界定',
+        eyebrowClass: 'ink',
+        title: '個人消費情感（2.0）、人類精神價值（3.0）與科技賦能（5.0）之嚴謹分野',
+        sub: '對照 Kotler 原典定義，釐清為何 2.0 情感娛樂不等同 3.0 人本精神，以及 5.0 的定位邊界',
+        source: '文獻依據：Kotler et al. (2010)《Marketing 3.0》第 1 章及 Kotler et al. (2021)《Marketing 5.0》第 1、7、11 章',
+        notes: '【附錄五 · 原典理論備詢】將 2.0、3.0、5.0 對應至超級盃代表案例（Universal / NFL / Google New Home），收束整份報告的學術嚴謹度。',
+        render: () => `
+          <div style="flex:1; display:flex; flex-direction:column; justify-content:center;">
+            <table class="cmp-table compact">
+              <thead>
+                <tr>
+                  <th style="width:16%;">比較維度</th>
+                  <th class="col-yellow" style="width:28%;">行銷 2.0（顧客導向）</th>
+                  <th class="col-red" style="width:28%;">行銷 3.0（人本價值導向）</th>
+                  <th class="col-blue" style="width:28%;">行銷 5.0（科技造福人類）</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="dim-cell">對應人性層次</td>
+                  <td>理智與個人情感（Mind &amp; Heart）</td>
+                  <td>人類精神與靈魂（Human Spirit）</td>
+                  <td>人機協作共生（Human + Next Tech）</td>
+                </tr>
+                <tr>
+                  <td class="dim-cell">價值主張核心</td>
+                  <td>功能效益 ＋ 個人消費愉悅體驗</td>
+                  <td>功能 ＋ 情感 ＋ 社會共好與生命意義</td>
+                  <td>以仿生科技擴增 3.0 價值並消除體驗摩擦</td>
+                </tr>
+                <tr>
+                  <td class="dim-cell">核心操作機制</td>
+                  <td>STP 市場區隔定位與一對一顧客關係</td>
+                  <td>企業使命、文化共鳴與多對多社群協作</td>
+                  <td>資料驅動／敏捷組織 ＋ 預測／情境／擴增行銷</td>
+                </tr>
+                <tr class="verdict-row">
+                  <td class="dim-cell">超級盃代表案例</td>
+                  <td>Universal《Lil’ Bro》（樂園家庭歡樂）</td>
+                  <td>NFL《You Are Special》（青年自我價值）</td>
+                  <td style="background:var(--blue-soft); color:var(--blue);">Google《New Home》（個人相簿空間共創）</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        `,
+      },
+    ];
+
+    // ==================== STATE & FEEDBACK PERSISTENCE ====================
+    let currentIdx = 0;
+    let sidebarFilter = 'all'; // 'all' | 'jenny' | 'andy' | 'appendix'
+    let ovOpen = false;
+    let ovSel = 0;
+    let cursorTimer = null;
+    let feedbackMap = {};
+
+    try {
+      const raw = localStorage.getItem(STORAGE_FB_KEY);
+      if (raw) feedbackMap = JSON.parse(raw) || {};
+    } catch {}
+
+    function saveFeedback() {
+      try { localStorage.setItem(STORAGE_FB_KEY, JSON.stringify(feedbackMap)); } catch {}
+      updateFeedbackCounter();
+    }
+
+    function updateFeedbackCounter() {
+      const count = Object.values(feedbackMap).filter((v) => v && v.trim()).length;
+      document.getElementById('fb-count').textContent = String(count);
+    }
+
+    const appEl = document.getElementById('app');
+    const sidebarEl = document.getElementById('sidebar');
+    const canvasEl = document.getElementById('slide-canvas');
+    const viewportEl = document.getElementById('stage-viewport');
+    const counterEl = document.getElementById('counter');
+    const notesDrawerEl = document.getElementById('notes-drawer');
+    const notesTextEl = document.getElementById('notes-text');
+    const fbInputEl = document.getElementById('fb-input');
+    const ovModalEl = document.getElementById('overview-modal');
+    const ovGridEl = document.getElementById('ov-grid');
+    const videoModalEl = document.getElementById('video-modal');
+    const videoPlayerEl = document.getElementById('video-player');
+    const videoTitleEl = document.getElementById('video-title');
+    const exportModalEl = document.getElementById('export-modal');
+    const exportTextEl = document.getElementById('export-text');
+
+    function buildSidebar() {
+      let lastSec = '';
+      sidebarEl.innerHTML = `
+        <div class="sidebar-filter">
+          <button class="filter-chip ${sidebarFilter === 'all' ? 'active' : ''}" data-f="all">全部 (19)</button>
+          <button class="filter-chip ${sidebarFilter === 'jenny' ? 'active' : ''}" data-f="jenny">怡君 (6)</button>
+          <button class="filter-chip ${sidebarFilter === 'andy' ? 'active' : ''}" data-f="andy">彥鼎 (4)</button>
+          <button class="filter-chip ${sidebarFilter === 'appendix' ? 'active' : ''}" data-f="appendix">附錄 (9)</button>
+        </div>
+      `;
+
+      sidebarEl.querySelectorAll('.filter-chip').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          sidebarFilter = chip.dataset.f;
+          buildSidebar();
+        });
+      });
+
+      SLIDES.forEach((s, i) => {
+        if (sidebarFilter !== 'all' && s.part !== sidebarFilter) return;
+
+        if (s.section !== lastSec) {
+          if (sidebarFilter === 'all' && s.num === 7) {
+            const ho = document.createElement('div');
+            ho.className = 'handoff-divider';
+            ho.textContent = '🎤 講者交棒：武怡君 → 郭彥鼎';
+            sidebarEl.appendChild(ho);
+          }
+          lastSec = s.section;
+          const sec = document.createElement('div');
+          sec.className = 'nav-section';
+          sec.textContent = s.section;
+          sidebarEl.appendChild(sec);
+        }
+
+        const hasFb = Boolean(feedbackMap[s.num] && feedbackMap[s.num].trim());
+        const btn = document.createElement('button');
+        btn.className = `nav-item ${i === currentIdx ? 'active' : ''}`;
+        btn.dataset.idx = i;
+        btn.innerHTML = `
+          <span class="nav-num">${String(s.num).padStart(2, '0')}</span>
+          <div class="nav-content">
+            <div class="nav-title">${s.title}</div>
+            <div class="nav-meta-row">
+              ${s.speaker ? `<span class="status-dot ${s.speakerCls}">${s.speaker.replace(/（.*）/, '')}</span>` : ''}
+              <span class="status-dot ${s.status}">${s.statusText}</span>
+              ${hasFb ? '<span class="status-dot has-fb">✎ 有意見</span>' : ''}
+            </div>
+          </div>
+        `;
+        btn.addEventListener('click', () => goTo(i));
+        sidebarEl.appendChild(btn);
+      });
+    }
+
+    function fitCanvas() {
+      const rect = viewportEl.getBoundingClientRect();
+      const pad = appEl.classList.contains('present-mode') ? 0 : 28;
+      const scale = Math.min((rect.width - pad) / 1280, (rect.height - pad) / 720);
+      canvasEl.style.transform = `scale(${Math.max(0.25, scale)})`;
+    }
+
+    function openVideo(src, title) {
+      videoTitleEl.textContent = title;
+      videoPlayerEl.src = src;
+      videoModalEl.classList.add('open');
+      videoPlayerEl.play().catch(() => {});
+    }
+
+    function closeVideo() {
+      videoPlayerEl.pause();
+      videoPlayerEl.removeAttribute('src');
+      videoPlayerEl.load();
+      videoModalEl.classList.remove('open');
+    }
+
+    function goTo(idx) {
+      currentIdx = Math.max(0, Math.min(SLIDES.length - 1, idx));
+      const s = SLIDES[currentIdx];
+
+      const badgeCls = s.status === 'done' ? 'done' : s.status === 'todo' ? 'todo' : 'appx';
+      canvasEl.innerHTML = `
+        <div class="s-header">
+          <span class="eyebrow ${s.eyebrowClass}">${s.eyebrow}</span>
+          <div class="header-right-badges">
+            ${s.speaker ? `<span class="stage-badge ${s.speakerCls}">🎤 ${s.speaker}</span>` : ''}
+            <span class="stage-badge ${badgeCls}">${s.statusText}</span>
+            <span class="stage-badge">Slide ${String(s.num).padStart(2, '0')} / ${SLIDES.length}</span>
+          </div>
+        </div>
+        <h1 class="${s.num === 1 ? 'cover-title' : 's-title'}">${s.title}</h1>
+        <p class="${s.num === 1 ? 'cover-sub' : 's-sub'}">${s.sub}</p>
+        <div class="s-body">${s.render()}</div>
+        <div class="s-footer">
+          <div class="g-dots">
+            <i class="d-blue"></i><i class="d-red"></i><i class="d-yellow"></i><i class="d-green"></i>
+          </div>
+          <div class="footer-source">${s.source}</div>
+        </div>
+      `;
+
+      canvasEl.querySelectorAll('[data-video]').forEach((el) => {
+        el.addEventListener('click', () => openVideo(el.dataset.video, el.dataset.vtitle));
+      });
+      if (typeof s.onMount === 'function') s.onMount(canvasEl);
+
+      counterEl.textContent = `${String(s.num).padStart(2, '0')} / ${SLIDES.length}`;
+      notesTextEl.textContent = s.notes;
+      fbInputEl.value = feedbackMap[s.num] || '';
+
+      sidebarEl.querySelectorAll('.nav-item').forEach((el) => {
+        const isCur = Number(el.dataset.idx) === currentIdx;
+        el.classList.toggle('active', isCur);
+        if (isCur) el.scrollIntoView({ block: 'nearest' });
+      });
+
+      try {
+        history.replaceState(null, '', `#s=${s.num}`);
+        sessionStorage.setItem(STORAGE_SLIDE_KEY, String(currentIdx));
+      } catch {}
+      fitCanvas();
+    }
+
+    fbInputEl.addEventListener('input', () => {
+      const num = SLIDES[currentIdx].num;
+      feedbackMap[num] = fbInputEl.value;
+      saveFeedback();
+      buildSidebar();
+    });
+
+    // ==================== OVERVIEW MODAL ====================
+    function openOverview() {
+      ovOpen = true;
+      ovSel = currentIdx;
+      ovGridEl.innerHTML = SLIDES.map((s, i) => {
+        const fb = feedbackMap[s.num]?.trim();
+        return `
+          <button class="ov-card ${i === currentIdx ? 'current' : ''} ${i === ovSel ? 'selected' : ''}" data-idx="${i}">
+            <div class="ov-meta">
+              <span class="ov-badge">Slide ${String(s.num).padStart(2, '0')}${s.speaker ? ' · ' + s.speaker.replace(/（.*）/, '') : ''}</span>
+              <span>${s.statusText}</span>
+            </div>
+            <div class="ov-title">${s.title}</div>
+            <div class="ov-sub">${s.sub}</div>
+            ${fb ? `<div class="ov-fb">✎ ${fb.slice(0, 48)}${fb.length > 48 ? '…' : ''}</div>` : ''}
+          </button>
+        `;
+      }).join('');
+      ovGridEl.querySelectorAll('.ov-card').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          closeOverview();
+          goTo(Number(btn.dataset.idx));
+        });
+      });
+      ovModalEl.classList.add('open');
+      updateOvSelection(currentIdx);
+    }
+
+    function closeOverview() {
+      ovOpen = false;
+      ovModalEl.classList.remove('open');
+    }
+
+    function updateOvSelection(idx) {
+      ovSel = Math.max(0, Math.min(SLIDES.length - 1, idx));
+      ovGridEl.querySelectorAll('.ov-card').forEach((el, i) => {
+        el.classList.toggle('selected', i === ovSel);
+        if (i === ovSel) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      });
+    }
+
+    // ==================== FEEDBACK EXPORT ====================
+    function buildExportMarkdown() {
+      const lines = ['# 清大金融行銷報告（重整版 19 頁 Draft）修改意見', ''];
+      let count = 0;
+      SLIDES.forEach((s) => {
+        const txt = feedbackMap[s.num]?.trim();
+        if (txt) {
+          count++;
+          lines.push(`- **Slide ${String(s.num).padStart(2, '0')}（${s.title}）**：`);
+          txt.split('\n').forEach((ln) => lines.push(`  ${ln}`));
+        }
+      });
+      if (count === 0) {
+        return '（目前尚未填寫任何單頁修改意見，請在各頁底部右側「本頁修改意見」輸入後再匯出。）';
+      }
+      return lines.join('\n');
+    }
+
+    document.getElementById('btn-export').addEventListener('click', () => {
+      exportTextEl.value = buildExportMarkdown();
+      exportModalEl.classList.add('open');
+    });
+    document.getElementById('btn-close-export').addEventListener('click', () => exportModalEl.classList.remove('open'));
+    document.getElementById('btn-copy-fb').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(exportTextEl.value);
+        const btn = document.getElementById('btn-copy-fb');
+        btn.textContent = '✓ 已複製！';
+        setTimeout(() => { btn.textContent = '複製到剪貼簿'; }, 1500);
+      } catch {
+        exportTextEl.select();
+        document.execCommand('copy');
+      }
+    });
+    document.getElementById('btn-clear-fb').addEventListener('click', () => {
+      if (!confirm('確定要清空全部頁面的修改意見嗎？')) return;
+      feedbackMap = {};
+      saveFeedback();
+      fbInputEl.value = '';
+      exportTextEl.value = buildExportMarkdown();
+      buildSidebar();
+    });
+
+    // ==================== FULLSCREEN PRESENT MODE ====================
+    function isFs() {
+      return Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+    }
+    function toggleFullscreen() {
+      if (!isFs()) {
+        appEl.classList.add('present-mode');
+        const root = document.documentElement;
+        const p = root.requestFullscreen
+          ? root.requestFullscreen({ navigationUI: 'hide' })
+          : root.webkitRequestFullscreen?.();
+        Promise.resolve(p).catch(() => {});
+        setTimeout(fitCanvas, 60);
+      } else {
+        const p = document.exitFullscreen ? document.exitFullscreen() : document.webkitExitFullscreen?.();
+        Promise.resolve(p).catch(() => {});
+      }
+    }
+    function onFsChange() {
+      const active = isFs();
+      document.body.classList.toggle('is-fs', active);
+      appEl.classList.toggle('present-mode', active);
+      if (!active) document.body.classList.remove('cursor-idle');
+      setTimeout(fitCanvas, 40);
+    }
+    document.addEventListener('fullscreenchange', onFsChange);
+    document.addEventListener('webkitfullscreenchange', onFsChange);
+    window.addEventListener('mousemove', () => {
+      if (!isFs()) return;
+      document.body.classList.remove('cursor-idle');
+      clearTimeout(cursorTimer);
+      cursorTimer = setTimeout(() => {
+        if (isFs() && !ovOpen) document.body.classList.add('cursor-idle');
+      }, 2400);
+    });
+
+    // ==================== CONTROLS & SHORTCUTS ====================
+    document.getElementById('btn-prev').addEventListener('click', () => goTo(currentIdx - 1));
+    document.getElementById('btn-next').addEventListener('click', () => goTo(currentIdx + 1));
+    document.getElementById('btn-overview').addEventListener('click', () => (ovOpen ? closeOverview() : openOverview()));
+    document.getElementById('btn-close-ov').addEventListener('click', closeOverview);
+    document.getElementById('btn-close-video').addEventListener('click', closeVideo);
+    videoModalEl.addEventListener('click', (e) => { if (e.target === videoModalEl) closeVideo(); });
+    exportModalEl.addEventListener('click', (e) => { if (e.target === exportModalEl) exportModalEl.classList.remove('open'); });
+    document.getElementById('btn-fs').addEventListener('click', toggleFullscreen);
+    document.getElementById('btn-sidebar').addEventListener('click', () => {
+      appEl.classList.toggle('sidebar-hidden');
+      setTimeout(fitCanvas, 30);
+    });
+    document.getElementById('btn-notes').addEventListener('click', () => {
+      notesDrawerEl.classList.toggle('hidden');
+      setTimeout(fitCanvas, 30);
+    });
+
+    window.addEventListener('keydown', (e) => {
+      const tag = document.activeElement?.tagName;
+      if (tag === 'TEXTAREA' || tag === 'INPUT') {
+        if (e.code === 'Escape') document.activeElement.blur();
+        return;
+      }
+      if (videoModalEl.classList.contains('open')) {
+        if (e.code === 'Escape') { e.preventDefault(); closeVideo(); }
+        return;
+      }
+      if (exportModalEl.classList.contains('open')) {
+        if (e.code === 'Escape') { e.preventDefault(); exportModalEl.classList.remove('open'); }
+        return;
+      }
+      if (e.code === 'Tab') {
+        e.preventDefault();
+        ovOpen ? closeOverview() : openOverview();
+        return;
+      }
+      if (ovOpen) {
+        const cols = Math.max(1, Math.floor((ovGridEl.clientWidth - 56) / 280));
+        if (e.code === 'Escape') { e.preventDefault(); closeOverview(); }
+        else if (e.code === 'ArrowRight') { e.preventDefault(); updateOvSelection(ovSel + 1); }
+        else if (e.code === 'ArrowLeft') { e.preventDefault(); updateOvSelection(ovSel - 1); }
+        else if (e.code === 'ArrowDown') { e.preventDefault(); updateOvSelection(ovSel + cols); }
+        else if (e.code === 'ArrowUp') { e.preventDefault(); updateOvSelection(ovSel - cols); }
+        else if (e.code === 'Enter' || e.code === 'Space') {
+          e.preventDefault();
+          const target = ovSel;
+          closeOverview();
+          goTo(target);
+        }
+        return;
+      }
+      if (e.code === 'ArrowRight' || e.code === 'Space' || e.code === 'PageDown') {
+        e.preventDefault();
+        goTo(currentIdx + 1);
+      } else if (e.code === 'ArrowLeft' || e.code === 'PageUp') {
+        e.preventDefault();
+        goTo(currentIdx - 1);
+      } else if (e.key === 'f' || e.key === 'F') {
+        e.preventDefault();
+        toggleFullscreen();
+      } else if (e.key === 'n' || e.key === 'N') {
+        e.preventDefault();
+        notesDrawerEl.classList.toggle('hidden');
+        setTimeout(fitCanvas, 30);
+      } else if (e.code === 'Home') {
+        e.preventDefault();
+        goTo(0);
+      } else if (e.code === 'End') {
+        e.preventDefault();
+        goTo(SLIDES.length - 1);
+      }
+    });
+
+    window.addEventListener('resize', fitCanvas);
+
+    // Expose helper for QA automation
+    window.__DRAFT__ = {
+      goTo,
+      count: () => SLIDES.length,
+      current: () => currentIdx,
+      setSlide06Variant: (v) => { slide06Variant = v; goTo(currentIdx); },
+    };
+
+    // Boot & Restore Position
+    updateFeedbackCounter();
+    buildSidebar();
+    let initIdx = 0;
+    const hm = window.location.hash.match(/s=(\d+)/);
+    if (hm) initIdx = Number(hm[1]) - 1;
+    else {
+      try {
+        const sv = sessionStorage.getItem(STORAGE_SLIDE_KEY);
+        if (sv !== null) initIdx = Number(sv);
+      } catch {}
+    }
+    goTo(initIdx);
+  </script>
+</body>
+</html>
