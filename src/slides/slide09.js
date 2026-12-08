@@ -238,7 +238,7 @@ export default {
       anchor: 'middle',
     });
 
-    // ================= 後三列獨立頂層群組 (Step 1 隱藏不佔安全邊界，Step 2 隨表格上移展開) =================
+    // ================= 後三列獨立頂層群組 (Step 1 隱藏不佔安全邊界，Step 2 隨表格從容上移並逐列展開) =================
     const bottomWrapper = createSvgEl('g', { id: 'slide09-bottom3-wrapper' });
     svg.appendChild(bottomWrapper);
     const clippedBottomBody = createSvgEl('g', { 'clip-path': 'url(#slide09-table-clip)' });
@@ -246,8 +246,13 @@ export default {
     const bottomRowsGroup = createSvgEl('g', { id: 'slide09-bottom3-rows' });
     clippedBottomBody.appendChild(bottomRowsGroup);
 
-    // 判定列底色（灰底 + New Home 綠底）
-    bottomRowsGroup.appendChild(
+    const bottomGridGroup = createSvgEl('g', { id: 'slide09-bottom3-grid' });
+    const row4Group = createSvgEl('g', { id: 'slide09-row-breakeven' });
+    const row5Group = createSvgEl('g', { id: 'slide09-row-outcome' });
+    const row6Group = createSvgEl('g', { id: 'slide09-row-verdict' });
+
+    // 判定列底色放在 row6Group 最底層，接著疊上格線與三列文字
+    row6Group.appendChild(
       createSvgEl('rect', {
         x: colX[0],
         y: rowY[6],
@@ -256,7 +261,7 @@ export default {
         fill: '#EFECE6',
       }),
     );
-    bottomRowsGroup.appendChild(
+    row6Group.appendChild(
       createSvgEl('rect', {
         x: colX[3],
         y: rowY[6],
@@ -266,24 +271,29 @@ export default {
       }),
     );
 
+    bottomRowsGroup.appendChild(row6Group);
+    bottomRowsGroup.appendChild(bottomGridGroup);
+    bottomRowsGroup.appendChild(row4Group);
+    bottomRowsGroup.appendChild(row5Group);
+
     // 後三列橫線與垂直欄線
     [rowY[4], rowY[5]].forEach((ry) => {
-      bottomRowsGroup.appendChild(
+      bottomGridGroup.appendChild(
         createSvgEl('line', { x1: tX, y1: ry, x2: tX + tW, y2: ry, stroke: THEME.border, 'stroke-width': 2 }),
       );
     });
-    bottomRowsGroup.appendChild(
+    bottomGridGroup.appendChild(
       createSvgEl('line', { x1: tX, y1: rowY[6], x2: tX + tW, y2: rowY[6], stroke: THEME.ink, 'stroke-width': 3 }),
     );
     [colX[1], colX[2], colX[3]].forEach((cx) => {
-      bottomRowsGroup.appendChild(
+      bottomGridGroup.appendChild(
         createSvgEl('line', { x1: cx, y1: rowY[4], x2: cx, y2: rowY[7], stroke: THEME.border, 'stroke-width': 2 }),
       );
     });
 
     // Row 4: 損益兩平點（扣算力 60% 毛利）
-    addCellText(bottomRowsGroup, { x: colX[0] + 26, y: rowY[4] + 42, text: '損益兩平點', weight: 800 });
-    addCellText(bottomRowsGroup, {
+    addCellText(row4Group, { x: colX[0] + 26, y: rowY[4] + 42, text: '損益兩平點', weight: 800 });
+    addCellText(row4Group, {
       x: colX[0] + 26,
       y: rowY[4] + 78,
       text: '扣算力 60% 毛利',
@@ -292,7 +302,7 @@ export default {
       fill: THEME.gray,
     });
 
-    addCellText(bottomRowsGroup, {
+    addCellText(row4Group, {
       x: colX[1] + 26,
       y: rowY[4] + 42,
       text: '無損益兩平點',
@@ -300,7 +310,7 @@ export default {
       weight: 800,
       fill: THEME.red,
     });
-    addCellText(bottomRowsGroup, {
+    addCellText(row4Group, {
       x: colX[1] + 26,
       y: rowY[4] + 80,
       text: '單客收入 $0，無法回本',
@@ -309,7 +319,7 @@ export default {
       fill: THEME.gray,
     });
 
-    addCellText(bottomRowsGroup, {
+    addCellText(row4Group, {
       x: colX[2] + 26,
       y: rowY[4] + 42,
       text: '約 14 萬訂戶｜佔月活 0.16%',
@@ -317,7 +327,7 @@ export default {
       weight: 800,
       fill: THEME.red,
     });
-    addCellText(bottomRowsGroup, {
+    addCellText(row4Group, {
       x: colX[2] + 26,
       y: rowY[4] + 80,
       text: '9,000 萬月活 · 年化 $240（毛利 $144）',
@@ -326,7 +336,7 @@ export default {
       fill: THEME.gray,
     });
 
-    addCellText(bottomRowsGroup, {
+    addCellText(row4Group, {
       x: colX[3] + 26,
       y: rowY[4] + 42,
       text: '約 29 萬訂戶｜佔月活 0.04%',
@@ -334,7 +344,7 @@ export default {
       weight: 800,
       fill: THEME.green,
     });
-    addCellText(bottomRowsGroup, {
+    addCellText(row4Group, {
       x: colX[3] + 26,
       y: rowY[4] + 80,
       text: '7.5 億月活 · 年繳 $200（毛利 $120）',
@@ -345,8 +355,8 @@ export default {
 
     // Row 5: 實質財務結果
     const r5Mid = (rowY[5] + rowY[6]) / 2;
-    addCellText(bottomRowsGroup, { x: colX[0] + 26, y: r5Mid, text: '實質財務結果', weight: 800 });
-    addCellText(bottomRowsGroup, {
+    addCellText(row5Group, { x: colX[0] + 26, y: r5Mid, text: '實質財務結果', weight: 800 });
+    addCellText(row5Group, {
       x: colX[1] + 26,
       y: r5Mid,
       text: '$0 直接收入（難插廣告 → 2026 停用）',
@@ -354,14 +364,14 @@ export default {
       weight: 700,
       fill: THEME.red,
     });
-    addCellText(bottomRowsGroup, {
+    addCellText(row5Group, {
       x: colX[2] + 26,
       y: r5Mid,
       text: '一週撤播傷品牌，未達兩平即斷流',
       size: 21.5,
       weight: 700,
     });
-    addCellText(bottomRowsGroup, {
+    addCellText(row5Group, {
       x: colX[3] + 26,
       y: r5Mid,
       text: '跨過極低門檻，挹注毛利與留存 LTV',
@@ -369,10 +379,12 @@ export default {
       weight: 700,
     });
 
-    // Row 6: 財務績效判定
+    // Row 6: 財務績效判定（文字疊於格線上方）
+    const row6TextGroup = createSvgEl('g');
+    bottomRowsGroup.appendChild(row6TextGroup);
     const r6Mid = (rowY[6] + rowY[7]) / 2;
-    addCellText(bottomRowsGroup, { x: colX[0] + 26, y: r6Mid, text: '財務績效判定', weight: 800 });
-    addCellText(bottomRowsGroup, {
+    addCellText(row6TextGroup, { x: colX[0] + 26, y: r6Mid, text: '財務績效判定', weight: 800 });
+    addCellText(row6TextGroup, {
       x: colX[1] + 26,
       y: r6Mid,
       text: '✕ 有聲量、無收入',
@@ -380,7 +392,7 @@ export default {
       weight: 800,
       fill: THEME.red,
     });
-    addCellText(bottomRowsGroup, {
+    addCellText(row6TextGroup, {
       x: colX[2] + 26,
       y: r6Mid,
       text: '✕ 資本配置減損',
@@ -388,7 +400,7 @@ export default {
       weight: 800,
       fill: THEME.red,
     });
-    addCellText(bottomRowsGroup, {
+    addCellText(row6TextGroup, {
       x: colX[3] + 26,
       y: r6Mid,
       text: '✓ 留存終身價值（LTV）變現',
@@ -448,10 +460,12 @@ export default {
     brandDots.setAttribute('data-morph-id', 'brand-dots');
     brandDots.setAttribute('data-morph-type', 'group');
 
-    // === GSAP 單一時間軸：Step 1 前四列置中登場 → 按一下 Step 2 上移並向下展開後三列 ===
+    // === GSAP 單一時間軸：Step 1 前四列置中登場 → 按一下 Step 2 從容上移並依序展開後三列 ===
     gsap.set([tableWrapper, borderWrapper], { autoAlpha: 0, y: 164 });
     gsap.set(bottomWrapper, { autoAlpha: 0, y: 142 });
-    gsap.set([roughVerdictGroup, footnoteTxt], { autoAlpha: 0 });
+    gsap.set(bottomGridGroup, { autoAlpha: 0 });
+    gsap.set([row4Group, row5Group, row6Group, row6TextGroup], { autoAlpha: 0, y: 10 });
+    gsap.set([roughVerdictGroup, footnoteTxt], { autoAlpha: 0, y: 6 });
 
     const tl = gsap.timeline({ paused: true });
     tl.addLabel('step-0', 0);
@@ -460,43 +474,62 @@ export default {
     tl.to([tableWrapper, borderWrapper], {
       autoAlpha: 1,
       y: 142,
-      duration: 0.48,
+      duration: 0.55,
       ease: 'power3.out',
     }).addLabel('step-1');
 
-    // Step 2（按一下）：表格上移歸位、外框高度由 322 展開至 624，後三列與毛利註腳浮現
+    // Step 2（按一下，總長約 2.45s 從容舒展，先拉開抽屜再逐列柔和浮現）：
+    // 1) 表格從容上移歸位 ＋ 外框平滑向下拉開至全高 624
     tl.to([tableWrapper, borderWrapper, bottomWrapper], {
       y: 0,
-      duration: 0.52,
-      ease: 'power3.inOut',
+      duration: 1.02,
+      ease: 'power2.inOut',
     })
       .to(
         [clipRect, shadowRect, borderRect, bgRect],
         {
           attr: { height: fullH },
-          duration: 0.52,
-          ease: 'power3.inOut',
+          duration: 1.08,
+          ease: 'power2.inOut',
         },
-        '<',
+        '<0.04',
       )
       .to(
         col0BgRect,
         {
           attr: { height: fullH - headerH },
-          duration: 0.52,
-          ease: 'power3.inOut',
+          duration: 1.08,
+          ease: 'power2.inOut',
         },
         '<',
       )
+      .set(bottomWrapper, { autoAlpha: 1 }, '<0.22')
       .to(
-        bottomWrapper,
-        { autoAlpha: 1, duration: 0.36, ease: 'power2.out' },
-        '-=0.34',
+        bottomGridGroup,
+        { autoAlpha: 1, duration: 0.58, ease: 'power2.out' },
+        '<0.14',
+      )
+      // 2) 後三列由上而下從容逐列浮現（損益兩平點 → 實質財務結果 → 財務績效判定）
+      .to(
+        row4Group,
+        { autoAlpha: 1, y: 0, duration: 0.62, ease: 'power2.out' },
+        '-=0.22',
       )
       .to(
+        row5Group,
+        { autoAlpha: 1, y: 0, duration: 0.62, ease: 'power2.out' },
+        '-=0.28',
+      )
+      .to(
+        [row6Group, row6TextGroup],
+        { autoAlpha: 1, y: 0, duration: 0.62, ease: 'power2.out' },
+        '-=0.28',
+      )
+      // 3) 最後沉穩點亮右下 LTV 手繪綠框與毛利基準註腳
+      .to(
         [roughVerdictGroup, footnoteTxt],
-        { autoAlpha: 1, duration: 0.3, ease: 'power2.out' },
-        '-=0.12',
+        { autoAlpha: 1, y: 0, duration: 0.52, ease: 'power2.out' },
+        '-=0.2',
       )
       .addLabel('step-2');
 
