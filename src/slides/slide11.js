@@ -242,22 +242,13 @@ export default {
     svg.innerHTML = SENTAI_STAGE_INNER_SVG;
     container.appendChild(svg);
 
-    // 3. 互動層（點擊隊員台詞氣泡 ＋ 定格後右下精簡重播/音效膠囊）
+    // 3. 互動層（點擊隊員台詞氣泡，無右下重播/音效按鈕干擾畫面）
     const interactiveLayer = document.createElement('div');
     interactiveLayer.className = 'interactive-layer';
 
     const quoteBubble = document.createElement('div');
     quoteBubble.className = 'sentai-quote-bubble';
     interactiveLayer.appendChild(quoteBubble);
-
-    const miniControls = document.createElement('div');
-    miniControls.className = 'sentai-mini-controls';
-    miniControls.dataset.interactive = 'true';
-    miniControls.innerHTML = `
-      <button type="button" class="sentai-ctrl-btn primary" data-action="replay" data-interactive="true">▶ 重播戰隊</button>
-      <button type="button" class="sentai-ctrl-btn" data-action="sfx" data-interactive="true">🔊 音效開</button>
-    `;
-    interactiveLayer.appendChild(miniControls);
     container.appendChild(interactiveLayer);
 
     const q = (sel) => svg.querySelector(sel);
@@ -265,10 +256,8 @@ export default {
     // =========================================================================
     // 爆炸音效合成器（前段靜音，僅於實況播放至最終大爆破時觸發一次）
     // =========================================================================
-    let sfxOn = true;
     let actx = null;
     function getAudioCtx() {
-      if (!sfxOn) return null;
       if (!actx) {
         const AC = window.AudioContext || window.webkitAudioContext;
         if (AC) actx = new AC();
@@ -890,7 +879,6 @@ export default {
     );
     gsap.set(introOverlay, { autoAlpha: 1 });
     gsap.set(henshinCrest, { autoAlpha: 0, scale: 0.45, svgOrigin: '0 0' });
-    gsap.set(miniControls, { autoAlpha: 0 });
     RANGERS.forEach((r) => setPoseInstant(r.id, r.pose));
 
     let tl = null;
@@ -1131,7 +1119,6 @@ export default {
 
     function replayEntrance() {
       gsap.killTweensOf(tl);
-      gsap.to(miniControls, { autoAlpha: 0, duration: 0.18 });
       gsap.set(quoteBubble, { autoAlpha: 0 });
       vfx.mode = 'intro';
       vfx.blastAge = -1;
@@ -1140,23 +1127,8 @@ export default {
       tl.tweenTo('step-1', {
         duration: FINALE_DURATION,
         ease: 'none',
-        onComplete: () => {
-          gsap.to(miniControls, { autoAlpha: 1, duration: 0.32 });
-        },
       });
     }
-
-    miniControls.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const btn = e.target.closest('button[data-action]');
-      if (!btn) return;
-      if (btn.dataset.action === 'replay') {
-        replayEntrance();
-      } else if (btn.dataset.action === 'sfx') {
-        sfxOn = !sfxOn;
-        btn.textContent = sfxOn ? '🔊 音效開' : '🔇 靜音';
-      }
-    });
 
     return {
       timeline: tl,
@@ -1164,13 +1136,11 @@ export default {
       onStepEnter(_label, { instant } = {}) {
         if (instant) {
           applyFinaleSnapshot(1.35);
-          gsap.set(miniControls, { autoAlpha: 0 });
           if (container.classList.contains('is-active')) {
             startRenderLoop();
           }
         } else {
           startRenderLoop();
-          gsap.to(miniControls, { autoAlpha: 1, duration: 0.35 });
         }
       },
       onSlideLeave() {
@@ -1178,7 +1148,6 @@ export default {
         container.classList.remove('sakuga-impact');
         gsap.killTweensOf(quoteBubble);
         gsap.set(quoteBubble, { autoAlpha: 0 });
-        gsap.set(miniControls, { autoAlpha: 0 });
       },
       reset() {
         replayEntrance();
