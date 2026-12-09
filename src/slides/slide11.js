@@ -419,6 +419,9 @@ export default {
     // =========================================================================
     const useGpuHeroLayers = Boolean(PERF_FLAGS.gpuHeroAndCameraLayers);
     const useGpuFiveSplit = Boolean(PERF_FLAGS.gpuFiveSplitLayers);
+    const is3DEnabled = () => Boolean(PERF_FLAGS.enable3DEffects);
+    // 五分割各切片在 3320x2160 (viewBox -700 -540) 畫布中的各自垂直旋轉軸中心 X
+    const SPLIT_SLICE_ORIGINS = ['885px 1080px', '1255px 1080px', '1640px 1080px', '2025px 1080px', '2415px 1080px'];
 
     let cameraRigWrap = null;
     let hudSvg = null;
@@ -1483,12 +1486,54 @@ export default {
         heroVisibleState[id] = true;
       }, null, tStart);
 
-      timeline.fromTo(
-        slots[id],
-        { x: fromX, rotation: fromRot, autoAlpha: 0 },
-        { x: destX, rotation: 0, autoAlpha: 1, duration: flyDur, ease: 'power1.out', immediateRender: false },
-        tStart,
-      );
+      if (useGpuHeroLayers && is3DEnabled()) {
+        const entryRotY = fromRot < 0 ? 48 : fromRot > 0 ? -48 : 0;
+        const entryRotX = fromRot === 0 ? 30 : 18;
+        timeline.fromTo(
+          slots[id],
+          {
+            x: fromX,
+            z: -620,
+            rotation: fromRot,
+            rotationY: entryRotY,
+            rotationX: entryRotX,
+            transformPerspective: 1100,
+            autoAlpha: 0,
+          },
+          {
+            x: destX,
+            z: 0,
+            rotation: 0,
+            rotationY: 0,
+            rotationX: 0,
+            autoAlpha: 1,
+            duration: flyDur,
+            ease: 'power2.out',
+            immediateRender: false,
+          },
+          tStart,
+        );
+        // 落地擺 Pose 時追加肉眼清晰可辨的 3D 前衝傾角張力並彈性回正
+        const poseTwistY = fromRot < 0 ? -14 : fromRot > 0 ? 14 : 0;
+        timeline
+          .to(
+            slots[id],
+            { rotationX: -11, rotationY: poseTwistY, z: 68, duration: 0.16, ease: 'power2.out' },
+            tStart + flyDur,
+          )
+          .to(
+            slots[id],
+            { rotationX: 0, rotationY: 0, z: 0, duration: 0.34, ease: 'back.out(1.5)' },
+            tStart + flyDur + 0.16,
+          );
+      } else {
+        timeline.fromTo(
+          slots[id],
+          { x: fromX, rotation: fromRot, autoAlpha: 0 },
+          { x: destX, rotation: 0, autoAlpha: 1, duration: flyDur, ease: 'power1.out', immediateRender: false },
+          tStart,
+        );
+      }
       timeline.fromTo(
         slots[id],
         { y: fromY },
@@ -1608,12 +1653,33 @@ export default {
     gsap.set(henshinCrest, { autoAlpha: 0, scale: 0.45, svgOrigin: '0 0' });
     RANGERS.forEach((r) => setPoseInstant(r.id, r.pose));
     // 預熱五分割 GPU 圖層至 VRAM（維持 opacity: 0 但 visibility: visible，消除 9.87s 首幀上傳頓挫）
-    if (useGpuFiveSplit && splitGpuRoot) {
+    function applySplitWarmupPose() {
+      if (!useGpuFiveSplit || !splitGpuRoot) return;
+      const use3D = is3DEnabled();
       gsap.set(splitGpuRoot, { opacity: 0, visibility: 'visible' });
       gpuSplitSlices.forEach((sl, idx) => {
-        gsap.set(sl, { y: idx % 2 === 0 ? -2160 : 2160, opacity: 0 });
+        if (use3D) {
+          gsap.set(sl, {
+            transformOrigin: SPLIT_SLICE_ORIGINS[idx] || '50% 50%',
+            y: idx % 2 === 0 ? -620 : 620,
+            z: -360,
+            rotationY: idx % 2 === 0 ? -68 : 68,
+            rotationX: idx % 2 === 0 ? 16 : -16,
+            opacity: 0,
+          });
+        } else {
+          gsap.set(sl, {
+            transformOrigin: '50% 50%',
+            y: idx % 2 === 0 ? -2160 : 2160,
+            z: 0,
+            rotationY: 0,
+            rotationX: 0,
+            opacity: 0,
+          });
+        }
       });
     }
+    applySplitWarmupPose();
 
     let tl = null;
     function isLiveTweening() {
@@ -1622,11 +1688,19 @@ export default {
 
     function shock(n = 14) {
       if (!isLiveTweening()) return;
-      gsap.fromTo(
-        cameraTarget,
-        { x: -n, y: n * 0.65 },
-        { x: 0, y: 0, duration: 0.36, ease: 'elastic.out(1.4,0.25)', overwrite: 'auto' },
-      );
+      if (useGpuHeroLayers && is3DEnabled()) {
+        gsap.fromTo(
+          cameraTarget,
+          { x: -n, y: n * 0.65, rotationY: -n * 0.085, transformPerspective: 1800 },
+          { x: 0, y: 0, rotationY: 0, duration: 0.38, ease: 'elastic.out(1.4,0.25)', overwrite: 'auto' },
+        );
+      } else {
+        gsap.fromTo(
+          cameraTarget,
+          { x: -n, y: n * 0.65 },
+          { x: 0, y: 0, duration: 0.36, ease: 'elastic.out(1.4,0.25)', overwrite: 'auto' },
+        );
+      }
     }
 
     function syncVfxWithTimeline(curTime) {
@@ -1676,10 +1750,13 @@ export default {
       },
     });
 
-    tl.addLabel('step-0', 0);
+    function populateSentaiTimeline() {
+      const use3D = is3DEnabled();
+      tl.clear();
+      tl.addLabel('step-0', 0);
 
-    // 0.00s - 0.98s：直接進正中央變身徽章「行銷 5.0 戰隊・變身！！」
-    tl.call(
+      // 0.00s - 0.98s：直接進正中央變身徽章「行銷 5.0 戰隊・變身！！」
+      tl.call(
       () => {
         vfx.mode = 'intro';
         vfx.blastAge = -1;
@@ -1774,7 +1851,7 @@ export default {
       }
     });
 
-    // 9.87s - 10.70s：五分割斜切特寫高潮（5 片獨立 GPU 合成層高速 translate3d 滑入）
+    // 9.87s - 10.70s：五分割斜切特寫高潮（5 片獨立 GPU 合成層沿各自面板中心軸 3D 透視百葉翻入）
     tl.set(aerialFxLayer, { autoAlpha: 0 }, 9.87).set(
       fiveSplitTarget,
       useGpuFiveSplit ? { opacity: 1 } : { autoAlpha: 1 },
@@ -1782,15 +1859,39 @@ export default {
     );
     [0, 1, 2, 3, 4].forEach((i) => {
       const slice = useGpuFiveSplit && gpuSplitSlices[i] ? gpuSplitSlices[i] : q(`#split-slice-${i}`);
-      tl.fromTo(
-        slice,
-        { y: i % 2 === 0 ? -2160 : 2160, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.22, ease: 'power4.out', immediateRender: false },
-        9.87 + i * 0.07,
-      );
+      if (useGpuFiveSplit && use3D) {
+        tl.fromTo(
+          slice,
+          {
+            y: i % 2 === 0 ? -620 : 620,
+            z: -360,
+            rotationY: i % 2 === 0 ? -68 : 68,
+            rotationX: i % 2 === 0 ? 16 : -16,
+            opacity: 0,
+          },
+          {
+            y: 0,
+            z: 0,
+            rotationY: 0,
+            rotationX: 0,
+            opacity: 1,
+            duration: 0.42,
+            ease: 'back.out(1.15)',
+            immediateRender: false,
+          },
+          9.87 + i * 0.075,
+        );
+      } else {
+        tl.fromTo(
+          slice,
+          { y: i % 2 === 0 ? -2160 : 2160, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.22, ease: 'power4.out', immediateRender: false },
+          9.87 + i * 0.07,
+        );
+      }
     });
 
-    // 10.73s：雙層 FBM 火山火藥大爆破（0ms 預烘焙秒開，純視覺無音效、無負片反色閃爍）
+    // 10.73s：雙層 FBM 火山火藥大爆破（0ms 預烘焙秒開，遠／中／近三層 2.5D 景深推進，純視覺無音效、無負片反色閃爍）
     tl.call(
       () => {
         vfx.mode = 'finale';
@@ -1814,8 +1915,12 @@ export default {
       )
       .fromTo(
         cameraTarget,
-        { scale: 1.07 },
-        { scale: 1, duration: 0.72, ease: 'power3.out', immediateRender: false },
+        useGpuHeroLayers && use3D
+          ? { scale: 1.12, z: 165, rotationX: -8, transformPerspective: 1500 }
+          : { scale: 1.07 },
+        useGpuHeroLayers && use3D
+          ? { scale: 1, z: 0, rotationX: 0, duration: 1.15, ease: 'power3.out', immediateRender: false }
+          : { scale: 1, duration: 0.72, ease: 'power3.out', immediateRender: false },
         10.75,
       )
       .fromTo(
@@ -1829,9 +1934,42 @@ export default {
         { autoAlpha: 0 },
         { autoAlpha: 1, duration: 0.42, immediateRender: false },
         11.24,
-      )
-      .to({}, { duration: FINALE_DURATION - 11.66 }, 11.66)
-      .addLabel('step-1', FINALE_DURATION);
+      );
+
+    if (useGpuHeroLayers && hudSvg && use3D) {
+      // 近景 HUD 平面（姓名膠囊與 Q&A 橫幅）自前景 Z 軸柔順落位歸平，與中景戰隊拉開三層景深
+      tl.fromTo(
+        hudSvg,
+        { z: 145, rotationX: 7, transformPerspective: 1500, transformOrigin: '50% 50%' },
+        { z: 0, rotationX: 0, duration: 0.72, ease: 'power3.out', immediateRender: false },
+        11.08,
+      );
+    }
+
+      tl.to({}, { duration: FINALE_DURATION - 11.66 }, 11.66).addLabel('step-1', FINALE_DURATION);
+    }
+
+    populateSentaiTimeline();
+
+    if (typeof window !== 'undefined') {
+      window.addEventListener('deck-3d-change', () => {
+        const wasAtFinale = tl.time() >= 10.73;
+        gsap.killTweensOf(tl);
+        reset3DCameraPlanes();
+        applySplitWarmupPose();
+        populateSentaiTimeline();
+        if (wasAtFinale) {
+          tl.seek('step-1', true);
+          applyFinaleSnapshot(1.35);
+        } else {
+          tl.seek('step-0', true);
+          vfx.mode = 'intro';
+          vfx.blastAge = -1;
+          setHeroVisibilityMap([]);
+          clearExplosionCanvases();
+        }
+      });
+    }
 
     function applyFinaleSnapshot(blastSnapAge = 1.35) {
       vfx.mode = 'finale';
@@ -1843,10 +1981,13 @@ export default {
         { autoAlpha: 0 },
       );
       gsap.set(fiveSplitTarget, useGpuFiveSplit ? { opacity: 0 } : { autoAlpha: 0 });
-      gsap.set(cameraTarget, { x: 0, y: 0, scale: 1 });
+      gsap.set(cameraTarget, { x: 0, y: 0, z: 0, scale: 1, rotationX: 0, rotationY: 0 });
+      if (hudSvg) {
+        gsap.set(hudSvg, { z: 0, rotationX: 0, rotationY: 0 });
+      }
       RANGERS.forEach((r) => {
         const f = FORMATION[r.id];
-        gsap.set(slots[r.id], { x: f.x, y: f.y, rotation: 0, autoAlpha: 1 });
+        gsap.set(slots[r.id], { x: f.x, y: f.y, z: 0, rotation: 0, rotationX: 0, rotationY: 0, autoAlpha: 1 });
         if (useGpuHeroLayers) {
           gsap.set(scales[r.id], { scale: f.scale });
         } else {
@@ -1862,7 +2003,7 @@ export default {
       renderFrame(0.016);
     }
 
-    // 點擊任一隊員觸發特攝台詞氣泡
+    // 點擊任一隊員觸發特攝台詞氣泡與微 3D 彈性回彈
     container.querySelectorAll('.hero-actor').forEach((actor) => {
       actor.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -1871,13 +2012,37 @@ export default {
         const scEl = scales[id];
         const baseScale = FORMATION[id]?.scale || 1;
         if (scEl) {
-          gsap.fromTo(
-            scEl,
-            useGpuHeroLayers ? { scale: baseScale * 1.07 } : { scale: baseScale * 1.07, svgOrigin: '0 0' },
-            useGpuHeroLayers
-              ? { scale: baseScale, duration: 0.4, ease: 'elastic.out(1.2,0.4)' }
-              : { scale: baseScale, svgOrigin: '0 0', duration: 0.4, ease: 'elastic.out(1.2,0.4)' },
-          );
+          if (useGpuHeroLayers && is3DEnabled()) {
+            const sideTilt = id === 'andy' || id === 'jenny' ? 11 : id === 'kt' || id === 'julien' ? -11 : 0;
+            const pitchTilt = id === 'prof' ? -8 : -5;
+            gsap.fromTo(
+              scEl,
+              {
+                scale: baseScale * 1.08,
+                z: 52,
+                rotationY: sideTilt,
+                rotationX: pitchTilt,
+                transformPerspective: 1400,
+              },
+              {
+                scale: baseScale,
+                z: 0,
+                rotationY: 0,
+                rotationX: 0,
+                duration: 0.46,
+                ease: 'elastic.out(1.2,0.42)',
+                overwrite: 'auto',
+              },
+            );
+          } else {
+            gsap.fromTo(
+              scEl,
+              useGpuHeroLayers ? { scale: baseScale * 1.07 } : { scale: baseScale * 1.07, svgOrigin: '0 0' },
+              useGpuHeroLayers
+                ? { scale: baseScale, duration: 0.4, ease: 'elastic.out(1.2,0.4)' }
+                : { scale: baseScale, svgOrigin: '0 0', duration: 0.4, ease: 'elastic.out(1.2,0.4)' },
+            );
+          }
         }
         const rect = container.getBoundingClientRect();
         const sx = (e.clientX - rect.left) / ((rect.width || 1920) / 1920);
@@ -1903,9 +2068,19 @@ export default {
       });
     });
 
+    function reset3DCameraPlanes() {
+      gsap.killTweensOf(cameraTarget);
+      gsap.set(cameraTarget, { x: 0, y: 0, z: 0, scale: 1, rotationX: 0, rotationY: 0 });
+      if (hudSvg) {
+        gsap.killTweensOf(hudSvg);
+        gsap.set(hudSvg, { z: 0, rotationX: 0, rotationY: 0 });
+      }
+    }
+
     function replayEntrance() {
       gsap.killTweensOf(tl);
       gsap.set(quoteBubble, { autoAlpha: 0 });
+      reset3DCameraPlanes();
       vfx.mode = 'intro';
       vfx.blastAge = -1;
       slowFrameStreak = 0;
@@ -1924,6 +2099,7 @@ export default {
       labels: ['step-0', 'step-1'],
       onBeforeEnter(entryLabel, { instant } = {}) {
         if (!instant && entryLabel === 'step-0') {
+          reset3DCameraPlanes();
           vfx.mode = 'intro';
           vfx.blastAge = -1;
           slowFrameStreak = 0;

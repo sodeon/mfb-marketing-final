@@ -311,24 +311,8 @@ export default {
       .to(zeroCircle, { autoAlpha: 1, scale: 1, duration: 0.35, ease: 'back.out(1.5)' }, '-=0.12')
       .addLabel('step-2');
 
-    // Step Video：淡出底層 SVG 直接露出全螢幕點狀背景，同時右側劇照框平滑放大至中央 16:9 放映
-    tl.to(svg, { autoAlpha: 0, duration: 0.35, ease: 'power2.out' })
-      .to(cinema.frame, { autoAlpha: 1, pointerEvents: 'auto', duration: 0.08 }, '<')
-      .to(
-        cinema.frame,
-        {
-          left: cinema.targetBox.x,
-          top: cinema.targetBox.y,
-          width: cinema.targetBox.width,
-          height: cinema.targetBox.height,
-          borderRadius: 20,
-          duration: 0.58,
-          ease: 'power3.inOut',
-        },
-        '<',
-      )
-      .to(cinema.chrome, { autoAlpha: 1, duration: 0.24, ease: 'power2.out' }, '-=0.18')
-      .addLabel('step-video');
+    // Step Video：白板 3D 後退淡出，右側劇照以純 GPU 3D 立體浮起拉平鋪滿中央 16:9 劇院銀幕
+    cinema.addVideoStep(tl, svg);
 
     void answerPill;
 

@@ -130,6 +130,12 @@ body:fullscreen,
   height: 1080px;
 }
 
+/* 鎖定於 1920x1080 座標空間內的統一 3D 透視視錐（與視窗縮放解耦，跨投影機與 iPad 透視幾何 100% 一致） */
+.slides-root.is-3d-stage {
+  perspective: 2200px;
+  perspective-origin: 50% 50%;
+}
+
 /* 非當前投影片嚴禁使用 display: none，確保 getTotalLength() / getBBox() 正常計算 */
 .slide-container {
   position: absolute;
@@ -405,6 +411,36 @@ body.is-touch .slide-overview-kbd-hint {
   border-color: #f4b400;
 }
 
+.slide-overview-3d-btn {
+  margin-left: 6px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  background: rgba(255, 255, 255, 0.08);
+  color: #a1a1aa;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.slide-overview-3d-btn:hover {
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+}
+
+.slide-overview-3d-btn.is-on {
+  border-color: rgba(96, 165, 250, 0.72);
+  background: rgba(30, 100, 216, 0.36);
+  color: #eff6ff;
+}
+
+.slide-overview-3d-btn.is-on:hover {
+  background: rgba(30, 100, 216, 0.54);
+  border-color: #93c5fd;
+}
+
 .slide-overview-plan-link {
   margin-left: 6px;
   padding: 6px 12px;
@@ -673,6 +709,8 @@ body.is-touch .slide-overview-kbd-hint {
   pointer-events: none;
   opacity: 0;
   visibility: hidden;
+  perspective: 1800px;
+  perspective-origin: 50% 50%;
   overflow: hidden;
 }
 

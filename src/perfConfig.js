@@ -10,8 +10,38 @@
 const searchParams =
   typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
 const forceRawFx = searchParams?.get('rawfx') === '1';
+const disable3DParam = searchParams?.get('no3d') === '1';
+const enable3DParam = searchParams?.get('3d') === '1';
+const STORAGE_3D_KEY = 'nthu_marketing5_3d_enabled';
+
+function loadInitial3DEnabled() {
+  if (disable3DParam) return false;
+  if (enable3DParam) return true;
+  if (typeof window !== 'undefined') {
+    for (const store of [window.localStorage, window.sessionStorage]) {
+      try {
+        const saved = store?.getItem(STORAGE_3D_KEY);
+        if (saved === '0' || saved === 'false') return false;
+        if (saved === '1' || saved === 'true') return true;
+      } catch {
+        // ignore storage restrictions on private/file origins
+      }
+    }
+  }
+  return true;
+}
 
 export const PERF_FLAGS = {
+  // ==================== 3D 空間景深與電影運鏡開關（可由 Tab 總覽工具列按鈕或 ?no3d=1 即時切換） ====================
+  /**
+   * 啟用純 GPU 合成 CSS 3D 效果：
+   * - 主簡報 01–10 Keynote 克制景深跨頁運鏡（5°–8° 微透視傾角 ＋ Z 軸退讓）
+   * - Slide 03–05 廣告劇照純 GPU 3D 浮起進劇院（同步消除 left/top/width/height Layout 重算）
+   * - Slide 10→11 3D 穿牆破場 ＋ Slide 11 特攝戰隊縱深空降、五分割 3D 翻入與三層爆破景深
+   * （可由 Tab 總覽工具列按鈕即時切換，並自動記憶設定；亦支援網址 `?no3d=1` / `?3d=1`）。
+   */
+  enable3DEffects: loadInitial3DEnabled(),
+
   // ==================== 全域白板、轉場與休眠隔離 ====================
   /**
    * 點狀網格背景改用獨立 GPU 圖層 `translate3d(x % step, y % step, 0)` 平移，
@@ -83,6 +113,27 @@ export const PERF_FLAGS = {
   cacheExplosionAndSparkSprites: !forceRawFx && true,
 };
 
+export function set3DEffectsEnabled(enabled) {
+  const next = Boolean(enabled);
+  PERF_FLAGS.enable3DEffects = next;
+  if (typeof window !== 'undefined') {
+    for (const store of [window.localStorage, window.sessionStorage]) {
+      try {
+        store?.setItem(STORAGE_3D_KEY, next ? '1' : '0');
+      } catch {
+        // ignore storage restrictions
+      }
+    }
+    window.dispatchEvent(new CustomEvent('deck-3d-change', { detail: { enabled: next } }));
+  }
+  return next;
+}
+
 if (typeof window !== 'undefined') {
-  window.__DECK_PERF__ = { forceRawFx, flags: PERF_FLAGS };
+  window.__DECK_PERF__ = {
+    forceRawFx,
+    disable3DParam,
+    flags: PERF_FLAGS,
+    set3DEffectsEnabled,
+  };
 }
