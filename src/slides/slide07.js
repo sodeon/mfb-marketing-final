@@ -14,7 +14,7 @@ const RULERS = [
     accent: THEME.blue,
     accentSoft: THEME.blueSoft,
     pillVariant: 'blue',
-    kicker: '尺規一 · 理性策略（慢想）',
+    kicker: '尺規一 · 理性策略',
     gradeText: '評級：A ～ D 級',
     title: 'Kellogg ADPLAN',
     subnote: 'A·D·P·L·A·N 六維度 · 專家商業策略檢核',
@@ -30,10 +30,10 @@ const RULERS = [
     accent: THEME.green,
     accentSoft: THEME.greenSoft,
     pillVariant: 'green',
-    kicker: '尺規二 · 直覺情感（快思）',
+    kicker: '尺規二 · 直覺情感',
     gradeText: '1.0–5.9 星（3.0 回本）',
     title: 'System1 情感前測',
-    subnote: '快思慢想直覺系統 · 長期市佔相關 r = 0.85',
+    subnote: '直覺情緒前測 · 長期市佔相關 r = 0.85',
     rows: [
       { label: '評什麼', labelColor: THEME.gray, text: '觀眾第一秒直覺情緒', warn: false },
       { label: '✓ 強項', labelColor: THEME.green, text: '量化情感張力、預測長期市佔', warn: false },
@@ -294,7 +294,7 @@ export default {
       'text-anchor': 'middle',
       'dominant-baseline': 'central',
     });
-    bannerTxt.textContent = '策略（慢想）× 情感（快思）→ 雙軌並看，同時留心系統偏好';
+    bannerTxt.textContent = '策略 × 情感 → 雙軌並看，同時留心系統偏好';
     bannerGroup.appendChild(bannerTxt);
 
     // 左下常駐四色品牌點
