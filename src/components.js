@@ -1,4 +1,3 @@
-import gsap from 'gsap';
 import rough from 'roughjs';
 import { PERF_FLAGS } from './perfConfig.js';
 
@@ -798,11 +797,11 @@ export function createCinemaVideoLayer(
       data-interactive="true"
       style="
         position: absolute;
-        left: ${targetBox.x}px;
-        top: ${targetBox.y}px;
-        width: ${targetBox.width}px;
-        height: ${targetBox.height}px;
-        border-radius: 20px;
+        left: ${originBox.x}px;
+        top: ${originBox.y}px;
+        width: ${originBox.width}px;
+        height: ${originBox.height}px;
+        border-radius: 26px;
         border: 4px solid #1A1A1A;
         background: #000000;
         overflow: hidden;
@@ -810,9 +809,6 @@ export function createCinemaVideoLayer(
         opacity: 0;
         visibility: hidden;
         pointer-events: none;
-        will-change: transform, opacity;
-        backface-visibility: hidden;
-        -webkit-backface-visibility: hidden;
         z-index: 22;
       "
     >
@@ -910,171 +906,6 @@ export function createCinemaVideoLayer(
   const prevBtn = layer.querySelector('.cinema-nav-prev');
   const nextBtn = layer.querySelector('.cinema-nav-next');
 
-  // 以純 GPU transform 將 targetBox 精準對齊右側劇照 originBox（0 Layout 重算，支援 Tab 工具列即時開關 3D）
-  const originCx = originBox.x + originBox.width / 2;
-  const originCy = originBox.y + originBox.height / 2;
-  const targetCx = targetBox.x + targetBox.width / 2;
-  const targetCy = targetBox.y + targetBox.height / 2;
-  const originOffsetX = originCx - targetCx;
-  const originOffsetY = originCy - targetCy;
-  const originScaleX = originBox.width / targetBox.width;
-  const originScaleY = originBox.height / targetBox.height;
-
-  const applyFrameOriginPose = () => {
-    const use3D = Boolean(PERF_FLAGS.enable3DEffects);
-    gsap.set(
-      frame,
-      use3D
-        ? {
-            x: originOffsetX,
-            y: originOffsetY,
-            z: -48,
-            scaleX: originScaleX,
-            scaleY: originScaleY,
-            rotationY: -12,
-            rotationX: 4,
-            transformPerspective: 1800,
-            transformOrigin: '50% 50%',
-            autoAlpha: 0,
-            pointerEvents: 'none',
-          }
-        : {
-            x: originOffsetX,
-            y: originOffsetY,
-            z: 0,
-            scaleX: originScaleX,
-            scaleY: originScaleY,
-            rotationY: 0,
-            rotationX: 0,
-            transformOrigin: '50% 50%',
-            autoAlpha: 0,
-            pointerEvents: 'none',
-          },
-    );
-  };
-  applyFrameOriginPose();
-
-  const addVideoStep = (timeline, svgEl) => {
-    const videoSubTl = gsap.timeline();
-    const populateVideoSubTl = () => {
-      const use3D = Boolean(PERF_FLAGS.enable3DEffects);
-      videoSubTl.clear();
-      if (use3D) {
-        videoSubTl
-          .fromTo(
-            svgEl,
-            { autoAlpha: 1, scale: 1, z: 0, rotationX: 0, transformPerspective: 2000, transformOrigin: '50% 50%' },
-            { autoAlpha: 0, scale: 0.94, z: -120, rotationX: 2.5, duration: 0.42, ease: 'power2.out', immediateRender: false },
-            0,
-          )
-          .fromTo(
-            frame,
-            { autoAlpha: 0, pointerEvents: 'none' },
-            { autoAlpha: 1, pointerEvents: 'auto', duration: 0.08, immediateRender: false },
-            0,
-          )
-          .fromTo(
-            frame,
-            {
-              x: originOffsetX,
-              y: originOffsetY,
-              z: -48,
-              scaleX: originScaleX,
-              scaleY: originScaleY,
-              rotationY: -12,
-              rotationX: 4,
-              transformPerspective: 1800,
-              transformOrigin: '50% 50%',
-            },
-            {
-              x: 0,
-              y: 0,
-              z: 0,
-              scaleX: 1,
-              scaleY: 1,
-              rotationY: 0,
-              rotationX: 0,
-              duration: 0.62,
-              ease: 'power3.inOut',
-              immediateRender: false,
-            },
-            0,
-          )
-          .fromTo(
-            chrome,
-            { autoAlpha: 0 },
-            { autoAlpha: 1, duration: 0.24, ease: 'power2.out', immediateRender: false },
-            0.44,
-          );
-      } else {
-        videoSubTl
-          .fromTo(
-            svgEl,
-            { autoAlpha: 1, scale: 1, z: 0, rotationX: 0 },
-            { autoAlpha: 0, scale: 1, z: 0, rotationX: 0, duration: 0.35, ease: 'power2.out', immediateRender: false },
-            0,
-          )
-          .fromTo(
-            frame,
-            { autoAlpha: 0, pointerEvents: 'none' },
-            { autoAlpha: 1, pointerEvents: 'auto', duration: 0.08, immediateRender: false },
-            0,
-          )
-          .fromTo(
-            frame,
-            {
-              x: originOffsetX,
-              y: originOffsetY,
-              z: 0,
-              scaleX: originScaleX,
-              scaleY: originScaleY,
-              rotationY: 0,
-              rotationX: 0,
-              transformOrigin: '50% 50%',
-            },
-            {
-              x: 0,
-              y: 0,
-              z: 0,
-              scaleX: 1,
-              scaleY: 1,
-              rotationY: 0,
-              rotationX: 0,
-              duration: 0.58,
-              ease: 'power3.inOut',
-              immediateRender: false,
-            },
-            0,
-          )
-          .fromTo(
-            chrome,
-            { autoAlpha: 0 },
-            { autoAlpha: 1, duration: 0.24, ease: 'power2.out', immediateRender: false },
-            0.4,
-          );
-      }
-    };
-
-    populateVideoSubTl();
-    const startAt = timeline.duration();
-    timeline.add(videoSubTl, startAt).addLabel('step-video');
-
-    if (typeof window !== 'undefined') {
-      window.addEventListener('deck-3d-change', () => {
-        const curT = timeline.time();
-        const atVideo = curT >= startAt + 0.05;
-        populateVideoSubTl();
-        timeline.addLabel('step-video', startAt + videoSubTl.duration());
-        if (!atVideo) {
-          applyFrameOriginPose();
-          gsap.set(svgEl, { scale: 1, z: 0, rotationX: 0 });
-        } else {
-          timeline.seek('step-video', false);
-        }
-      });
-    }
-  };
-
   prevBtn?.addEventListener('click', (e) => {
     e.stopPropagation();
     prevBtn.blur();
@@ -1125,7 +956,6 @@ export function createCinemaVideoLayer(
     videoEl,
     chrome,
     targetBox,
-    addVideoStep,
     playFromStart,
     pauseAndReset,
     togglePlayPause,

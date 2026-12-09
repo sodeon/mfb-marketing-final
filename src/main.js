@@ -2,7 +2,7 @@ import gsap from 'gsap';
 import './styles.css';
 import { slides } from './slides/index.js';
 import { SLIDE_PACING } from './pacing.js';
-import { PERF_FLAGS, set3DEffectsEnabled } from './perfConfig.js';
+import { PERF_FLAGS } from './perfConfig.js';
 import { createSpeakerNotesController } from './speakerNotes.js';
 
 const STAGE_WIDTH = 1920;
@@ -37,25 +37,8 @@ if (!stageSizerEl && viewportEl && stageEl && stageEl.parentNode === viewportEl)
   stageSizerEl.appendChild(stageEl);
 }
 
-// 動態 GPU 合成層、3D 透視舞台與獨立點狀背景層（可由 Tab 總覽工具列、PERF_FLAGS、?rawfx=1 或 ?no3d=1 即時切換）
+// 動態 GPU 合成層與獨立點狀背景層（可由 PERF_FLAGS 或 ?rawfx=1 一鍵還原原始渲染）
 document.body.classList.toggle('perf-compositing', Boolean(PERF_FLAGS.dynamicSlideCompositing));
-slidesRoot?.classList.toggle('is-3d-stage', Boolean(PERF_FLAGS.enable3DEffects));
-
-function sync3DToolbarUi() {
-  const enabled = Boolean(PERF_FLAGS.enable3DEffects);
-  slidesRoot?.classList.toggle('is-3d-stage', enabled);
-  const btn = overviewEl?.querySelector('#slide-overview-3d-btn');
-  if (btn) {
-    btn.classList.toggle('is-on', enabled);
-    btn.setAttribute('aria-pressed', String(enabled));
-    btn.textContent = enabled ? '✦ 3D 運鏡：開' : '○ 3D 運鏡：關';
-    btn.title = enabled
-      ? '目前已啟用 3D 空間運鏡與特攝景深（點擊切換為純 2D）'
-      : '目前已停用 3D 效果，為純 2D 運鏡（點擊開啟 3D）';
-  }
-}
-
-window.addEventListener('deck-3d-change', sync3DToolbarUi);
 let gridBgEl = document.getElementById('viewport-grid-bg');
 if (PERF_FLAGS.gpuGridTranslate && viewportEl && !gridBgEl) {
   gridBgEl = document.createElement('div');
@@ -508,14 +491,6 @@ function ensureOverviewModal() {
             ? `<button type="button" id="slide-overview-appendix-btn" class="slide-overview-jump-btn" data-interactive="true">附錄 (12–19) ↓</button>`
             : ''
         }
-        <button
-          type="button"
-          id="slide-overview-3d-btn"
-          class="slide-overview-3d-btn${PERF_FLAGS.enable3DEffects ? ' is-on' : ''}"
-          aria-pressed="${PERF_FLAGS.enable3DEffects ? 'true' : 'false'}"
-          data-interactive="true"
-          title="即時切換 3D 空間運鏡與特攝景深開關"
-        >${PERF_FLAGS.enable3DEffects ? '✦ 3D 運鏡：開' : '○ 3D 運鏡：關'}</button>
         <a
           id="slide-overview-pdf-link"
           class="slide-overview-plan-link"
@@ -544,14 +519,6 @@ function ensureOverviewModal() {
   closeBtn?.addEventListener('click', (e) => {
     e.stopPropagation();
     closeOverview();
-  });
-
-  const toggle3DBtn = overlay.querySelector('#slide-overview-3d-btn');
-  toggle3DBtn?.addEventListener('click', (e) => {
-    e.stopPropagation();
-    toggle3DBtn.blur();
-    const nextEnabled = set3DEffectsEnabled(!PERF_FLAGS.enable3DEffects);
-    showToast(nextEnabled ? '✦ 已開啟 3D 空間運鏡與特攝景深' : '已切換為純 2D 平面運鏡', 1800);
   });
 
   const appxBtn = overlay.querySelector('#slide-overview-appendix-btn');
@@ -821,9 +788,7 @@ function clearActiveTransition() {
   for (const s of [prevSlide, targetSlide]) {
     if (!s) continue;
     s.container.classList.remove('is-transitioning');
-    gsap.set(s.container, {
-      clearProps: 'x,y,z,scale,rotation,rotationX,rotationY,transformPerspective,transformOrigin,opacity',
-    });
+    gsap.set(s.container, { clearProps: 'x,y,scale,rotation,opacity' });
     const il = s.container.querySelector('.interactive-layer');
     if (il) gsap.set(il, { clearProps: 'opacity' });
   }
@@ -872,28 +837,8 @@ function runSeamlessSlideTransition(
   prevSlide.container.classList.remove('is-active');
   prevSlide.container.classList.add('is-transitioning');
   targetSlide.container.classList.add('is-transitioning');
-  gsap.set(prevSlide.container, {
-    x: 0,
-    y: 0,
-    z: 0,
-    scale: 1,
-    rotation: 0,
-    rotationX: 0,
-    rotationY: 0,
-    transformOrigin: '50% 50%',
-    opacity: 1,
-  });
-  gsap.set(targetSlide.container, {
-    x: 0,
-    y: 0,
-    z: 0,
-    scale: 1,
-    rotation: 0,
-    rotationX: 0,
-    rotationY: 0,
-    transformOrigin: '50% 50%',
-    opacity: 1,
-  });
+  gsap.set(prevSlide.container, { x: 0, y: 0, scale: 1, rotation: 0, opacity: 1 });
+  gsap.set(targetSlide.container, { x: 0, y: 0, scale: 1, rotation: 0, opacity: 1 });
 
   // 收集兩頁共享的 data-morph-id 物件（嚴格讀寫分離：先一次讀完所有幾何與樣式，避免交錯寫入 visibility 觸發首幀 Forced Reflow）
   const matchedPairs = [];
@@ -950,7 +895,7 @@ function runSeamlessSlideTransition(
       targetSlide.container.classList.remove('is-transitioning');
       targetSlide.container.classList.add('is-active');
       gsap.set([prevSlide.container, targetSlide.container], {
-        clearProps: 'x,y,z,scale,rotation,rotationX,rotationY,transformPerspective,transformOrigin,opacity',
+        clearProps: 'x,y,scale,rotation,opacity',
       });
       const prevIlDone = prevSlide.container.querySelector('.interactive-layer');
       if (prevIlDone) gsap.set(prevIlDone, { clearProps: 'opacity' });
@@ -1084,10 +1029,7 @@ function runSeamlessSlideTransition(
     gsap.set(targetIl, { opacity: 0 });
   }
 
-  // 3. 2D/3D 多元無限白板運鏡 ＋ 視窗點狀網格同步平移（啟用 enable3DEffects 時套用 Keynote 克制景深與 10→11 穿牆破場）
-  const use3D = Boolean(PERF_FLAGS.enable3DEffects);
-  const isSentaiBreakthrough = targetSlide.id === 'slide-11' || prevSlide.id === 'slide-11';
-
+  // 3. 2D 多元無限白板運鏡 ＋ 視窗點狀網格同步平移
   if (mode === 'pan-down') {
     const shiftY = direction > 0 ? STAGE_HEIGHT : -STAGE_HEIGHT;
     const bgDeltaY = direction > 0 ? -PAN_Y_DIST : PAN_Y_DIST;
@@ -1096,19 +1038,7 @@ function runSeamlessSlideTransition(
       { y: bgPanState.y + bgDeltaY, duration: panDuration, ease: panEase, onUpdate: applyViewportGrid },
       0,
     );
-    transTl.to(
-      prevSlide.container,
-      use3D
-        ? {
-            y: -shiftY,
-            z: -110,
-            rotationX: direction > 0 ? -6.5 : 6.5,
-            duration: panDuration,
-            ease: panEase,
-          }
-        : { y: -shiftY, duration: panDuration, ease: panEase },
-      0,
-    );
+    transTl.to(prevSlide.container, { y: -shiftY, duration: panDuration, ease: panEase }, 0);
     transTl.to(
       prevSlide.container,
       { opacity: leavingVideo ? 0.6 : 0.3, duration: 0.34, ease: 'power1.in' },
@@ -1116,12 +1046,8 @@ function runSeamlessSlideTransition(
     );
     transTl.fromTo(
       targetSlide.container,
-      use3D
-        ? { y: shiftY, z: -90, rotationX: direction > 0 ? 6.5 : -6.5, opacity: 0.78 }
-        : { y: shiftY, opacity: 0.78 },
-      use3D
-        ? { y: 0, z: 0, rotationX: 0, opacity: 1, duration: panDuration, ease: panEase }
-        : { y: 0, opacity: 1, duration: panDuration, ease: panEase },
+      { y: shiftY, opacity: 0.78 },
+      { y: 0, opacity: 1, duration: panDuration, ease: panEase },
       0,
     );
   } else if (mode === 'zoom-dive') {
@@ -1139,63 +1065,27 @@ function runSeamlessSlideTransition(
       0,
     );
     if (direction > 0) {
-      if (use3D && isSentaiBreakthrough) {
-        // Slide 10 → 11 壓軸破牆切入：第 10 頁沿 Z 軸朝鏡頭穿過消散，特攝舞台從深景立體推進！
-        transTl.to(
-          prevSlide.container,
-          { z: 340, scale: 1.16, rotationX: 5, opacity: 0, duration: panDuration * 0.44, ease: 'power2.in' },
-          0,
-        );
-        transTl.fromTo(
-          targetSlide.container,
-          { z: -420, scale: 0.84, rotationX: -6, opacity: 0 },
-          { z: 0, scale: 1, rotationX: 0, opacity: 1, duration: panDuration * 0.58, ease: 'power3.out' },
-          panDuration * 0.42,
-        );
-      } else {
-        transTl.to(
-          prevSlide.container,
-          use3D
-            ? { z: 180, scale: 1.1, rotationX: 3.5, opacity: 0, duration: panDuration * 0.42, ease: 'power2.in' }
-            : { scale: 1.12, opacity: 0, duration: panDuration * 0.42, ease: 'power2.in' },
-          0,
-        );
-        transTl.fromTo(
-          targetSlide.container,
-          use3D ? { z: -210, scale: 0.9, rotationX: -3.5, opacity: 0 } : { scale: 0.9, opacity: 0 },
-          use3D
-            ? { z: 0, scale: 1, rotationX: 0, opacity: 1, duration: panDuration * 0.54, ease: 'power3.out' }
-            : { scale: 1, opacity: 1, duration: panDuration * 0.54, ease: 'power3.out' },
-          panDuration * 0.46,
-        );
-      }
-    } else if (use3D && isSentaiBreakthrough) {
-      // 反向物理鏡像（11 → 10）
       transTl.to(
         prevSlide.container,
-        { z: -340, scale: 0.86, rotationX: -5, opacity: 0, duration: panDuration * 0.42, ease: 'power2.in' },
+        { scale: 1.12, opacity: 0, duration: panDuration * 0.42, ease: 'power2.in' },
         0,
       );
       transTl.fromTo(
         targetSlide.container,
-        { z: 320, scale: 1.14, rotationX: 5, opacity: 0 },
-        { z: 0, scale: 1, rotationX: 0, opacity: 1, duration: panDuration * 0.56, ease: 'power3.out' },
-        panDuration * 0.44,
+        { scale: 0.9, opacity: 0 },
+        { scale: 1, opacity: 1, duration: panDuration * 0.54, ease: 'power3.out' },
+        panDuration * 0.46,
       );
     } else {
       transTl.to(
         prevSlide.container,
-        use3D
-          ? { z: -180, scale: 0.9, rotationX: -3.5, opacity: 0, duration: panDuration * 0.42, ease: 'power2.in' }
-          : { scale: 0.9, opacity: 0, duration: panDuration * 0.42, ease: 'power2.in' },
+        { scale: 0.9, opacity: 0, duration: panDuration * 0.42, ease: 'power2.in' },
         0,
       );
       transTl.fromTo(
         targetSlide.container,
-        use3D ? { z: 210, scale: 1.1, rotationX: 3.5, opacity: 0 } : { scale: 1.12, opacity: 0 },
-        use3D
-          ? { z: 0, scale: 1, rotationX: 0, opacity: 1, duration: panDuration * 0.54, ease: 'power3.out' }
-          : { scale: 1, opacity: 1, duration: panDuration * 0.54, ease: 'power3.out' },
+        { scale: 1.12, opacity: 0 },
+        { scale: 1, opacity: 1, duration: panDuration * 0.54, ease: 'power3.out' },
         panDuration * 0.46,
       );
     }
@@ -1217,41 +1107,17 @@ function runSeamlessSlideTransition(
     );
     transTl.to(
       prevSlide.container,
-      use3D
-        ? {
-            x: -shiftX,
-            y: -shiftY,
-            z: -120,
-            scale: 0.94,
-            rotationY: direction > 0 ? 6 : -6,
-            rotationX: direction > 0 ? -4 : 4,
-            opacity: 0,
-            duration: panDuration,
-            ease: panEase,
-          }
-        : { x: -shiftX, y: -shiftY, scale: 0.94, opacity: 0, duration: panDuration, ease: panEase },
+      { x: -shiftX, y: -shiftY, scale: 0.94, opacity: 0, duration: panDuration, ease: panEase },
       0,
     );
     transTl.fromTo(
       targetSlide.container,
-      use3D
-        ? {
-            x: shiftX,
-            y: shiftY,
-            z: -120,
-            scale: 0.94,
-            rotationY: direction > 0 ? -6 : 6,
-            rotationX: direction > 0 ? 4 : -4,
-            opacity: 0.35,
-          }
-        : { x: shiftX, y: shiftY, scale: 0.94, opacity: 0.35 },
-      use3D
-        ? { x: 0, y: 0, z: 0, scale: 1, rotationX: 0, rotationY: 0, opacity: 1, duration: panDuration, ease: panEase }
-        : { x: 0, y: 0, scale: 1, opacity: 1, duration: panDuration, ease: panEase },
+      { x: shiftX, y: shiftY, scale: 0.94, opacity: 0.35 },
+      { x: 0, y: 0, scale: 1, opacity: 1, duration: panDuration, ease: panEase },
       0,
     );
   } else {
-    // pan-right：經典全幅水平 1:1 物理推軌（啟用 3D 時加 Keynote 7° 空間透視微傾）
+    // pan-right：經典全幅水平 1:1 物理推軌
     const fullShift = direction > 0 ? STAGE_WIDTH : -STAGE_WIDTH;
     const bgDeltaX = direction > 0 ? -PAN_X_DIST : PAN_X_DIST;
     transTl.to(
@@ -1259,19 +1125,7 @@ function runSeamlessSlideTransition(
       { x: bgPanState.x + bgDeltaX, duration: panDuration, ease: panEase, onUpdate: applyViewportGrid },
       0,
     );
-    transTl.to(
-      prevSlide.container,
-      use3D
-        ? {
-            x: -fullShift,
-            z: -110,
-            rotationY: direction > 0 ? 7 : -7,
-            duration: panDuration,
-            ease: panEase,
-          }
-        : { x: -fullShift, duration: panDuration, ease: panEase },
-      0,
-    );
+    transTl.to(prevSlide.container, { x: -fullShift, duration: panDuration, ease: panEase }, 0);
     transTl.to(
       prevSlide.container,
       { opacity: leavingVideo ? 0.6 : 0.35, duration: 0.35, ease: 'power1.in' },
@@ -1279,12 +1133,8 @@ function runSeamlessSlideTransition(
     );
     transTl.fromTo(
       targetSlide.container,
-      use3D
-        ? { x: fullShift, z: -90, rotationY: direction > 0 ? -7 : 7, opacity: 0.78 }
-        : { x: fullShift, opacity: 0.78 },
-      use3D
-        ? { x: 0, z: 0, rotationY: 0, opacity: 1, duration: panDuration, ease: panEase }
-        : { x: 0, opacity: 1, duration: panDuration, ease: panEase },
+      { x: fullShift, opacity: 0.78 },
+      { x: 0, opacity: 1, duration: panDuration, ease: panEase },
       0,
     );
   }
@@ -1464,7 +1314,6 @@ const deckApi = {
   prev,
   toggleFullscreen,
   toggleOverview,
-  set3DEffectsEnabled,
   openSpeakerNotes: () => speakerNotes?.openOrFocus(),
 };
 
