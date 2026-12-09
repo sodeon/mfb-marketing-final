@@ -130,6 +130,7 @@ const RANGERS = [
 ];
 
 const HERO_PAINTER_ORDER = ['andy', 'julien', 'jenny', 'kt', 'prof'];
+const SOLO_ORDER = ['andy', 'julien', 'jenny', 'kt', 'prof'];
 
 const FORMATION = {
   andy: { x: 545, y: 846, scale: 1 },
@@ -264,6 +265,7 @@ export default {
     if (useDualExplosion) {
       plumeBaseCanvas = document.createElement('canvas');
       plumeBaseCanvas.className = 'sentai-canvas sentai-bg-canvas sentai-plume-base';
+      plumeBaseCanvas.style.opacity = '0';
       container.appendChild(plumeBaseCanvas);
       plumeBaseCtx = plumeBaseCanvas.getContext('2d');
     }
@@ -272,7 +274,6 @@ export default {
     bgCanvas.className = 'sentai-canvas sentai-bg-canvas sentai-pyro-fx';
     container.appendChild(bgCanvas);
     const bgCtx = bgCanvas.getContext('2d');
-    const viewportRoot = document.getElementById('viewport');
 
     function syncCanvasGeometry(resizePlume = true) {
       const originPctX = (((bleed.bx + 960) / bleed.bw) * 100).toFixed(2);
@@ -495,12 +496,7 @@ export default {
       }
     }
 
-    // 3. 負片衝擊幀遮罩與互動氣泡層（掛在最頂層）
-    const sakugaOverlay = document.createElement('div');
-    sakugaOverlay.className = 'sentai-sakuga-overlay';
-    sakugaOverlay.setAttribute('aria-hidden', 'true');
-    container.appendChild(sakugaOverlay);
-
+    // 3. 互動台詞氣泡層（掛在最頂層）
     const interactiveLayer = document.createElement('div');
     interactiveLayer.className = 'interactive-layer';
     const quoteBubble = document.createElement('div');
@@ -1149,12 +1145,18 @@ export default {
     }
 
     function hidePlumeBaseLayer() {
-      if (!plumeBaseCanvas) return;
-      if (plumeLayerVisible || plumeLockedFull) {
+      if (plumeBaseCanvas) {
         plumeBaseCanvas.style.opacity = '0';
-        plumeLayerVisible = false;
-        plumeLockedFull = false;
       }
+      plumeLayerVisible = false;
+      plumeLockedFull = false;
+    }
+
+    function clearExplosionCanvases() {
+      hidePlumeBaseLayer();
+      bgCtx.setTransform(1, 0, 0, 1, 0, 0);
+      bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+      canvasWasDirty = false;
     }
 
     function drawVolcanicExplosionFast(bg, age, t) {
@@ -1277,8 +1279,13 @@ export default {
     }
 
     function renderFrame(dt) {
+      if (tl) {
+        syncVfxWithTimeline(tl.time());
+      }
       vfx.t += dt;
-      if (vfx.blastAge >= 0) vfx.blastAge += dt;
+      if (vfx.mode === 'finale' && vfx.blastAge >= 0) {
+        vfx.blastAge += dt;
+      }
 
       updateScarves(vfx.t, vfx.blastAge);
 
@@ -1622,9 +1629,47 @@ export default {
       );
     }
 
+    function syncVfxWithTimeline(curTime) {
+      if (curTime < 1.0) {
+        const wasNonIntro = vfx.mode !== 'intro' || vfx.blastAge >= 0;
+        vfx.mode = 'intro';
+        vfx.blastAge = -1;
+        if (wasNonIntro || plumeLayerVisible || plumeLockedFull || canvasWasDirty) {
+          setHeroVisibilityMap([]);
+          clearExplosionCanvases();
+        }
+      } else if (curTime < 8.4) {
+        const wasFinale = vfx.mode === 'finale' || vfx.blastAge >= 0;
+        const soloIdx = Math.min(
+          SOLO_ORDER.length - 1,
+          Math.max(0, Math.floor((curTime - 1.0) / 1.46)),
+        );
+        const soloRanger = RANGERS.find((x) => x.id === SOLO_ORDER[soloIdx]);
+        vfx.mode = 'solo';
+        if (soloRanger) vfx.color = soloRanger.suitMain;
+        vfx.blastAge = -1;
+        if (wasFinale || plumeLayerVisible || plumeLockedFull) {
+          hidePlumeBaseLayer();
+        }
+      } else if (curTime < 10.73) {
+        const wasNonAssemble = vfx.mode !== 'assemble' || vfx.blastAge >= 0;
+        vfx.mode = 'assemble';
+        vfx.blastAge = -1;
+        if (wasNonAssemble || plumeLayerVisible || plumeLockedFull || canvasWasDirty) {
+          clearExplosionCanvases();
+        }
+      } else if (vfx.mode !== 'finale' || vfx.blastAge < 0) {
+        vfx.mode = 'finale';
+        vfx.blastAge = Math.max(0.01, curTime - 10.73);
+        plumeLockedFull = false;
+        setHeroVisibilityMap(HERO_PAINTER_ORDER);
+      }
+    }
+
     tl = gsap.timeline({
       paused: true,
       onUpdate: () => {
+        syncVfxWithTimeline(tl.time());
         if (container.classList.contains('is-active') || container.classList.contains('is-transitioning')) {
           startRenderLoop();
         }
@@ -1639,7 +1684,7 @@ export default {
         vfx.mode = 'intro';
         vfx.blastAge = -1;
         setHeroVisibilityMap([]);
-        hidePlumeBaseLayer();
+        clearExplosionCanvases();
       },
       null,
       0,
@@ -1657,7 +1702,6 @@ export default {
     );
 
     // 1.00s - 8.30s：五人多角度空中空降 Solo Roll-Calls
-    const SOLO_ORDER = ['andy', 'julien', 'jenny', 'kt', 'prof'];
     SOLO_ORDER.forEach((id, idx) => {
       const r = RANGERS.find((x) => x.id === id);
       const t0 = 1.0 + idx * 1.46;
@@ -1746,7 +1790,7 @@ export default {
       );
     });
 
-    // 10.73s：作畫反白衝擊幀 ＋ 雙層 FBM 火山火藥大爆破（0ms 預烘焙秒開，純視覺無音效）
+    // 10.73s：雙層 FBM 火山火藥大爆破（0ms 預烘焙秒開，純視覺無音效、無負片反色閃爍）
     tl.call(
       () => {
         vfx.mode = 'finale';
@@ -1754,14 +1798,6 @@ export default {
         plumeLockedFull = false;
         setHeroVisibilityMap(HERO_PAINTER_ORDER);
         if (isLiveTweening()) {
-          if (PERF_FLAGS.gpuSakugaImpact) {
-            sakugaOverlay.classList.add('is-active');
-            setTimeout(() => sakugaOverlay.classList.remove('is-active'), 52);
-          } else {
-            const flashTarget = viewportRoot || container;
-            flashTarget.classList.add('sakuga-impact');
-            setTimeout(() => flashTarget.classList.remove('sakuga-impact'), 52);
-          }
           shock(28);
         }
       },
@@ -1802,9 +1838,6 @@ export default {
       vfx.blastAge = blastSnapAge;
       plumeLockedFull = false;
       setHeroVisibilityMap(HERO_PAINTER_ORDER);
-      sakugaOverlay.classList.remove('is-active');
-      container.classList.remove('sakuga-impact');
-      viewportRoot?.classList.remove('sakuga-impact');
       gsap.set(
         [introOverlay, soloCutinChrome, aerialFxLayer, soloOverlay, impactFlash],
         { autoAlpha: 0 },
@@ -1873,11 +1906,11 @@ export default {
     function replayEntrance() {
       gsap.killTweensOf(tl);
       gsap.set(quoteBubble, { autoAlpha: 0 });
-      sakugaOverlay.classList.remove('is-active');
       vfx.mode = 'intro';
       vfx.blastAge = -1;
       slowFrameStreak = 0;
-      hidePlumeBaseLayer();
+      setHeroVisibilityMap([]);
+      clearExplosionCanvases();
       tl.seek('step-0', true);
       startRenderLoop();
       tl.tweenTo('step-1', {
@@ -1889,6 +1922,15 @@ export default {
     return {
       timeline: tl,
       labels: ['step-0', 'step-1'],
+      onBeforeEnter(entryLabel, { instant } = {}) {
+        if (!instant && entryLabel === 'step-0') {
+          vfx.mode = 'intro';
+          vfx.blastAge = -1;
+          slowFrameStreak = 0;
+          setHeroVisibilityMap([]);
+          clearExplosionCanvases();
+        }
+      },
       onStepEnter(_label, { instant } = {}) {
         if (instant) {
           applyFinaleSnapshot(1.35);
@@ -1901,9 +1943,6 @@ export default {
       },
       onSlideLeave() {
         stopRenderLoop();
-        sakugaOverlay.classList.remove('is-active');
-        container.classList.remove('sakuga-impact');
-        viewportRoot?.classList.remove('sakuga-impact');
         gsap.killTweensOf(quoteBubble);
         gsap.set(quoteBubble, { autoAlpha: 0 });
       },

@@ -280,6 +280,7 @@ const mountedSlides = slides.map((slideDef, index) => {
     autoPlayDuration,
     autoPlayEase,
     videoStepLabel: instance.videoStepLabel || null,
+    onBeforeEnter: instance.onBeforeEnter || (() => {}),
     onStepEnter: instance.onStepEnter || (() => {}),
     onSlideLeave: instance.onSlideLeave || (() => {}),
     toggleVideoPlay: instance.toggleVideoPlay || null,
@@ -625,6 +626,9 @@ function renderOverviewThumbnails() {
 
     preview.appendChild(stageSnapshot);
     slide.timeline.seek(origTime, false);
+    if (origTime === 0 && slide.autoPlayFrom) {
+      slide.onBeforeEnter(slide.autoPlayFrom, { instant: false });
+    }
 
     const meta = document.createElement('div');
     meta.className = 'slide-thumb-meta';
@@ -828,6 +832,7 @@ function runSeamlessSlideTransition(
 
   const entryLabel = shouldAutoPlay && targetSlide.autoPlayFrom ? targetSlide.autoPlayFrom : targetLabel;
   targetSlide.timeline.seek(entryLabel, false);
+  targetSlide.onBeforeEnter(entryLabel, { instant: false });
 
   prevSlide.container.classList.remove('is-active');
   prevSlide.container.classList.add('is-transitioning');
@@ -1178,6 +1183,7 @@ function showSlide(slideIdx, stepIdx = 0, { instant = false, autoPlay = false } 
         prev.container.classList.remove('is-active');
       }
       gsap.killTweensOf(target.timeline);
+      target.onBeforeEnter(targetLabel, { instant: true });
       target.container.classList.add('is-active');
       target.timeline.seek(targetLabel, false);
       target.onStepEnter(targetLabel, { instant: true });

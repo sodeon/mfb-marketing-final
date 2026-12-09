@@ -574,32 +574,6 @@ body.is-touch .slide-overview-kbd-hint {
 }
 
 /* === Slide 11：特攝戰隊白板壓軸登場專屬樣式 === */
-.viewport.sakuga-impact,
-.slide-container.sakuga-impact {
-  filter: contrast(250%) saturate(0%) invert(100%);
-}
-
-/* 零 RenderSurface 重建的 GPU 合成負片衝擊幀遮罩（可透過 PERF_FLAGS.gpuSakugaImpact 切換還原） */
-.sentai-sakuga-overlay {
-  position: absolute;
-  left: -640px;
-  top: -460px;
-  width: 3200px;
-  height: 2000px;
-  background: #ffffff;
-  mix-blend-mode: difference;
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  z-index: 28;
-  will-change: opacity;
-}
-
-.sentai-sakuga-overlay.is-active {
-  opacity: 0.94;
-  visibility: visible;
-}
-
 .sentai-canvas {
   position: absolute;
   inset: 0;
@@ -618,6 +592,7 @@ body.is-touch .slide-overview-kbd-hint {
 }
 
 .sentai-plume-base {
+  opacity: 0;
   transform-origin: 50% 64%;
   will-change: transform, opacity;
   backface-visibility: hidden;
